@@ -53,6 +53,21 @@ Assets only; no roster, HTML, game logic, or existing asset changes. Default var
 | Arceus | Steel | `assets/Arceus/Steel` | 33 | 16 |
 | Arceus | Water | `assets/Arceus/Water` | 33 | 16 |
 | Arceus | Fairy | `assets/Arceus/Fairy` | 33 | 16 |
+| Audino | Default | `assets/Audino` | 17 | 16 |
+| Kecleon | Default | `assets/Kecleon` | 35 | 17 |
+| Torkoal | Default | `assets/Torkoal` | 13 | 16 |
+| Eldegoss | Default | `assets/Eldegoss` | 12 | 17 |
+| Greedent | Default | `assets/Greedent` | 12 | 1 |
+| Pelipper | Default | `assets/Pelipper` | 13 | 3 |
+| Bibarel | Default | `assets/Bibarel` | 12 | 1 |
+| Leavanny | Default | `assets/Leavanny` | 11 | 16 |
+| Poliwhirl | Default | `assets/Poliwhirl` | 12 | 32 |
+| Miltank | Default | `assets/Miltank` | 13 | 17 |
+| Swablu | Default | `assets/Swablu` | 34 | 16 |
+| Wooper | Default | `assets/Wooper` | 34 | 17 |
+| Skwovet | Default | `assets/Skwovet` | 11 | 1 |
+| Rookidee | Default | `assets/Rookidee` | 15 | 3 |
+| Furret | Default | `assets/Furret` | 16 | 18 |
 
 ## Artist names
 
@@ -60,28 +75,39 @@ Per-folder credits identify the artists by the following IDs. Unmapped IDs are r
 
 - `<@!108260609241423872>` — Magu
 - `<@!150308109489799169>` — radpeepo
+- `<@!157339721729572864>` — Vex
 - `<@!157796074457661440>` — Deeshura
+- `<@!181900575934382081>` — Neat_Neato
 - `<@!207815740399681538>` — MilesFarber
 - `<@!217899432652308480>` — Noo
 - `<@!229131140903075840>` — Soulja
 - `<@!229363481852379136>` — Novie
 - `<@!237286997645983744>` — Emboarger
+- `<@!273594331577974785>` — Felis-Licht
 - `<@!276369635304275968>` — Top_Kec
 - `<@!314519507869761556>` — Mojo
+- `<@!330751862590406656>` — Caitemis
 - `<@!350050109741858829>` — G〜
+- `<@!356187016054046723>` — Cloudy
 - `<@!356635814668664832>` — Emmuffin
 - `<@!365627932888268800>` — XModxGodX
+- `<@!402958234371227648>` — Uni
 - `<@!408301000445788180>` — JemDragons
 - `<@!457965696190513152>` — Davilos
 - `<@!533406104256905257>` — CamusZekeSirius
 - `<@!544245909639397378>` — baronessfaron
+- `<@!555919605265203232>` — Anon
 - `<@!576876006636519434>` — ShyStarryRain
 - `<@!589906152708505648>` — unmapped upstream ID
 - `<@!593113130213572610>` — Morei
+- `<@!653416391201783856>` — Michael12
 - `<@!702275233125630042>` — JFain
+- `<@!739304144552198285>` — RelicCipher
 - `<@!772726854188400641>` — PhillipsYoung
 - `<@!779213287576436746>` — Ichor
 - `<@!861005464682889266>` — Estelarists
 - `<@!967585139485999154>` — unmapped upstream ID
 - `CHUNSOFT` — CHUNSOFT
+- `EZERART` — EzerArt
+- `JHONY_REX` — Jhony-Rex
 - `MUCRUSH` — mucrush

@@ -17842,6 +17842,4536 @@
           }
         ]
       }
+    },
+    {
+      "pokemon": "Audino",
+      "form": "Default",
+      "path": "assets/Audino",
+      "upstream_id": "0531",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0531",
+        "status": 1,
+        "credits": {
+          "primary": "<@!544245909639397378>",
+          "secondary": [
+            "<@!356635814668664832>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "e91fd813c178bfaf895185dad3c311f3b2c7a48938cb7ec6a18ffee0d4f1ca59"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "fc63351be0e11cb055ec4a1d01fc1e3cb1aa18f46d5c88303b132d91d2b64c58"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "7c400330d73a31d0347a19c0536e7281de23130d4b0ae1e54452c782af2d4426"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "3a560d9f7cc188b6510133987270a9363ac170e8bc370bc28780d00de2f95f44"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "24e501c00d44f118f6bba80d1a5236beba4b29005c208038d3d864581e822dc5"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "a53bf68a705da09b49260d0ea516349871b623e55106d049417a66a0a6fdf5da"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "88bebe6f8e0acc32f6397dee783ae0a5cf8e4f180dbc6cb57e336e2a69a19af0"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "76a0778847e00f474c34738281ac4bb9041a2d69504fa06256478185f223aea9"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "8657749b7b72ee25c519bb1eb15c36a4e55d06c67344f73122699544f1d0c59f"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "5c8dbb44ad95b1444931fcebca7b4659c9e9a39a9970885be899d6a29fb636b5"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "491ccc19b3dbbae5675f49dae547e7cd9bf9155b2cfc1ff270c4efe5c57f865b"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "40f76afda8d1ededc2a593127726c7d01c9a458e7e346d6ce54fc486941f4b56"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "0f829d365b2d7ec6948ca42b3d4a4943ea755c54bcf7f747ae267a4300ebbf87"
+          },
+          {
+            "file": "Eat-Anim.png",
+            "sha256": "53b02cb515fdbb80fc13ecebff185081e56246ea4e51931b1d290659ac000546"
+          },
+          {
+            "file": "Eat-Offsets.png",
+            "sha256": "bb118472051b69d327c0200532b0570bea1e449f2585fcf49c5c3d233fb5c719"
+          },
+          {
+            "file": "Eat-Shadow.png",
+            "sha256": "fc696853dfbf5ad327f8b94830399556f1dd3fe74fc2a6ff7568f52604d62454"
+          },
+          {
+            "file": "EventSleep-Anim.png",
+            "sha256": "4651acfe45fc8d0e01c1075a293c39e97e5f45440b4877c9e5a771d92b0db1b5"
+          },
+          {
+            "file": "EventSleep-Offsets.png",
+            "sha256": "d561f1a57196c32cd3a9adcd6b9ee48d52bb9f2559c0a32168ea5a8c78ba2e21"
+          },
+          {
+            "file": "EventSleep-Shadow.png",
+            "sha256": "3a85eb80bdf16b6786145ed3b313b6043234a6d772a4116e935e6f7101cf61c2"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "b9f113c3dff0026ccaa9acb72d03c9c7e86b7ac8b4f832558b8b9c84cfbeb06d"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "6baa01ef1e52140d7b90139fb791ab32775df969bcc0558255f33ef19a213fe1"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "4057de4244f7d2b8952f0abc720e7de023e6175b517b641dbac0a8bb99095027"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "d216164f31684ba1889ad5aa0b0490d9373bb072c4309503378578e4d366805e"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "24c61659bc738aa57cf93f80bebe3b7003c0ace311c4e6ac5a6cf1cb07029da4"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "a6b9f3539e19ceee47f27cc0f1fe6579fe67bba4d641a5bf8e38c330faace4e9"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "6342467d3d4da5238497e9ab90f0eb31e407125cdc2ae1c0571aa634ba4724cd"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "13bf7c9a900e742ed538dfb6fc8c1d80f2cf9f5d36c348656cbaa96d4504bf67"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "731bf455d0e68d18cc37c219fc50b1882fbac9987914c80d17b92ceca9974280"
+          },
+          {
+            "file": "Pose-Anim.png",
+            "sha256": "955138d52bd1c8e430f6b65a08bd5edf5c9a28504686b914846dd229cda76e22"
+          },
+          {
+            "file": "Pose-Offsets.png",
+            "sha256": "36e7896927c2483d944623882bc0947c15f0de0edf095adc806edfe1d53aa997"
+          },
+          {
+            "file": "Pose-Shadow.png",
+            "sha256": "c2e283ad467df3547dc9aecb90a720e025ab4f1d646718ebb3d39190b00e6dce"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "a8fadd1e215f4610c63749ded5af2a6a11ab46dc601030fafc2f719d5118a28c"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "7f8f88e7474f17434ec97066e3cfd18a765e848e9161e29b10f47226c1027c52"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "1c2f46c83112c32f559817c6b2790ec563f3c95309272e9232b41e71d6b3861a"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "20514c0bfa4325f96675e43fb4757f4e250bd3cd4586cffba498bdbf55b82def"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "4b7807a4fad159744cac5472039d5b0884d775a8a87394f050afedc13218ada6"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "033c458913abb798608c90f889bcf0ff5d2c45bdcd2f0dd11424dcc5b07ab686"
+          },
+          {
+            "file": "Slam-Anim.png",
+            "sha256": "30e87a51ab32ec730ef514395d136d397785f3487a793b8a6cbcbd37dc39a44d"
+          },
+          {
+            "file": "Slam-Offsets.png",
+            "sha256": "2450ea04ff7aa35f55c23c180bde52ba3575a33935bb6f2500910dcbb85915ba"
+          },
+          {
+            "file": "Slam-Shadow.png",
+            "sha256": "ddef8b6604caedad662b342a9f99810442381e4f1294c2098f3880f1cbd4f46f"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "0d9f74ca33104463df73cc8dd95538c519c978a309c724a0cd0c8c6a2a845993"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "d2797fcbd013c57f07a703b72dcd99a5309c14b6e34a26247da3fd19c915b02a"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "d2daaf2f5ea8e1114d5517e9b3002c47280613666ff83926556711eb2a0257b1"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "6b6bd7dcaa5634a68f753d793c27f4329191cbe5fcd4d72fd38851c4d9e9fc1f"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "e98dc8623ce8fef96ae9aab6d4ac9ac2054e8618d7309344f06dbaa721440a9f"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "9f737984065abb3302b2ad200f7dbe3d36c9d8148922d4d6d2c5c458ab1f4ae8"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "2d58855f08baed5a413df9f7afa14a0481d27234c5bb943cb029672cd21d232c"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "ae01086dbdfab46da37d4e597798abb07040c3a9afc1604497c3b2a87a2b233e"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "731bf455d0e68d18cc37c219fc50b1882fbac9987914c80d17b92ceca9974280"
+          },
+          {
+            "file": "Withdraw-Anim.png",
+            "sha256": "ad7c5ddb3c912532aac481331f743515d7d09ebd6d7c59a4e35b7f190ddd9dd3"
+          },
+          {
+            "file": "Withdraw-Offsets.png",
+            "sha256": "8bfe8c4a4090b526b361ed4b411800c8acf09ef9ad8f58e3510a6110c859f32c"
+          },
+          {
+            "file": "Withdraw-Shadow.png",
+            "sha256": "4fff4a260a26c4d4c29b7eb9058ac8ac06e4d1e0294257435509216c252b0682"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "d71960726a3503c85baa3616ba046c709a45033e55fdc99139c4ad74f9c148ad"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0531",
+        "status": 2,
+        "credits": {
+          "primary": "<@!544245909639397378>",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "713a18cb199028f2ca395a252bcf807306f1a76de006f16922b76f41a38db6ed"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "5509448719654339159dc90c0e87d9254a73b00bf28420d0b21b50b0340c64ed"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "de00b317563934cabcfbd138cb9d7c35aea0bd4aa12169b794bbd54c157e123c"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "7de9f6ec1382264da09bff6b527d2af29b96e3f1648cbf65e349ce01d655a9e0"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "15a1ae24ed0ebf3bb1c189c1e3563d8dfc6a6b802fe3c9a8a04b6a712ba48b29"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "9f3e3d227218f0a8922a1c12e47c6fe88228d393c15de3efcfa5146d340211d3"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "28a948a35848e25b4adc1c13bdfec3fba0e50556d08df53c37486ba4c80ef7e7"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "6b082c6b5f37a1baadae90e574b64e652849278dba9b0acf7fb7402d1ee7c2e0"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "18a4c43bdf30719de4359b511480a86119b778f9291231d774666868ba2b561e"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "ad032e10908cd83276b3ddbf6d1f98caf7bce728f5115312572c02e6a480c2e9"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "ccd99128754269fdbfb39c6419ce5d94bb73d8fec9df2644532e9616f14359ff"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "68619c15798e9dd3da8b5dd7600bbc144d1ccdfe7a2b2699d1832d40beb3ed12"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "81928d98b8dce1296c4b365a103118a5a7584f87d3070f0630265fd76f0cd86c"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "404cac0dac7625023da68b23f4294a8dfa35a095d2f47c2a7970b47ac0d110f3"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "aa3c388e7bcf39001511b76b685a2868f95f74d32d775bdf2dc030b754ad5aa2"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "8ec62339ac02c85a7185a325be2da4a85eabb15fc44155ef47b7c75081100819"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "9326d186dd51678d1fe6f01eeda410e36d5804be64c6c079dc457e1678e8bcb9"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Kecleon",
+      "form": "Default",
+      "path": "assets/Kecleon",
+      "upstream_id": "0352",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0352",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!276369635304275968>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "758ad0444871d5adcf89da8a5eb9cfeba1e01a87ca380e3c3ffd0585bb91fecb"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "3ff80e1ed1dec10e7938a65acf743fa5aea591e18e795560adcf84e0377379bc"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "a44dc78f917734963f2186921cc9f551e6c3db3a32c17836dcb3b2f557998500"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "b7af62a6c23aa05dc113808f22cbb89b239914a288c6303f7f1ed7dc825810ad"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "ba5ea70cb8c487c77bed78947a0f2e0d11adc12c481749735242de77a6c01ed4"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "dfa7af12c5cf7737e5f3d666a0c8748b49c70cc58a4f7a8b2e5f10921c8b109c"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "12d10a7e8c40ad51ad8b342ba7ad8fdd769432d259bb27bb5f990fd2ad1ea8e3"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "db4ab1d6e5dd5c838e85f9f9936496561c42775dee1372c5d34e882de14f5557"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "d60c386756fb88e2f3721f1a3590e9774eab6eadefb8bdf9da5cdad4a2e4bdf9"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "cb78277ee76354106b6b0cab3797c8090a5f6ef497e9bac08d8b6ed8f528751e"
+          },
+          {
+            "file": "DeepBreath-Anim.png",
+            "sha256": "0edbf4a9d617d004de084370ca08803f24125a463234fc56e50092a20e610391"
+          },
+          {
+            "file": "DeepBreath-Offsets.png",
+            "sha256": "1cd6c9845f43c9c18edcb3180e1d4cad0292dd0096557eaa6fc42164399e5dfa"
+          },
+          {
+            "file": "DeepBreath-Shadow.png",
+            "sha256": "e99b6ee4573d994e41d58ca206170b96aa1850fa11b0b3b1d1dbac1ee710f9f3"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "15fbeaf4734a80553b953f524e3c639a371ab804e5e5712699987c7f2f66a5aa"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "50e3d6420c7d2d596a883ec25646aa8cb9fa3fdf007a031df928c71e5b872073"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "92cc70998f4cb954b44c730295501d7a5b03d6e66de57f7894968d7930d57722"
+          },
+          {
+            "file": "Eat-Anim.png",
+            "sha256": "62d591b88074a113ade8af243ec52d191c678f5e13ac7a5cb5f2cc9f7d4f9c00"
+          },
+          {
+            "file": "Eat-Offsets.png",
+            "sha256": "5ee5678d669f02540acb0f10f8a3bb88c406333837611be9c961af306f3159cc"
+          },
+          {
+            "file": "Eat-Shadow.png",
+            "sha256": "2e6acb9f9ebbfa5ae951c74c27110ab3ccae5963beb5fddbaa73ba2885ab67db"
+          },
+          {
+            "file": "EventSleep-Anim.png",
+            "sha256": "d304e2635961e61127b0cb82ac1e84be5a12deb5f56d7ee807363a8fdb740761"
+          },
+          {
+            "file": "EventSleep-Offsets.png",
+            "sha256": "2544754ad0a21d15b4e9c046cf537e1b7f980cd67853469dc824b0bfcebf591b"
+          },
+          {
+            "file": "EventSleep-Shadow.png",
+            "sha256": "3a85eb80bdf16b6786145ed3b313b6043234a6d772a4116e935e6f7101cf61c2"
+          },
+          {
+            "file": "Faint-Anim.png",
+            "sha256": "ce0b61e6085bea2e8b333cee302bbc1402af3ef6e80588fad3aafc28a62f6a17"
+          },
+          {
+            "file": "Faint-Offsets.png",
+            "sha256": "466119efa50cedc53d8944aa7ae65eff6627fe52fb8a2f8f0ef2b61746b8eefb"
+          },
+          {
+            "file": "Faint-Shadow.png",
+            "sha256": "cbcd67df4ce1c9bbb2c8783f8500022ca64f1bf5c9fdf0c22377bb5b29edb96b"
+          },
+          {
+            "file": "Float-Anim.png",
+            "sha256": "6342935c586fdd98908e3a73387be16bb64f410d8959133a2f2e6dbcc228841f"
+          },
+          {
+            "file": "Float-Offsets.png",
+            "sha256": "734a8c78fa53054cc48e5d27b7788aa1c4348ea217193a56c8e5225fa98a3f42"
+          },
+          {
+            "file": "Float-Shadow.png",
+            "sha256": "43202fcb1ae880c1d68f4ebe968d3dc2f4860f9d7967202fc93b1cc467c2b0ec"
+          },
+          {
+            "file": "Head-Anim.png",
+            "sha256": "0eec6b19e051491d06bc2dbb84cd95e3b366c45558518b7c326e77879d469f19"
+          },
+          {
+            "file": "Head-Offsets.png",
+            "sha256": "30e84b5f95f8396e114647574549333716f4df4af6fa80557436a724a00c52b5"
+          },
+          {
+            "file": "Head-Shadow.png",
+            "sha256": "cf35b40dfa28c5f26cf140c896350ed69e8769e81e5750e4cb49c28d9e04722e"
+          },
+          {
+            "file": "HitGround-Anim.png",
+            "sha256": "bba1f1a7fef3fe75a814e1180097de2510113bc452ed4fcca61949604e7de054"
+          },
+          {
+            "file": "HitGround-Offsets.png",
+            "sha256": "825f2024cdcfcce3998df03a66612b7eafa38c1189882fb91d9aa5d9eeef98cb"
+          },
+          {
+            "file": "HitGround-Shadow.png",
+            "sha256": "0af7ecbcf2e450d4e81b18416b334a2f1dba83ad4564d999c969883ffaaa1ddc"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "32b9a9b5d035c793baf8571bc097b677b0eca39bfc1258c686b8c9383d1526d8"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "dc74fd032731bb5ab55200e57f2e3539470d186697ea2e3aa30a727d42c93403"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "33698b4d6862224dac9d9c50be188aa90a4900f9ccf6135ca36a1b023592b913"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "7bde8995198daa3b1cdf0a3707dbc9a66321d79f5ef5770131fefcca7e1539d5"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "039aebd01d8141748cd5c4c8d90c2c0c64bf75c3ceb91f7eeab249a64195a016"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "737198ec693340ec6a7560fcad447d3c6616b95f350dc019384301d2a450677b"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "91a8ce6a45dd58bb481dfce075a99ab6661958933a399aef06e22f6b60ad671d"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "c431a8c15721526c5c061cbb7d6d31dec58ddc49edf1561a6b98c5adb4b06d31"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "0843ac7aa314a5a302a0c1998ceb6f73720007a70ca7d3e0684e86d5e608f0c3"
+          },
+          {
+            "file": "Laying-Anim.png",
+            "sha256": "20a9e0dfb41fb59ee91819f91e4674dfad97cbee995bb7082de00e2a536c2dbe"
+          },
+          {
+            "file": "Laying-Offsets.png",
+            "sha256": "af8c4021271fc1ac900f7996f4d3b9744527b29afd1d5fa2f41becb96f477dcd"
+          },
+          {
+            "file": "Laying-Shadow.png",
+            "sha256": "ab0b01753c3241ce9966127a63992ddd034f650d50419eba6b38c2ff75950801"
+          },
+          {
+            "file": "LeapForth-Anim.png",
+            "sha256": "41e7ea699872435f80bbb3df784c0da5b6ff9e1af4c6f67ff1205a0525bc2e46"
+          },
+          {
+            "file": "LeapForth-Offsets.png",
+            "sha256": "1ed3bd1fec000dcb2a617a9becfedafc81bf12aeb0daf401eeb0b05effcb4c9d"
+          },
+          {
+            "file": "LeapForth-Shadow.png",
+            "sha256": "ad345bd2dcb96bed1e23577361c90c2950dcbffd95a4d8f97dc3ac381f950a14"
+          },
+          {
+            "file": "LookUp-Anim.png",
+            "sha256": "f2bd8efbaf0f08fe9b4fd76ebbb55291bc6c1a3f52e8f922c28817d0827e44cc"
+          },
+          {
+            "file": "LookUp-Offsets.png",
+            "sha256": "17da59e353cd74c7c713ce887e2d999aa3bda64ae851f89021fa8d0903c395cb"
+          },
+          {
+            "file": "LookUp-Shadow.png",
+            "sha256": "e9e067bf73bdc98cbb245d2207a69c35abb0a4d210b196769a60a3e0b1e5dcbf"
+          },
+          {
+            "file": "LostBalance-Anim.png",
+            "sha256": "851cad7e55699238d79dacf1e1662bbf0da471809c51eaee48c299800b2015f3"
+          },
+          {
+            "file": "LostBalance-Offsets.png",
+            "sha256": "16b7502532ba9545c925333cdb3b0fe3cf2c89b169874dabfc59591a23b2024f"
+          },
+          {
+            "file": "LostBalance-Shadow.png",
+            "sha256": "e9e067bf73bdc98cbb245d2207a69c35abb0a4d210b196769a60a3e0b1e5dcbf"
+          },
+          {
+            "file": "Nod-Anim.png",
+            "sha256": "7fa1d653ff4e23ae8d6a57aaadc2b012be8f7bd6a465b26d9c05941137b287f6"
+          },
+          {
+            "file": "Nod-Offsets.png",
+            "sha256": "895abad182027037781048ac6d663eefb6edbeb378e65e1e74386c069a629d4b"
+          },
+          {
+            "file": "Nod-Shadow.png",
+            "sha256": "04fc1c593f38dc518d13b72a75e6a990072fbe89ec95cb5ad32ec0b5ec60aa10"
+          },
+          {
+            "file": "Pain-Anim.png",
+            "sha256": "9424d357e1f3ffc7e1654e48836bce14f30e60d193b909af63e11dbbe8ec8f88"
+          },
+          {
+            "file": "Pain-Offsets.png",
+            "sha256": "d9a1a5d25f66da51532dfb42726c17b88b088c33cd1da14ce17cd617e53190f6"
+          },
+          {
+            "file": "Pain-Shadow.png",
+            "sha256": "cfa164873c1eadbb8bc5247d81d7d40b18495214f4b57e5d5dc9695b872b1f83"
+          },
+          {
+            "file": "Pose-Anim.png",
+            "sha256": "aa8853c3f99becaf5d9acca1efc31eb59df464bdd7e7403aa044212b6e1a7eee"
+          },
+          {
+            "file": "Pose-Offsets.png",
+            "sha256": "35a635ff65f6724d9ccf185de56355dbcae7a1787bab7f894c250bfc15a84f6d"
+          },
+          {
+            "file": "Pose-Shadow.png",
+            "sha256": "9d1564d3b7baf541f65a6750bc389157324fe12126c345818bbef227cf048f08"
+          },
+          {
+            "file": "Pull-Anim.png",
+            "sha256": "4d45e5fdea4c997d9169bb448667dea0ac5b3ff74561feb17908089c54d23f4d"
+          },
+          {
+            "file": "Pull-Offsets.png",
+            "sha256": "6004ed7710ca538eaa41bc2d15773c9167b0ef6568358b1f2ca04cb71942a8cc"
+          },
+          {
+            "file": "Pull-Shadow.png",
+            "sha256": "4e39364a4845d64a7bf4c932a482c8153724181d79b8dee2fad530517b5765e2"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "3011f0032016118b6bd76d1d49e7c4b515889d29c12aa0e8c1f3f72cb61d3eca"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "398d5570a38cdc8ed90aaeceb6c2d32cadd6bec9845cb856cd0b7575b8cfaa3c"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "269c21eac13bbd401c92d60d5b907d3e446000839828f93ef34d0312984342d5"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "9dd9fe518b31baa2dcb3c7bdbbea3dfe877798241330041c63096652092e304a"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "2a5f6cf6b9b53e95c18720266bdeb555a82fd9a415069b52c62b0faef7928c6f"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "204fb39db4568f8143a2b17de1ba82669ad7ec1e3ec9bcb47c445865e7a3ffc5"
+          },
+          {
+            "file": "Sink-Anim.png",
+            "sha256": "1cc50f6352a0468f9e59b93e995981bba97fedcd65d44e08315eeda73408e791"
+          },
+          {
+            "file": "Sink-Offsets.png",
+            "sha256": "88339e82727d71a1f038b3821ff9f35d54ebe982f23cf189a231df09339dc05f"
+          },
+          {
+            "file": "Sink-Shadow.png",
+            "sha256": "867f3257f7369a6d5fe2dea721eef71be86f013c2e0f0ae95ac3663777673c40"
+          },
+          {
+            "file": "Sit-Anim.png",
+            "sha256": "0845c787028ae0356c57b36190047614029834b9254318d68800a128aa0787b6"
+          },
+          {
+            "file": "Sit-Offsets.png",
+            "sha256": "11e6334136669e296500f0d65a08d471f6569f5f22cd4fd8f5c7c5736c425b35"
+          },
+          {
+            "file": "Sit-Shadow.png",
+            "sha256": "d6644c6abe64e1c7f83723bd69f850ad0f7454bab7b68e134d3c6b55b89772c5"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "fd9bf93f9823f90058110b766cfa4a3def45ae6e7515c5a10b6c64d6238f046e"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "db48c7606985ffab4bdc8bf595be4ba35d563709f03ae45fcfb875daa91a7142"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "b2717e641b16bbe84e3e955b50d5aa6cbbdb4b8e5df997e84ffa25645632f63d"
+          },
+          {
+            "file": "Strike-Anim.png",
+            "sha256": "dc33bbb2272904e2d72d81d07151ada49c692fd3006ea89579d0d61e64b36fdc"
+          },
+          {
+            "file": "Strike-Offsets.png",
+            "sha256": "7b4ba89ca437a98a91ddd53e5369cdc6743fadba0ec504368317fa0144502710"
+          },
+          {
+            "file": "Strike-Shadow.png",
+            "sha256": "e65730b89a7038cd43cf3c64090899c6f7feb9c93012ae41dfd506b6472200c5"
+          },
+          {
+            "file": "Swell-Anim.png",
+            "sha256": "502c0fdb7a6baf305f327ef0d1f255a4fdf49216796545fb2d06d55d8440f675"
+          },
+          {
+            "file": "Swell-Offsets.png",
+            "sha256": "49fd245e29e10c6e9e81f2deffad241990d6a1206e31b75115af13e3843734e9"
+          },
+          {
+            "file": "Swell-Shadow.png",
+            "sha256": "98b12e753f426562b6f50a2a0960b253155343cc1310bd22dbd560378051005f"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "fb060b8b4c9f5ea56df42db89e5eea8e76cb9c42f7b3971286f11cb91afbecac"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "cba5ea8521a53233efa6c13eee57e2752fec3878b359c58a382dcf403f9b987f"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "c98b8b70ff35752a6608546cbd6facff9e40a1f947bd7a1518a8c18f13201489"
+          },
+          {
+            "file": "Trip-Anim.png",
+            "sha256": "1cffc8e4e34a9cdabc253bae19052936c5dce004a46704337c3c3e67e018cec4"
+          },
+          {
+            "file": "Trip-Offsets.png",
+            "sha256": "6d309b35c5f032f8fe371b6769d67267a3b56053a09412215c4caf0308e49b98"
+          },
+          {
+            "file": "Trip-Shadow.png",
+            "sha256": "c4e9ca27e4db700b8c780dd6b94696e66bbda38a1cec4b12c811bf5cb29c874e"
+          },
+          {
+            "file": "Tumble-Anim.png",
+            "sha256": "01845cbaf79ca311aa53b8f96ea87d775a76e94d5c76665dcd27a6e4da18420d"
+          },
+          {
+            "file": "Tumble-Offsets.png",
+            "sha256": "eab65ff0256ba6540e5252e1f70dfc564a8e89625b90e14c13ad776d6f3360a9"
+          },
+          {
+            "file": "Tumble-Shadow.png",
+            "sha256": "72c925d583ef99862eedd1b0c99c866f4c7a333183f0112ef73d99f45cc8e23b"
+          },
+          {
+            "file": "TumbleBack-Anim.png",
+            "sha256": "6a6761bc62aa74e223b491e431c0f57083e727409bedfefe51f2195a4d23211f"
+          },
+          {
+            "file": "TumbleBack-Offsets.png",
+            "sha256": "11aca82119e8c02e72c81a11114d2e4ab97c5d606b79a8e3e99037d4b4ef2bcc"
+          },
+          {
+            "file": "TumbleBack-Shadow.png",
+            "sha256": "4f3698e6fe36b21e8ec3078493e6db2986637f5b86fc10e05556c0d10a6ea3ee"
+          },
+          {
+            "file": "Wake-Anim.png",
+            "sha256": "a5c024ed9f28f8184d20f661a4769f2addbc8c29501925f5658654d0634d353f"
+          },
+          {
+            "file": "Wake-Offsets.png",
+            "sha256": "b036f41fc832667d0db671c24e3d4b6b38deaad31f1275c64665a053dc236cad"
+          },
+          {
+            "file": "Wake-Shadow.png",
+            "sha256": "fa358321aa96bb7446838d3f5ecf781626f1a3c77143070ea38393408f1c43e5"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "3111a5e1faa466e43777883088785df81d7630c3473bac6bcc418ad1231c90e7"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "90db50bcaf49b63613215de5b6648c810d74e6f9caddf34109d8bacfcfe257e0"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "1ec150c932f208ce21ceccbfc72b21ef85a17cd42133734ce2a2e0638c49eed7"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "43f5c9a5734ca890730e4727aec86ef256b34ab28d97660be26ccb527529b771"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0352",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!350050109741858829>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "9077d0c21c89bdbb67ccd2e75f405eccddfe4e5112ca55f38e9db36f79c907f5"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "180bbf5f611337865b8f0271b883564fc8c17b386b6a9165306431a099a656fd"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "13115f0f57ac17a6c38567715a23ff4df1845543d508c1989b5be1bc3081b4d9"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "64bef247090e346f07a0ec256fe31226ad77048e21ddeff2ebc1fb9d114fed94"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "5a74fc9d2681b0cb628dd4185bc2600107722987545e698209d57eed49e83aa2"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "6bc9eae5dd788ca02e9f7cfefcdcc5e2c5980999799982f09c02d32a83af3266"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "913f6c7da767729d0569c93fb8089ba95dd854a9bb451728aad2343babf7c4b8"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "641c1685d274e3ffe5f543d5508e59b4069c460e155d0fed22befc569a22a1ec"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "498bf2fb47cb8c16e884be56a568ec8ad7006857a8d2743897d77fa1494b27dd"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "4a605c5001dff7f15e1734198035c0472c7a073bff975ac812b9e9dc61074b02"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "ad49129bf5046d65a6d2231a514a5a9516cef8933ab15c22ee06e7e70be38053"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "ae61a57f66f0c0110e40882ef4f69f2ded60639e152013eecb78c85f104750dd"
+          },
+          {
+            "file": "Special0.png",
+            "sha256": "dc0285c252e2f4047cbd9b08372828f348dad30d60b7224d1875d8408172d1db"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "c9fd90bc978eb640625337924f000f7af56e44258ff4fa555df595817667cd00"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "a6176788c0a74c7e555771bb687733f10e66609a3516a8e0e0fefb63bc047824"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "a36b5c1fd99f7d14e9a93dde812729548d97e1c8b56ea43cbe7b8d3ea1ca4990"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "eac4425ac43015c5b7bc25f4fa49192c201c53911ffce5c6310e209f38feb076"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "0cb37064e5f3402b826589d71b691383abfb392183d195f05c62dfac06267c32"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Torkoal",
+      "form": "Default",
+      "path": "assets/Torkoal",
+      "upstream_id": "0324",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0324",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "f4256ee0a928e57bea10ffd5f19f35ce83a4364fbbcd15f36bc12134e91e6429"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "44e04b894d50f4e903b80e416e3ceb63653fde9b97872a4e58bb838ea30c66c8"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "74ae4af885d7e4e83eae0beb2412509ebd40c6a6ac27384ad23c158e20da0a06"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "48d83186a68db1ba5d302d23f1ad55da91dcc2955375d75aaab106df4993fb03"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "296398deed04d3fdc173e8ae07a1c5cfff79f6d698014e30d7d7e58c6d885896"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "a855934198c7790fe64fdc75b91cb365f80a8c0209ba35cfdd6fd0af2cb75d05"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "44ddc58fef2180ea055a7801b5a88f1840b5266d07d6e1453f2e19ae398e5120"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "c00754e1e28c6a9d53d12e06c058382b70e1ebb981561fd5a43aef29bcbf92ad"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "2bebfd60b5bd8670fc39beaa08cd272419a91ed8701aa68b6f4434bdf5ce76c1"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "f9d02d7965d536cbce567a0ff17ca62686575d19d61116f67a82e48dcb589a44"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "80419b8212783163f3331b8a7a06d4f8dcadddd574e28e8df97dbfb272c28a57"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "df217becdf0a83717c3c946991791e6262470d628af81ab8eb9562ffd4c44630"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "a69d4c436d7890cd1d5b77d420d95b53a786e144fd545aeb2219d6810b4947fd"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "b981fa36a24e7fd57a91bbb753c9de24f96860f9ec9eb3f2b3013c725a2f6768"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "be6e226f7f66d12039ebf0262fcdce0f7d2ab1a0d79986bced39b7965080a3ea"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "cf5d7a397b79c7fcedc932af4254950ec5974ed8547c94fabd8519d97b9e68bd"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "481275c08038b9085fb2f0a18bcaf88a9782912d87d1a16135d32fa71cff7289"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "1be5410404d17bebe98dbf901bf1a3ea233980743e3c5372a157b5a6237147fd"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "1ec150c932f208ce21ceccbfc72b21ef85a17cd42133734ce2a2e0638c49eed7"
+          },
+          {
+            "file": "Ricochet-Anim.png",
+            "sha256": "44e04b894d50f4e903b80e416e3ceb63653fde9b97872a4e58bb838ea30c66c8"
+          },
+          {
+            "file": "Ricochet-Offsets.png",
+            "sha256": "74ae4af885d7e4e83eae0beb2412509ebd40c6a6ac27384ad23c158e20da0a06"
+          },
+          {
+            "file": "Ricochet-Shadow.png",
+            "sha256": "141b5c0a39ea88dafb9c688c0c152084cf37866d561af3f8f03db4705f104e62"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "9559ae40f2f0d1fcc755a6c1124799aa509d16868fc677e644adef2031be7e43"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "405a5d6e20526f14d267435906f8761572255ffcc2e9fab54d0c006d1463a26d"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "875b9a771f9a227a4b8b5badaa3f6138588628965592490d3e46b0e11146deac"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "d2a0052c5609a2e4dce8463c8fc7834702c90b40c989ad4306de856b4f93850c"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "2b964f52b0c584f19f6fb60aa6a5f361508218bced2bc7e747717d0854583591"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "81948dc89f8f67e72822b7693bdca9975c9d608a9a238ba494f9eeac47381604"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "4b1eaa5ae9fc733ce8de6f5ca4c33f5179ec21815044444199361a89d9beb1d7"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "37565666775a93d6dce929d1535ed8a2db269f44c8471e350cccf83a4c975768"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "d39e5710df164756cfd3bf0d5c5cf1b005c9655ee3904f2e4b1807cf2ac21330"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "4e7077873254c46917d5055be88a09bfcd7240ce5024f8652b18e6da2c043b8e"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "9940ca0d82edab10e0d2f01d12f34c1e0af3ff0b4d45cf0bdf1e95c073915ef6"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "705cf470529719fc81558071a4694d69e182711fe24e905d89090e7a45380342"
+          },
+          {
+            "file": "Twirl-Anim.png",
+            "sha256": "7d1b377ceb792daa1ff47be5880ad2790c24f8e144c9ff8ede37b32a1c0bee2d"
+          },
+          {
+            "file": "Twirl-Offsets.png",
+            "sha256": "3ebe66a776f36a99e35ac2b9c89a0b03ee164f42dbf997222d32880740cec4c5"
+          },
+          {
+            "file": "Twirl-Shadow.png",
+            "sha256": "41d2ba05e7343215c589a38a3c05b445d0e03fa4e60c653679b6bf045adb919f"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "2aaa6eab886a2481d11f6a28499019fcfe9b7e24e668f2f1929788ec62cb7ada"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "8d68a1ed04c444e8cba17db5bdada50ae91d31af0cd6793bb276ccf8e5166a29"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "77f28374087e914161b9bddc65119434decb7c73ba321c2ec9c43a9188614082"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "4a5548390dfdf266d44d4c162b70613034592f17b61435d4c818529d60566622"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0324",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!861005464682889266>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "6253730c80a246d676a2d02d6d5d742b53206eb1ca643c775383e7049161a791"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "3b0323b04ec6f86887ee10ea2ee86e3e390b6ad76ff98bae69657fb950c88e50"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "038f796bf749f26dbdd6dedfe2cc771e35bd5b02196493e659dc1138b67faf9c"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "3dde375b9f4c9b0ce86fb7e64b87247a48475b752e6de78366ff78e5a8bc4e59"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "9b1d048da63a644223a1e42ef119446ab072065456c338a9dde30ac647d3456c"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "a0eb4110811de61b70d4aeb0303497b46d3e0a9a963ed9b4e74261b4a74db358"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "485e99b0a1c739688a6fd27b1975e41657fd7bc4b67e26711ce28684fe104632"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "ff9cc153e8673eab8ef341fec493cd44e6e8364fe2710921a1887c047c0279db"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "be552d46990a4b935ec190cf237e7c61a4d3daf4abe419704722677aba940584"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "b37cb781f5d997c356abb3ae9252f34d22e45f28a07466d75b93dfaf5e33703e"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "46e95cbe9de66678dfe7073d8a551a290948148cbf54fcff3518405396bae6a7"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "1ed508302146ea243ce2f0465e7a59896cddd44a67b7d1dc54df6da3e2724eaa"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "1f4d6dbd4c97716fbcc0d8828aeb2e5b2cf7ad2b9d2586c026fb30bb56cf2700"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "36a86e7af2a0fbc5e8f1171dbcccd97f0da8b86ec6b5f4a2dcb95978e184f8db"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "3f3bdb0315666ca259e2b24d15d16ff287291e2b712f98273f958454e6e83ab9"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "2914fbd9ceb4df00097740fa1729fc056f083eb9f14700d06b17fbdb0f67708a"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "a2a802f0ee98b0e0e9d75a66140e8893949567e14cdd982a0cf8543f998e5c76"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Eldegoss",
+      "form": "Default",
+      "path": "assets/Eldegoss",
+      "upstream_id": "0830",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0830",
+        "status": 1,
+        "credits": {
+          "primary": "<@!276369635304275968>",
+          "secondary": [
+            "<@!356635814668664832>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "dc82ecdaffb996d4d4817facba40eb6617ae345a6a56a61ffa57b134121254a8"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "f88078eaec5ae8c08a6783a94d17e567a0c4118be6c505efe6780a8ab0f7c663"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "4fdb4bd154a1e32e6463743d4487b4e4190272ab4b21e7174a4dff76bda7015a"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "bfa0cf0aa3ffd214b4283cd2c2a05eccb072560535e4ecc4b1c1fde1bab5f9dd"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "41bc13409a954786ec554cf52e99cba89f8e10e50c5d043153651cbf896fd35c"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "fea32a679d946dbf30bde99390303086a2a013cefbdf634dfa2589377b9fc280"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "fffa3b107ad63361c8caac0c5f0a4cd72dd994991af1401b1d1d154e279e1ca8"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "9e6b02c90cab0d2a96d469cb5f62a9771501bba35108724b008c4e015ff70d5b"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "2680ea124d61c42cfcdf47ea86d02970c382439e92846cc7cc72f08635a30ece"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "51fda7b63a134b2473b718243f150c2e386a9c72734337416f227f0e42242a83"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "9297c4e5b3db9fa1144a95063aa794405181d3689821980757ce76de757569ea"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "0734d55da3d5e47b600c08b31621eb97894570a22ca37495db04ba70b1e7812f"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "d12a8717116aee08dd3042b1a105fbdd21674824ca893b469cd93168472789c6"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "c3da5219bca9339101f88005a9975c2e3653a1a686e7b47f2c5ee870c157fa52"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "4fadb876087fe9e996bb93333adb0b5fa32254e3d2f79caa2d5b286b7464ff36"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "216dea658b10f03e217c940bcaba197453f2a948cf017d4dcdf906275686144f"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "c4ef40a9aae7bac9e2afb42c7511209106c6045212370d328be6ca5c0a5baa3f"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "8071162395730895525b63ccd2acbc79f85b9f0fc32d3bc17fac1936a08e1118"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "f77d3b1735f6f5fc263a7ce167a45c63316314489c20dc7c01590b05803cc055"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "1ba8da066575b01f5e6b34761b98dde08658a04ad22197741867fc93a50c8f27"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "0344900482ae0a88c4d6e5a533fec2747094a7bf4904d61575780ea27cf091a2"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "f4ad0775bd6ee4f3c31558b52924fb5c764c15a5d9eff3cee22f0993f08238f6"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "d74ef015ac9663b140b2e7c7634226a64c07d2f5551da135f950d4e36249281c"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "581fb7fc56abeff1098953d08e26b0d783e89ee5773d450d33555c207bb4a51e"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "b263815adc3119ea16a9c1dda00aad9b2da4a8de16fd9f9c1567be275dbbe327"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "ea255b9d6e456129c9d4f5836e382a77a8a11dc4d5b9b8f68c6f31f2f0322441"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "aea34dc23ea8ea68fa136b0f90a1be94751ea14ef27a9476db718d4c8c86b49a"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "84565d60fae97269963470ab1d0763591d471b7bc6e630569fb3debd52130f6a"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "6cf7d5b45719748068d15a770c8a8f2b7b5aa474b6dcf3854ac9ebe9cff5b28e"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "50f549ba8d0568d54fbbb0405a3f1f0099402853ed4fc37ece73c3881f450c09"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "963c523e22fdba59c22a5ee30b45a7c0611f39a0df719b7e645b04d3de2f062c"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "eb7e0ad313464de065072891873360dd6e81f1e7f8690fd24dc56f06e8e475e7"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "e54a64759bf6ecf6862e3f6d7013d3bf662ad931e9fe63d3891f08583043f7f2"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "56b03ec9b0e0e87de5cdcd7e951866be9757759668f5d93456520fec5a07bb1d"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "7fd3641ed5231ae56b58d963875d7ee02dd4850745c41a409ab2f4d60490babd"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "b938b8468f97ee6b2bdc582bcb21f41fb6044378ecc12c9993bd5620c25c7891"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "24b554d11b9beae0fe93c0b750dd5c6a07699cbeceed3d6e250533ef696e2f80"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "7f3b16dd4c8cf21ab3bb6950bc2878c3665adf009c497a23e1410b0e259543b6"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0830",
+        "status": 2,
+        "credits": {
+          "primary": "EZERART",
+          "secondary": [
+            "<@!356635814668664832>",
+            "<@!229131140903075840>"
+          ],
+          "total": 3
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "d480887acad85195b4d6b0740d659800b047431742637931da22f0a78d4b08dc"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "72d6ed538adf6e1fd1288968c4fa8c219b759cda6955cbdb770bc26919c09996"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "ad1c33ac17269b870e625f9d91c76391f53f4963cee1ba9fc462e661faa82305"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "522c55f2fc01734d581fe2c7b341a6b2a0b649fdf24918176403a8c636f7631b"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "6e92bec2c4982ab55e2ce15a55285088a61a7bcfd48ddbbc0db5b212a868d934"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "ff2b262b7bfc18fe5d75e0f643c5c92fb6a8a3265989394920e466c8d331dcdd"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "faf7e67ea8f052c72d4aa40587cd3f936d03c9f34d51a00ed4ec9f99ec1d4131"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "74be574dff885c60346d330adb8c1ffe71ec34262ce58d5b9a62255d4f586a0d"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "2d6d2fbbf851ddc97b00289e1630ca84a43d1c61116f2b9c11c9bb3f1de22115"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "f5125c7a1358495c1daafcb799b2a3c7ce0cbec1207d769552ba164390a3c92c"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "776426f05de0bdd664cb70464cd8180e6943386284ee5f7820b1130713fc7440"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "6d6515deb673da9030fcb4495411a8c0216bb0ed59b31b51fbac06ddf51a9d0f"
+          },
+          {
+            "file": "Special0.png",
+            "sha256": "fbc12ea6731c1ac152a54dfd5c2e559f59e366596b3866d4d2efb800fcdb5d1a"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "635a4a4b8e11383e72c3b4b0531068a8a2dae7f93651ae01581ac8922ccfd45a"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "0dca4b89c3a5c88d5b2a95c03de545c1f341020378facac273dd7c176694ad34"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "59604100bfa46f7814ca9dcf9ea3d752b8a7d02a1614483b230d697a3a7092f0"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "397daa61ed9b4597a3c077ae3852e1d3cd6cba3133dc36c80e0cd618ceb89844"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "021cf0e7e31ea7927d72881541c759ac0f3dcbcf615e1d0d099e5d4ed9b397bd"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Greedent",
+      "form": "Default",
+      "path": "assets/Greedent",
+      "upstream_id": "0820",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0820",
+        "status": 1,
+        "credits": {
+          "primary": "JHONY_REX",
+          "secondary": [
+            "<@!229131140903075840>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "23867c0048a52338f9b2933a0e936c78a6b6e3936d0fd12f6c1319448470cde4"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "f5f75a1ceb162005c5feea62972fff29aaaf121b1bc76e28c360155a4013ddce"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "1c82ed4d6a86ec2266eaec01077f3523204b59a8f07060be82b04b45853514d6"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "9719b3e58e97baec5d2ed7ff43d9387c2c3d8a5ddccfe055ff64c4fe6df672e4"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "85697bfbd7f6021d278dcefc1d7ee2e91aaf5379bbccf4296d4cab44b8db007f"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "a7d9cd6b626d718a92ea2d460577d8a270c5ea855a7f0c755210f211a24784e5"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "fffa3b107ad63361c8caac0c5f0a4cd72dd994991af1401b1d1d154e279e1ca8"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "0a79e63c3d3d5a459ef8d8787aede171a44c2ebbd58b691eb02716bf8383af27"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "189ffbbb867db3a3f274b09cd4a0daf434cbf140ed0478f0557e8b18728ec268"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "d12a8717116aee08dd3042b1a105fbdd21674824ca893b469cd93168472789c6"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "145674e35ea3df9351df7117a263a32bac300fd6f81f6641f32e6ba5bb041bbe"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "78f0071f0aea883c76dd1a287c6fe5b623ff8211d6159cdca0c19d3445473082"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "2d970f9405abec5d3c135487f2808c0bede28c0a71e645e472faebbd2b74b922"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "2c93f713a52db1c26c30e719cf87e3f408315e160b66a03c65e88775f506dd80"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "08b9363ed9778584b14c2d266f4c08f0fb8fc12ac9479be21d3a09fd2f212128"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "733af2f17cb349b38869556fa9b4b0ff5ec804b445ca7dae8a4894f466c037a0"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "05dec5011499de0e6e32dfe1359c2f900e639d38983c0ed4d46cf9dd8255a93c"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "fcf5a71c42816f460538d006641d1a79878afb81e326f507398cb0e8ec1858ca"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "c7cf663f1344f0eb9b10f93f140aef70647265bc7610205ed802899094e05fda"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "b8077d79df01d7d3f58986b34c0a3a0eb2444c33eabce73c946ced2edddaa87b"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "1e43b68e883bc75e1dd2330faef7b9f35a5b2f7f01143a506ea1709ef0b1ce15"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "52836702bd84b4ef91e5babed993dadef662811b7e25203e4c90ec6a5bf9100e"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "fcc0614aa40c52bc797ea69f549305c9e009832db9a8801f9f77af86b56a1372"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "3ed7553bbcdc6ed0a2e93a12dfb9fdf0faef37d817fb674cb7a2f0b8349757b1"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "5575d125423ec8ababda9b1a1f5ef1b042bfa5b5cec8b5de3f94390d8646bc26"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "b6598f67f87cb8076027bf1b3f0c661773fff8881f8e2143d9ffda6c62ff0acb"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "a571f361834b02c7968ae5c5534df2854aaf6cd3ccebc727698fe15a9533259b"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "f04d82ef2806089aa6c612bbf29b81e3be8855ee988332065b4f78a0e1a67f45"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "0eeb6e83c631c6c8d45384c900a04b49be7fd28dbd0d8df2eb1d20b99f0f94c9"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "fbf843b78ff15dd561c95745a0cf4d8a9112e10b1796de683a5431d2b00b5f8f"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "602d4337fafbfc4378344c5152245b653bbe6154ecde40381c3d7ad8135f0519"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "0f7e8c26e217ec4c9259d527f7b086280e9ec54dc0e835841dae2b13f4c77f2b"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "3c6cf58a5356fe4b45e5950699ef6e5191bc4e1dc26fade71a8648254f7f6417"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "8d3a2245983fc40a6aa64b524304acea38d5c51b9e30015fedef7c4817986e74"
+          },
+          {
+            "file": "Withdraw-Anim.png",
+            "sha256": "0bd1f0c5ad6a13690d48c60f8f3addabda6b9419b1e5b239a7dc371432c06fd7"
+          },
+          {
+            "file": "Withdraw-Offsets.png",
+            "sha256": "6605740ff458129b54ba88004c602dcdb5b801b7cfef8b20bdade32f8f8796fd"
+          },
+          {
+            "file": "Withdraw-Shadow.png",
+            "sha256": "20a2ef96c5b7268979c42ee21e89ca62c92f63db1a38bf6f575e9b97db1af29a"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "52ad0a79588b9cdaceacbfbe0c763ca3ebebd044f5703302780c2e4cae838fac"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0820",
+        "status": 1,
+        "credits": {
+          "primary": "<@!350050109741858829>",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "Normal.png",
+            "sha256": "dfbd23b18010207f9e4913d7864a04f474b620dcc88aed800f39624e742ca783"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "910abbaf52c84233dd2618af3ea3876e93913507597c3aa264a41b85765e697a"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Pelipper",
+      "form": "Default",
+      "path": "assets/Pelipper",
+      "upstream_id": "0279",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0279",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "7979d4edf8138aa75103f3f4d3e5e5bdb585d571c0844f8bb2f55c30a1cf9347"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "8385bb5d8e1a78459c11bf8b2f244a3699a9ca25abad9bf6615d72ad39601758"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "75b21fe6ba787bb07bd31c6d19690abbbe44c17041915ca9a49342f316c5b3c0"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "83c95f9648425952a1159e58503baf7b1c211d6b43a21af7b4868b8280126fc5"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "ae2fb02d3a23d032a1426ec285c6ed08056e96979868b9712735f4da79943bd3"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "cb6c19d43000db5ef38f7e8ab69ff7007ac465f2c3dec5168e62fa524206f004"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "1b29cf258f441dd5f02458b229f038f7aec87820928186af9d9806eb7b2ad92e"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "247b28b2c25f222a666dd4e476c8bf02727be6d3b031604909556c7b6d5e8ed9"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "c6bf8ca6266fafb7eda2300e7c775f05327228263cabe0dabdefdc045f60fc68"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "fdd13e686bad6f5ea44b9d861357e7e45ac0d175d1c376869c9d458219e211aa"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "cfa81454a662e08a62919078081e98b98ecd82f68b7c9e7a6d97b991900cc311"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "b712712dc68e7dd61f4a8bf902d99851aa54fffe18afd5899ee399673672d56a"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "ec08187a3fa5ebc2ffa2e60fa9173d5ae2f5abbc3e1a860f6bbb1924957d5a25"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "4421ced5fb0c31d6005f86b35bd20b12538fef5a434244f958a8f1b7f0fef459"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "278b8ff309c4a4c33cc33a05aa1b9567f22500c3c355489a337a85cfdf54ca95"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "16ae3cd1226f26fdc83e8d313047549b910d3581ea37e5dabfe73fc027e6082c"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "d79bf857ce4a4ea740b37b241a46951c262e323d8f11a87122cfac438ae446b1"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "6da7afc1f2c17ffee5ac6dfb068689d2a59b95e5216d423542bdccc305345333"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "a87291e10d63fcaa60192a4db09ab64ad64857698d76bd7bea69d147d37f3472"
+          },
+          {
+            "file": "QuickStrike-Anim.png",
+            "sha256": "822ec1222f884a1bdc5f23eca5f8cbb987adb02ba63127a6cb21d5f15b13e7f4"
+          },
+          {
+            "file": "QuickStrike-Offsets.png",
+            "sha256": "4878b98a5c45e08269c974b9ce9e890778941e696fc9d1822e589230dae0a1a7"
+          },
+          {
+            "file": "QuickStrike-Shadow.png",
+            "sha256": "22db6756497bc87837683a94e934ac9bcb3df0b8d720f8d7057254e2bd013ecc"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "6198382bd6abff27a2e5e6cc0076c33e014c9104a84bd3ee5f2ba83adb45a8a0"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "59a99d69b9f450988685a4428dfa8c9e16ea78acdd3200cf1822f5959c880a1a"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "269c21eac13bbd401c92d60d5b907d3e446000839828f93ef34d0312984342d5"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "e9518085806bb06b9c64f0111d4f81201d319d10d33036f40d2bb4f34f79f998"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "21623ec4c14de3a73f8e28ee597061792a2a5b8e0e83e726854ba5f0b822871a"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "832723116e0ce3ab75f69c6f8cded3c17b341eb44a0d43989b2ff1f7551d300b"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "78749ff9d380bc737f3137325db30d8f3730b761cd643a6db9c6911763171c97"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "9a84979243e302ce33f863307321451e146cc19d17a808f2cd6784a5a86042f6"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "b2717e641b16bbe84e3e955b50d5aa6cbbdb4b8e5df997e84ffa25645632f63d"
+          },
+          {
+            "file": "SpAttack-Anim.png",
+            "sha256": "fc688f7f223db1f1382e578e4dc0f2e41bd7ebd55f327ae84e61a1f66e9161b2"
+          },
+          {
+            "file": "SpAttack-Offsets.png",
+            "sha256": "8a6bbe7eea138888a3bb0791a0fb4beff2e7981e93305ac8c7a04b151a7add73"
+          },
+          {
+            "file": "SpAttack-Shadow.png",
+            "sha256": "a08b7924e905855c1136abec667c1e2ce2c2e97a50b49c243a46fa4fe2e03fce"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "924c4bba58af4dac9cdb620d8e5fefd62bafcc6e379b381701784bd260360c0a"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "3e5db0ce5ab4f5f7bd61d7ea3f3304b6d02102a779f2041881995e25a50d8a7b"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "6c04f6066558aca38b74c47f1ff0fbbf097dac573d5a47aaefaecc8cb94f941c"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "73e60e7e6c2d683007217eff1a01833f5ab4bcf111191d910a9beed134f414fe"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "7d75642f79bea2adae07cbfd730e134e1cff5d816f07a28c461c7f5d9fb95ee1"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "d5beab8011ba1f0d5b7502d2e1acca4d7774de0faa2966494463c6fc81d0921e"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "a4fd386b229e06471ea0e2bea9e45dfc7ffba743f0269d2dfb03553208b37539"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0279",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!544245909639397378>",
+            "<@!330751862590406656>"
+          ],
+          "total": 3
+        },
+        "files": [
+          {
+            "file": "Happy.png",
+            "sha256": "8fd07ca68cb840a1b02778a0d89483d6dcd5d2de86799cd5669dd496f3de034d"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "b2fe2e64a9a7325574b9d7f33b948cdd6773ab60f8817833bf63b255636740ba"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "78a979a014c50c24522ee8bead80a61889a508947b56f2c05b86ab1ac8653d22"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "d518c933fc6dd62f765aac2873f4c104f19b170068cadaf37895105adec86ab4"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Bibarel",
+      "form": "Default",
+      "path": "assets/Bibarel",
+      "upstream_id": "0400",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0400",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "79e4c60fe8660fad17c218c9a394825ac97e4275edd59eea7aedadd79cdcbf51"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "6c64e27fa95582817bdaa7d7b66fdedfc512f775f9fab043e48dc98a2799854c"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "f2f3beed4f55676ea5de9c03b890ffdcceca4f58cb9ac61c0274cb18b1ebbdad"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "31f163ab0d4baaf3b6cfe263e370610a0f42a4d88096c8a295ec66e86668b30e"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "464969191788011446e5a852aeffa1e0564db64cadd69d1f563da3b9011ffca2"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "2f92996fdd72c8e3e082e7b33d2aae61496cf846d2052719ccd0ece16aacc8da"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "1b29cf258f441dd5f02458b229f038f7aec87820928186af9d9806eb7b2ad92e"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "33186e87300578b7dcc7c16c861095cba159c39579e50af516561dfb0aa96af2"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "a226cd790781e8fdf649981be9677528d9576820d66ce330eb1d3eebf93cfa73"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "92cc70998f4cb954b44c730295501d7a5b03d6e66de57f7894968d7930d57722"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "de64421b1c3a2fd391175803146b4eaa001d46dd0ddf82d124f90eec664eef5e"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "11a14380cc370510bdf661efe1f8f5838c738a75f2e0dcc6c55c5f5dec54f023"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "0673f2f705f773daa3955604e7c5c3bc7e14cba55b79f3ef5c8fbc4e8965a1fe"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "197e475acd5df98d292f7c22039c4915438865732f982ef7614724e12a81fc1e"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "0a65aff0b3873ab51c55caa1081f59b6c25c976ebfa62cc706a114f7793dba90"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "c598a4c3fc9b723e5936bd5ed74086c34af796aa188d84466b4472b3fb8eb99c"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "56b9c1a47466623e6c426190a09eda41c33efff3f97e2d18f88d3250620db3d6"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "da80610299642dc5851e42fb0e49404f7a13215ccd8a42b2539e6a794d3a6577"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "98b12e753f426562b6f50a2a0960b253155343cc1310bd22dbd560378051005f"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "178ff10bbfeff7fc9f2149308b6acb6c0be656a3bb9d9152567ecaaf2b9c9037"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "7ecc8a80b41565bdef9ccc7e257959cab608631e68e125c96481f12fa7d8ea20"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "269c21eac13bbd401c92d60d5b907d3e446000839828f93ef34d0312984342d5"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "235f399159ce7e4cbb3ba7feda656571520ffb585a51acc778fc8d7d9344b108"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "b4a3e710a8426ab18c358d591259927824e00963ef49fcb8f9ca11b1fa162a82"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "6efdcba1481866df32b0522213a741b59bb41efaffd9e87cb0d1b8bc9931f316"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "f9da7e0dce0a5c37341fa3182ca245665571ea8e9bad908612324fc0b07fc10c"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "67fe0fc55283d0debcd5779ae83e8a2ea6b7de14dc01176e80f92a094e6f380a"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "b2717e641b16bbe84e3e955b50d5aa6cbbdb4b8e5df997e84ffa25645632f63d"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "46d64c78ec089513f9e7a9befea5d39c26c74a7bae22d99febd53667ba2c9053"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "0b280aafeb5c1e7f613c373bbc9b3ab639e53651bfb13aa3a240ccac0a695a71"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "229f4fce175451322ae432079d9a64736d4b980f85d3e6a7b3ede2611c6abaa0"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "17c98176725ad1892778bd48d090187c570c6ee05badc9933b32c0eff93d4408"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "0840453ce16549f8f63ef543ea0dadb52fe40acbddb20368832aa3f0b96e3622"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "1ec150c932f208ce21ceccbfc72b21ef85a17cd42133734ce2a2e0638c49eed7"
+          },
+          {
+            "file": "Withdraw-Anim.png",
+            "sha256": "3b5834f88248e5dc8d56395eb220844ffea73fa771d870268292fb1bbd611009"
+          },
+          {
+            "file": "Withdraw-Offsets.png",
+            "sha256": "418ccd64a8339bae2fc0f1d92924decb6ae0e110d3d74d32eee35dd58c83055d"
+          },
+          {
+            "file": "Withdraw-Shadow.png",
+            "sha256": "843c8c9a85106db69c3965250ab9ca3f0597350f2dca590a72ee9a4de3c0526d"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "7a1622c201b09826c3b07bb5357eb07e569787de259b2c8c6c5db901978fc9a8"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0400",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "Normal.png",
+            "sha256": "3da8fd8af82d0a83eec79751e07fe0aceae0660668f1acafe58dc1acb47403b7"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "2a20afc438796637a3a4eb2cd29693f019fd2e6ea66e5c83c2ad7590a07e8371"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Leavanny",
+      "form": "Default",
+      "path": "assets/Leavanny",
+      "upstream_id": "0542",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0542",
+        "status": 1,
+        "credits": {
+          "primary": "<@!544245909639397378>",
+          "secondary": [
+            "<@!350050109741858829>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "d20aa87ccdbdbc76db333dc63a48dbbead26c94c1ed09a314c2787393373e46a"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "f1b55ac2293478b3696d09b28168d078a21fed5feda785c63e5da545922b5c92"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "ae79e1b91b4206bd41d6a5e093c7477498b9c3e67511236546c7950d48a12a12"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "cb0feb52847ca5e0c44d71a39e11921086b2c224d461654eaf1c633e564c0d8c"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "adee85378f14248b5d25119eadcbca673a5b89f1ecaad620b9e68596dbd93f26"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "3a55e7559f6801fb7c508470480d9577fe3d156241c7a49706466da7471305a3"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "9195e37a87408e08c71573b0de3386d7430e02a7855c72e273de3e1ba6aad5b7"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "b958390a26a9a42011e1af2023a203acf3e47da1459f32a87c37e1aa9fd244e4"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "0d69f2794a08b9b8ba16db71bb032a311f1222f5f8f562f93d501eed6e8c43ee"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "cfdc37250fbd98ef977fd8dc2d9f84906e7d557f0023ab6d65d95f2c87f38298"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "e866847a5677b62cec419a52bae09626cf27bc7bd7259658c2e9afbf4da6b105"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "e3c87d57187f1021fe2a7024fd7bdd78661f3fb025a64275e1b4c6c8c20e67c7"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "d480e6cd60c9d800ff43d5a4f15d20632520424d47cf6ce005cc724a7022af31"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "41f789ab6964297f8484db3fe12281c26c9e3dabd6a45c6e7838a63ac0e99d27"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "bbfad9298f275d03c52f9d42ab2a4d5550e826e310573ce32743ae7d08754709"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "c5ad1f009847f463cc9ec2017ac0449da6200bc1007dd28655ef8164233d37b6"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "548e23c35a1b6bdfbb84f4a7beb0a4b6a62b3de20438343c8cc4cc3fb7fc4b6c"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "7e6af6042a1424e2e9bad73abf4aa612f22effe08dd11f135720122f2c6808b5"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "833ee87067ce05b49b19d48e1ccc67e4e8bb4446d616c71eeb3b8f6ac81600cc"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "942fe151f355ed3dc5e8b8ffc931a11f437528c8be448cc5961fece53cc8a284"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "df620bb0f1d76ac4d00ed8ef5dda8baa79ebddd113302cd9b0b90322061e00a6"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "14e5c7654be729efcb93eea2c9cc44d6382d8a992a7ee943ce4ad28a12350477"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "3601daffe17da4cdb63119ea6887ffbad2ae965c39447974d42213a8e2372d29"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "1bb98d8ac598c9bc95f752c375874f1252f867b73d54227f8804cd91b9069db1"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "8791b2002ccb3a1d8b93388b5a73061d01b81980e166b9922c037a8377a531b0"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "981526cba61cf7f0ea5c64b0c0ca86de44aa356b615b513a30667bccd497da57"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "00217d3b35a2e89c7a7cc6e0bca7375e29b1af98abb561a3b66d240444b46666"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "e9e067bf73bdc98cbb245d2207a69c35abb0a4d210b196769a60a3e0b1e5dcbf"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "3252cbab3e86917ad192b2f81edf8db487649f35277d5b4a93a3f1c32e33de40"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "faeb2df4696f78cc02f12233b91c878b907dcf26dc4712753c18be186144c731"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "89a242263a7bf4edb84592028e490c768ccbff0505667665f21e06ddb7a3a329"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "181d13bc9365266427961b5819ccd16b23698bcadff9ef2b89be7cc753a07414"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "5a266e6019bc53e60e84b32e8bfbfad2c049908fa5989f73e3f9797820e14dee"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "c2e25c97fdfb2f5cf6711c5bb076342166f0d2c2c4ec852c5851cfe896522596"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "cb21fb730cc13c6227c4764060d1f183feda66f3ca990b1a4a6a5a2b51da3011"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0542",
+        "status": 2,
+        "credits": {
+          "primary": "<@!544245909639397378>",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "f1c049ad192bdecb923d105352fa10a4c0789c48ab0473bceb1211878defa805"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "2119883564c02ee4c96e302ff2903b524b0de02d49da82f26654fcd7de7f7301"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "ed2f36a3b5a5bde415927c8bd01d84c19af056bb50fef4b5d88a6d31844980fa"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "5c549e04428c56c13e81316917efab18ac22fb74df4994f0316252e00aaddc6b"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "128ef2e84e3e2657d3b9b570023b7c6e75950a667e1c23856ee00c58c559de46"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "8af6764f7e0ec12695a1508fd4bb11126e1aec3d18176d0718bb25e1bed5a8ec"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "922859dc49428da59149f83d16431cb7934528f256a1ee3776dbb9300b06a6aa"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "ec44e6e2cb287120568c142d188e45fc63f52aadf75fbf20688909942bed4cf6"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "aabdcfdd628cf23c23571196256d91cf57d476c3d96e80fda13afd3e366c53d4"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "74f6ba36243e392e30ccf49c6721c44e60461e98cb8e5400dad6fe40f7e1dcf2"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "3e90f17395027dbc093aa20e994d4667ce6a0233b24dbe0d08f6bbc0f4993bae"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "166d12529a96a2eba548d1501f2d876ddccc3479048b5f0c69919b2c6147967d"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "f920d9a30cfd07df6f3fdeec1de6d9e5f952884cc17537511533f3fe72493599"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "3f4a9d0010a94d8c4a615c4f097f3b2ced1bd22af9a798515b6553a4a1a1637c"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "621d9145ad22f175917005b4e8742ca5fc6b7d27b018f65ebb4ff8072f4d84af"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "fb9a750138ad15a88be8fcd7c088caa7d0a1839959d5f9490334bc99841e35d9"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "c3552d1cef629cbcc4883c96e52586e5da9fcc3391027b0a09094d06496a1085"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Poliwhirl",
+      "form": "Default",
+      "path": "assets/Poliwhirl",
+      "upstream_id": "0061",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0061",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "81b71f08104fdc395cd329da8176a5f982c8c85998d54058071e7502542d1c16"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "2e81e6a684a36fed301df5553dfa8e0ae8cdd01330732cf49f0a65420dd992e6"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "f7aed2d37fa45cd33c336fecf7d83357db383fc1870b7fda6ff7b1db2b9ad7ed"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "a1a42492083e81254c3b0a0221f272d30a07627689c1e9112953fe6dc6f5298a"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "3f24686e67e45fbf29a86b704ac296a7380b0e5a47cde5f0ff8638a825c97e37"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "ec0bbf274a7b41d77604acffc749da92f05481b49f6156c6f517351d053b4dd7"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "12d10a7e8c40ad51ad8b342ba7ad8fdd769432d259bb27bb5f990fd2ad1ea8e3"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "31663155dd99e1a0c5e71102e6e4ed5543e05bfed2c5b5fe031e8492dfe3b1d6"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "862f08cd124fc9fe1346992b597620ca5cfa926835cf5bdaca52ba1ae249ff89"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "9d3afbc9187e43f234d6ed4bd1e1b21257c883f1e87d872d7d843a05d1402661"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "d08c2ef89d4761313a441047a791d3c5658fcea82d0ca498d1215a71c99fb3a2"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "b59aeb1a4b427ea26e8d1f7d7b62bd8271041506d342bd8868ad64874536afea"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "a69d4c436d7890cd1d5b77d420d95b53a786e144fd545aeb2219d6810b4947fd"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "8c7534386faf1de4ed2302b3b66f8ed03e0dd3194ec90a9f3c4dfa3b1e10e310"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "75919c1dff3e378069aba084080d3d6b805b6f69afb25c259459a76f239df628"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "77efa39429ea5bd928ff1865f3039982c9d6152b457d97c2055abde373da99a5"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "8e87770471d476a28f0d1a399c98a82c7ed8fb28d90d363c854d5e0998b89e08"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "35e8fe8bd8ff9627ba2660a31881b0d4e7d89d1dd865f30154143863ae0ae20b"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "710a76bb2e78ffe89642ed1218e0061d32225177d3ecb956acc84384280fc198"
+          },
+          {
+            "file": "RearUp-Anim.png",
+            "sha256": "d3d4c54e2a844efff2771569775b6b6b08551cc86b446f689f446c2f5026cca2"
+          },
+          {
+            "file": "RearUp-Offsets.png",
+            "sha256": "0ed0674f78a435ab0728baaa77ed8d75a7f0d0bd038f7a89b3bfb080a444a1a1"
+          },
+          {
+            "file": "RearUp-Shadow.png",
+            "sha256": "98b12e753f426562b6f50a2a0960b253155343cc1310bd22dbd560378051005f"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "3f3db5ffff99f751c1d19f2e59963b3302022aab896a1b0c0f744ff064e689bd"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "ed30159a38652b2ab2ab754a10121411ecefd992a8d0ace7b44a67b2d0c4de3b"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "269c21eac13bbd401c92d60d5b907d3e446000839828f93ef34d0312984342d5"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "30892cb99011ac8b6d4c818bc263c68f36b50e30f5382c3162793f58c324ca5b"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "106aadf971fc9090eb37c4f466b858bdd7537237f1fdb69caf33512e03335172"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "829b87b7ac6561664c3539fd69297d4696a8571bf929c71f1b01457efde6ad18"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "92f533f32e0eff85e93ca490452d28038f944b838ea76b25275e1893e50e2442"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "c1a101e333bc9e88c7055953358d5a80be91da6ae588f6d9346fc59e1a5ae167"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "b2717e641b16bbe84e3e955b50d5aa6cbbdb4b8e5df997e84ffa25645632f63d"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "30cc276ea04f9b2a5fc4a562cd001f11970e22daebe3a19c8283d9ba233a6e34"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "ce2bbc1066e7444053889d54d89575df1bbbc2b66ec0501dd3a58724e9a0c051"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "290b17b10367af5b61e5b11b0b8a76d76241e4911e28f0c824a0930e3b15c099"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "8482ee9bb2e530f56fcd37d3a0d6265640f5e1016d33a59b5aa3cc78262e9aed"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "7d0ce1f496ba44226a08ec466cdd1e6eba7d0e338ea85bb8342db9e7eaee0918"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "1ec150c932f208ce21ceccbfc72b21ef85a17cd42133734ce2a2e0638c49eed7"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "f1871d03c0a48d852683dbb40db76a9d54628bf85f300f77c7fe93f2e3106e6c"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0061",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!702275233125630042>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "45e98d6480729019f1cd34eb7c34b7a4fa77fe1a64137f7295252d8eca7484c3"
+          },
+          {
+            "file": "Angry^.png",
+            "sha256": "8b4d1752abe9ca0d58b7cb7a6bc8d5373f2e939d5a3277298042aec4685b3153"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "e202c9242c473594af47494bb136a818108e04cd422a7d9c697a0921fcfff85a"
+          },
+          {
+            "file": "Crying^.png",
+            "sha256": "63c50588d5e95b72f0e0a24439457b468edc1e0b9dcec270c31873f53f1b2cd4"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "f6ed8d334d61f1348bb1f1ce7de1f3dd262b202ffbef1019275c5ccc0a4a064e"
+          },
+          {
+            "file": "Determined^.png",
+            "sha256": "f266dfed64dfd1544861dcecbf328c692408bdde899bee23e3bace5cab23344f"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "41c16dfa8bec032adc7efe04aab01033072d14f16f97f6f4a044c29e010b3a31"
+          },
+          {
+            "file": "Dizzy^.png",
+            "sha256": "6f62dfaf0356cc23016a216919a2015302f48d89d29b6610648ab4de836d1c38"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "e39a519e3dbefe4a145fa64e9fd11c562c5dc46106b768f64a17feecf19f068a"
+          },
+          {
+            "file": "Happy^.png",
+            "sha256": "b418e42fe10dfdcf2fbe389b47218f7a269cdd678d5adb1430ff5abee0d568b4"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "89eb1b50d15a96bf6c956166785afd0ff3c495f9f10f041b7c54601a7dcea8d9"
+          },
+          {
+            "file": "Inspired^.png",
+            "sha256": "9cac10f2bc6148ee4b46ab54ecacf490b86a2dcea263d8468286e66e71333187"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "19055a6f979aa25533343f3f84e958a798b1a17a180ca3c9d6763c6d220c883b"
+          },
+          {
+            "file": "Joyous^.png",
+            "sha256": "2ef03aa96c7798d18cc1f604bdea58098c7df1e233963858a206c8ab286dd982"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "8841555e1e6dbeed9635086783800ddb51fa1ccd0e84d372d10569840b472aad"
+          },
+          {
+            "file": "Normal^.png",
+            "sha256": "8a7209a92f6a1095a5064e63dca749f01720627113f5e6d6388e2205fd35177d"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "a8aa03b1100c520640413a62b7e552a18e17457b4b0dee74d263cefa8c0bd800"
+          },
+          {
+            "file": "Pain^.png",
+            "sha256": "3805b7b4652bf3ee1954756753d66fcdc30730a77b928b862f7ba40c462d9a0d"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "5d04d2ac61430053147aeef09cec46322152e458e468c6dbe289e5491e457436"
+          },
+          {
+            "file": "Sad^.png",
+            "sha256": "7df2c544dd6dca4787ad20257ae9ffecf3844a480378c71c4ab14165f919c100"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "5837d25183bd831fab5caf18ede2ef29e9b47a59c51ee5108fab74e8ca7aea0a"
+          },
+          {
+            "file": "Shouting^.png",
+            "sha256": "e0a452f453be4e4f2f10c18309951ac651ab1f346be4a43439643b4b8d8fc5ba"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "17f6b51dadabb2fee5b8eab63a20c6e7115ac2a9ca8c7940d14db441779f6ff3"
+          },
+          {
+            "file": "Sigh^.png",
+            "sha256": "22fa94c9246d8d1a1422966007796947263fde238606dab9b923d430664fdfb4"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "1a701a020a6e135bcc464516f8a5bc0777f7a540cccf338f94983a23c994fe10"
+          },
+          {
+            "file": "Stunned^.png",
+            "sha256": "449e6d3cdcdb74dbb7ddf92dcf5c57755a35c3ca2cd7e8ce09ae9b306cdc4888"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "379167eb3d4cad5bb3a87d4235abb68f574069d992f5f6439c3b1281878f86bc"
+          },
+          {
+            "file": "Surprised^.png",
+            "sha256": "874c9c53f121dc8784674ad81215f5d43f19e797375440503274be5428d0dcc5"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "226770b4d4d913365be4d5f8037a89a80b04a366fb6b2203531fbc18a935c84d"
+          },
+          {
+            "file": "Teary-Eyed^.png",
+            "sha256": "2c4b88507ee5996788325b7e85a4aabc168bbcc9deb50a28a26b87de71549042"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "b7ac6fb11671a45e969db4de53fbb3999fc0394ecf9dac067e449fc054831eb5"
+          },
+          {
+            "file": "Worried^.png",
+            "sha256": "d91bb012d47fcbee39e1fd4b35bff902960c2daca9702193306e2d1f1c5a3560"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "f9529ae72f2f0f229ffc32f99097971188347921a574a64c7a0ac57e619a1a10"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Miltank",
+      "form": "Default",
+      "path": "assets/Miltank",
+      "upstream_id": "0241",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0241",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "a35906e7960a5fa33aad7bd0e0066f64382fb86062f684bf45e69c9618575118"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "f9f35e11e0f0d2404de81fa42e374ad1c29d9b4de71ba8155eae4736bbbc52b5"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "63c26d40b3ebf6354a8a920e4e329a46c2005ef70b989a2fa7b1a1362b70bfd7"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "30c97cc925d640fd42eda522bb7182f1864f6affd42a4f2546d42fcfb652a681"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "7943e1d4e1b1d1f3bdfcb4a9b101fe039ca5b4bcd7952480ed56775e19b0d13d"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "a3ad10624a49a2bc9f029ae1715b274c04774a3d6f1b35b15ed96fca0e2519bb"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "69437775c23b3e4666078d0f9bbc134143bc42a939f11d58347c9924d53eaee6"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "5945103b5e4f5a3b65b6cd2835104b002d3a9754829c341ed67565df70854a9e"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "17e21ff4f4fa7ddf32de8041ee4653357fab06e4851150d11c26fc1c070917e6"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "92cc70998f4cb954b44c730295501d7a5b03d6e66de57f7894968d7930d57722"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "7d55f60c4f3ee10fd632929012c6cfaffd5d0aba4b60792ba1c8fc83b6402e71"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "3d0373336e6b40616352cbf62e8b6d53857c1061ba8ec5a00b3bf3e12e22ca70"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "ec08187a3fa5ebc2ffa2e60fa9173d5ae2f5abbc3e1a860f6bbb1924957d5a25"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "eb70537b3dfd74a65b7f5c7d0ff0fd5ce8722b5ef7ef846f48523fc14d420680"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "273b22efcf20dcad93a7d1b69f32e7798472f045e07ae627fccb55edd3fd9448"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "df7815c9541ff2a2416b89ee31260fb0bb23e9f9c037457468f59cf976f1d0bb"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "87c8f889d88f99b170d4e1a90e1928defd7ebee4fae602dcdd9c3f2ee6f1b17d"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "dd0e1f57561165b86db39a80a9075baf6b1379c114529582672c95367adf584a"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "98b12e753f426562b6f50a2a0960b253155343cc1310bd22dbd560378051005f"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "25e3d2fda2d09ebba8b5f1911f34a22323ab42f827d712c49088489501948885"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "363bd501bba8caf2e9225e3790ed2d814874c6d92e3654ad176d2f88be14a616"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "269c21eac13bbd401c92d60d5b907d3e446000839828f93ef34d0312984342d5"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "bd2b98fc0908ae07164b76846aa436165eb432f3e81e05bde4905b15066354e6"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "7ee761de929718c81617a9407b29d426c624eb2b5d56a6872401d22c10e1ddf1"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "5950bebba9d2c726110e3b8ad0f4ec184f74601077921e68b7528c24e36f4b6a"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "c786d794ee252d36b70995b705d36d521d20706d7656a149e3b878d42b6a3f5a"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "541da958cdae461634eb514a05d135dd9a420704be789b6920a7df09db84d20c"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "da3904f46e7ee94af1fa14a2e232c610d01587803bf6830c9f78230b05e4d19d"
+          },
+          {
+            "file": "Stomp-Anim.png",
+            "sha256": "121b6117be24579680a36f9ced1daec1da71679d74be5df6ad331ea24c1151ca"
+          },
+          {
+            "file": "Stomp-Offsets.png",
+            "sha256": "51ad9af13171c78f7f2e0e4df4b6281d5479a41a8bcbce1769f64053b7e4acab"
+          },
+          {
+            "file": "Stomp-Shadow.png",
+            "sha256": "f3bdef37579f4ece00a5b017ca3d58be0da6d7d79674be72c433d4c8419d3b2f"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "6e3728059830082fd6383a8589e3017bef0651c7b5b86920299c140cde6de17e"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "3698065f5129b676a0e9560be178d9f2f04260c7aa1efbbd894acd288ae38442"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "93f91e27278caa11fe8efe4fd83ed9fba35becbd7f08dec06e3f85cc81078600"
+          },
+          {
+            "file": "Twirl-Anim.png",
+            "sha256": "5c847ec89dc49314e1fab363917f92cda03bd3f1a37b59d035823311cf10d466"
+          },
+          {
+            "file": "Twirl-Offsets.png",
+            "sha256": "2fd6af866c87c1004bb18fcbd3146f20d2596015c059529649a3b04e0b7fab75"
+          },
+          {
+            "file": "Twirl-Shadow.png",
+            "sha256": "c3fd4adb7e73415fc812f1ca5fcd8508fa261ea6d288fe7f0592cb5209fe0490"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "123310f359322223c18e0c6329032b39385f92665fa05e1324ac93581476751e"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "f7ed6e988ff44a0bd7efcd092944b5309a4ef5b3877e67502f81cb463d2c9f29"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "1ec150c932f208ce21ceccbfc72b21ef85a17cd42133734ce2a2e0638c49eed7"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "14665eaf09115e85c478ea37976ea0d7d0935fea56a4de7610d22e4c45ea14fd"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0241",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!157339721729572864>",
+            "<@!237286997645983744>"
+          ],
+          "total": 3
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "5d69a4193214c92fed89ed4333fa02b1b6acfb40adb71168e815252193179c54"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "ec72f0633091f90f43e05ae0f9a5e5b35b79e5e0e34ba5475c93dc96059f7921"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "e1e00b66245ce20e4679f47a790e504cf8f87dfb8127e20e13369bf65a9948af"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "0cff24fed4a7c9c8cc810e9f5c6499f9d032e50c85d1449e3ea418bf3fbafbdf"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "0cf6b5c7b6d7a8d61f22fdc7b9aae5743ca2786f132f098fe985139b9176c6bb"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "3be365bf27094a1ad98e89e6922f890acb7c2762904bb67727c96837961a6dd7"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "383187b21995f67881181590b9212c88f03a8bd54144afc2fb4424b49ae13df2"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "4df3799ca631271f5ea35e2ec4cb9755e4640c2067de77a9bb4cdf206ec6ccba"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "ce5981c43a5655fb6feb6e3b40f56ccc6e988b426b30671349516793bca3bc2a"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "a32fdd3f99e6206f0cf4bb163c6835b666c484d1244461fee44bcb9fcb5e82fd"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "33f28e2148cd5534153355ceee09faf632fdc1a16b3345b6f70044d883d758ab"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "7ca581e1165931c5109cc373c039c5b6b4a8061beeb29d805b833953ec2d671f"
+          },
+          {
+            "file": "Special0.png",
+            "sha256": "181059987f8163d7c766711aee0923a5a6946f83e9dc9eaf1c0352fd15a98ad0"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "4dde92d451d445842e6969ae04ab5bbd879b781b8a109f4f715415da952564b3"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "8c71c1cd0f7925b4a1dabaeef7d36cc088fe65872c1a88234a3b5e2b4238036a"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "73eb2bfc22d0729cca76735cb2079085f605b412b534a3dc6f1e16b0334c204c"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "0d6d32ef1c171ba9a4920784e314c351e51129d10a5bc29fa0a63dffadbf8cda"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "700837836338fd55b5c6f932f7e059f1035a833f096f5da4f29b0a62e9a98973"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Swablu",
+      "form": "Default",
+      "path": "assets/Swablu",
+      "upstream_id": "0333",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0333",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!356635814668664832>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "74e6f247cfa8f9f7cd4a985832630f71066d5d0b7dcb79c604ddb83c8175b0ab"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "6f75c0b4d8cb0d86fda4effde52b435e211a5a23587d6a18de61206b7ef54e6b"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "d2dd7266014e48f4dcaa4177a2638f04c7d9daa3a4514d37d62ebbd6deca562d"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "cf01c747ab70c496f660b2b65778dbac6a339d67d6792f650be2ea1b7eac7e34"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "1510b356031e1ca8068daf1fe24feafe641f951dbe6a4f679183f9b36215ac06"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "f56f472aa6ceb8196e52173963decc2c40aa06a2a6afc802ac842395069b3bad"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "d9156b6a86bfe1ae6c43a68c5ee7b1e090ea0a64791edec26cce33be51d05c8e"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "44bd11b067e51b1ba4d288ffd476c4f271319c4659675c9605a149e940415603"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "f1a7c6f765e3f7c78def145eef824cbdd73f96da2fa2dc7d0a3478d8826fcc68"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "87d65123b5ebac8e5159a097aabbc0eb97c60b33641c4e069c293af9bdce9114"
+          },
+          {
+            "file": "DeepBreath-Anim.png",
+            "sha256": "2ca5db0f499f710906b11d6ecea37564bbe63771ca8ba8d94a47acc0de390485"
+          },
+          {
+            "file": "DeepBreath-Offsets.png",
+            "sha256": "843567ca37ec2c0fa1541c9087b382374aa91306c30e1ce4342e61341fbd654a"
+          },
+          {
+            "file": "DeepBreath-Shadow.png",
+            "sha256": "e2532af85b6b28072a3751cc3936a1dba511ca08091b17e492e4aa96c42ae23f"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "19df9c91aba70d20e6796d7530826ff8f2aabcc51cc953f0fc0d52d46d6c0d3d"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "8e397b9c0256a19d45c0f8bf930bb656898bcedbc2a2a26095cb32ddff531903"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "f7bc54ba9dc4b99db0c0eb33e9e2d1e23a77c65083392b1518f7013012cb22b0"
+          },
+          {
+            "file": "Eat-Anim.png",
+            "sha256": "4e04b42c3b9326dc060a62f00dc5c79987db80fb2a78514a034331db83d8d2c9"
+          },
+          {
+            "file": "Eat-Offsets.png",
+            "sha256": "910b0673016941689a19aba8f873d9eb4132721d3f3607910c567b42e1896746"
+          },
+          {
+            "file": "Eat-Shadow.png",
+            "sha256": "1f211773c469fe0645e3d62b65971bfad59acf07088529b5318c911e32c52222"
+          },
+          {
+            "file": "EventSleep-Anim.png",
+            "sha256": "2df75a9df6b92a2aec8d093d10ff3d401db7b4e7dd6423ce4417b7bd0722ab65"
+          },
+          {
+            "file": "EventSleep-Offsets.png",
+            "sha256": "bf89bc9245363e6a85b269adb223e4f95d446f1f42ccd0057bfc0b9af70d6f1a"
+          },
+          {
+            "file": "EventSleep-Shadow.png",
+            "sha256": "179e277f39d13f619aa0de318fcb572220a52421e3e159cee4544deae3c370a0"
+          },
+          {
+            "file": "Faint-Anim.png",
+            "sha256": "37ef1dbd8e67fa1150b28710368d83bd201ee17959ee1445d9754feddad616ab"
+          },
+          {
+            "file": "Faint-Offsets.png",
+            "sha256": "2f34a7bef743b0611714f8990841706eaf6c374fb755518d936f8849ee4d5eb7"
+          },
+          {
+            "file": "Faint-Shadow.png",
+            "sha256": "73615916beafcb8bdb5c5057b21fea60914862a96a15ec07329c3743358b5b91"
+          },
+          {
+            "file": "Float-Anim.png",
+            "sha256": "55a99ebf1e742147d9a43a9c1ef07912b326a46892c31a4b18f8f73b045bc5dc"
+          },
+          {
+            "file": "Float-Offsets.png",
+            "sha256": "b1ae7a12a8ccd0be87e2772de0fe8d573584a72b9267b0df2f6a8c6cafc62445"
+          },
+          {
+            "file": "Float-Shadow.png",
+            "sha256": "a7329166d93da51e44f20d5ed774483d4a00db72dd0fbac57943a40122ce969e"
+          },
+          {
+            "file": "Head-Anim.png",
+            "sha256": "b19d6583fe599e385d3678beaa0e03d6536237dd2f5218917f6ea4b7a4a22e81"
+          },
+          {
+            "file": "Head-Offsets.png",
+            "sha256": "49f9710e0dd72241da340a5c6efcb3a4b1f8502fe2c393e0403be4e9acb0c961"
+          },
+          {
+            "file": "Head-Shadow.png",
+            "sha256": "c99cef4047be15b7ec4c9fb6789cd294e02425ad2cba243afb36c0c69e1f032d"
+          },
+          {
+            "file": "HitGround-Anim.png",
+            "sha256": "a0f77d011edef99aeec1ceaaa34fbd2d5da7c107512329f10428eca686a577d5"
+          },
+          {
+            "file": "HitGround-Offsets.png",
+            "sha256": "8a48d16e021254cc2633280104ad5f9d20ef3c1b59ed9a15481606d6c746b8db"
+          },
+          {
+            "file": "HitGround-Shadow.png",
+            "sha256": "3ba3b6983969a968a627d7d7a1ce06d8f4a20220bac7abf2cd6c6b9cd444c7da"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "308672f7b8b5ceca4a3b97114e273c1f424db8f75e223ce623af00c0fa8b592d"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "055b752c34fa6d062aac591b88a2a88ca058453ddedb82e03d3c188e3426ba89"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "43b8010acfe4308ff57e0f3665bc972a5fad3607d7a4870b063bd58a6850095a"
+          },
+          {
+            "file": "Hover-Anim.png",
+            "sha256": "f320a46d98f403825815d13d012990dd680cc62e6eb8805f5cc5cedb96ebc91b"
+          },
+          {
+            "file": "Hover-Offsets.png",
+            "sha256": "06499e64758f4014eb79fb5418c7f74195d895dcccd31fc6aeac12dd8d1b40c0"
+          },
+          {
+            "file": "Hover-Shadow.png",
+            "sha256": "1c5fab3cc5afe6f0cf36ee251c3808a26f6c4dbd15f98a452cedbc34bfd9bce5"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "d362c61e97fa94adc631693c520696d94cc40b302e7ce51bd9bcf6de43b8b23d"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "9d8fc5089d93ac9a86f503172b2970e2e188a05bee468c8ba812a488bf5f635b"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "733af2f17cb349b38869556fa9b4b0ff5ec804b445ca7dae8a4894f466c037a0"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "0b6e0a5e27d6638ec39b05e963228ce018faebc36ca37cd4ccd51495d581e4c9"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "06b69ac5d779a12ba8bfcbed3bfde6b5dbc7ef88a520d0353542f98bed430276"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "1c2f46c83112c32f559817c6b2790ec563f3c95309272e9232b41e71d6b3861a"
+          },
+          {
+            "file": "Laying-Anim.png",
+            "sha256": "dd685a7fa56ad4be099bd0caf4f02c8770921966dbab64a74389a0ae6e04c5a4"
+          },
+          {
+            "file": "Laying-Offsets.png",
+            "sha256": "dfa88589ba1b45949aa65616ca40049e0ce44fac4c8e190788fa8d7d59643ae4"
+          },
+          {
+            "file": "Laying-Shadow.png",
+            "sha256": "ef9adbbca8b6eba42a941f9551547a66990a99c420d6d8ea59665bbcd345105d"
+          },
+          {
+            "file": "LeapForth-Anim.png",
+            "sha256": "c237647eda9a244672f73823dd11e405d2784adb392d7df3d528dadd875de2de"
+          },
+          {
+            "file": "LeapForth-Offsets.png",
+            "sha256": "6ddaa39863a2d919bd2ff38dcb2821196be400163ef0bc167e3cec79566b68f1"
+          },
+          {
+            "file": "LeapForth-Shadow.png",
+            "sha256": "c7faf6a730dd03ee5d627915949c9c1cd2d79a64e3ef9888a4b474cd0ecfb1a6"
+          },
+          {
+            "file": "LookUp-Anim.png",
+            "sha256": "acba3d2efc45866a7760675b11a0ec195f39633d12ac8ab479c2503eba74e751"
+          },
+          {
+            "file": "LookUp-Offsets.png",
+            "sha256": "9f5430e5f19556d74436217a0d460513fb0d9a149ee5887263d0ee074ebb1cc1"
+          },
+          {
+            "file": "LookUp-Shadow.png",
+            "sha256": "89603f2fd061aec792b0e6f94e39734382e529ad13e4d01fd9c4263bbf4f9069"
+          },
+          {
+            "file": "LostBalance-Anim.png",
+            "sha256": "1796379311fdbedeeb86c79b0f01252227d1629b64bf7f14fa17b60c49b127bc"
+          },
+          {
+            "file": "LostBalance-Offsets.png",
+            "sha256": "4af3aeb55f9523610ded7bfa2dfe260bba44a6c1495bfadec5bc2ccbcd251505"
+          },
+          {
+            "file": "LostBalance-Shadow.png",
+            "sha256": "89603f2fd061aec792b0e6f94e39734382e529ad13e4d01fd9c4263bbf4f9069"
+          },
+          {
+            "file": "Nod-Anim.png",
+            "sha256": "d38d29ab426e4976bece06d20318f8b1099b33ee0e780b52d74ec824ffb17c7e"
+          },
+          {
+            "file": "Nod-Offsets.png",
+            "sha256": "7b3403e5282cb6bb20ec018fc1732245877cdd7a2c90f5a8dc37fc857b6c8887"
+          },
+          {
+            "file": "Nod-Shadow.png",
+            "sha256": "8b94f9fd37c103fe09f34c13979a86dd93041440807d727718b2112d748165e9"
+          },
+          {
+            "file": "Pain-Anim.png",
+            "sha256": "6ec8bcf20768731c187bb7153f72132a8fbc8f49e9d991f1f0be67e0d09091fd"
+          },
+          {
+            "file": "Pain-Offsets.png",
+            "sha256": "e1977441946e771f553255aaa5a92f8efa283e2d9cb79af77020528847a4ce93"
+          },
+          {
+            "file": "Pain-Shadow.png",
+            "sha256": "26e2413ae9dc532698e3d82ca66abd301a5e6adb9f14216b1d9047209522159f"
+          },
+          {
+            "file": "Pose-Anim.png",
+            "sha256": "1f8008d1b272bdb1d0e5c19f76d6ea4488e660bcbec0d293657ca7a9ede40199"
+          },
+          {
+            "file": "Pose-Offsets.png",
+            "sha256": "920d3a431f8b41467eb9b7c842a739a9df02f00add5f2561beec4320c0eb84aa"
+          },
+          {
+            "file": "Pose-Shadow.png",
+            "sha256": "fa358321aa96bb7446838d3f5ecf781626f1a3c77143070ea38393408f1c43e5"
+          },
+          {
+            "file": "Pull-Anim.png",
+            "sha256": "9c042e6594be74f05ce431ffd1e8ef2660c3fc9e3338382b9885db0a575aa14d"
+          },
+          {
+            "file": "Pull-Offsets.png",
+            "sha256": "8786854a418d47323c502522775a66a42d855e44e76cb0b327cb7493d4e7d448"
+          },
+          {
+            "file": "Pull-Shadow.png",
+            "sha256": "4e39364a4845d64a7bf4c932a482c8153724181d79b8dee2fad530517b5765e2"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "6f0a40138e103bd9a648b3ad3889e747fe68b883f3fefe60b9fc2a4d434df62d"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "2601dd2a0f0e12c1b9b9f622280ca54fb69d7478b437d863a9a298004cff27e4"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "36ae2e2028a5a96bbea4101d857b54328d00087c3892244854d87f0d052da6b2"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "017e38796b70b407b3ea027f02cbe7172dcdbadd9af562d06fd03cc7fe7762fe"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "e4c9fc8c1a9df8dcb458b1f19bb51583d255d818c2f7a12f7f5940e15a8869ad"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "8ae992bc778fb17f1762ada07f9d91ab505ae8139113b7a9ecbb72e3154b3872"
+          },
+          {
+            "file": "Sink-Anim.png",
+            "sha256": "d47dd291b067f15b31229607c3ee8f4348188f68b1664f67da9d6028f7dbe879"
+          },
+          {
+            "file": "Sink-Offsets.png",
+            "sha256": "95694557537cc305b13e14bb381a7f3e736de1b86db61a18b4cf4ed26def5eff"
+          },
+          {
+            "file": "Sink-Shadow.png",
+            "sha256": "bb87ce81eccd0cd584aed09a6609e9f72664085033e2b4beb2bf08d3540214a1"
+          },
+          {
+            "file": "Sit-Anim.png",
+            "sha256": "f3d6dc6f4b9d78409df72d7f7ad8952bdec99521f45a902579db68590608a29d"
+          },
+          {
+            "file": "Sit-Offsets.png",
+            "sha256": "3d1907eefc73a9a552b10f1419369fcc10da15571e352a6af1f158d5e13f2560"
+          },
+          {
+            "file": "Sit-Shadow.png",
+            "sha256": "ab5134544837a60c494888e933857aae2a17de476e9cbb9f209cce26951fe3b4"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "f8ad4e46045d68a7f87af3e5dade2c21e4cc91f71d96e82305eb17de4024a53e"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "97b6171fe642c580281d360e39b3406940d6247bfeb42471540d831c70d8cffa"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "e3133fb4199bf9ee9c94ff4e293ec080cbb372dd9b5caa546910cd0d648e61b8"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "0f6a88fe0d32752944f366799ea615f5f3d4203e74d1855782197709c1854ff1"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "2ab9d9407d28e6b6d7a74ef307f1888f011df046ad684f9e7ff4472fafa14e8e"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "1aadbed9f1a00d26b15db274b93ebfbbcd6ec9160eb69b6c1c2702ab2f980b51"
+          },
+          {
+            "file": "Trip-Anim.png",
+            "sha256": "0fc182a6bec10b5886c53b137a3781c256953ca01e1c4cc5be26be53fd464c5f"
+          },
+          {
+            "file": "Trip-Offsets.png",
+            "sha256": "b67f7620b865f611275df1e4ab1e88d4debaa3d2225ebb892c7ff6f8b0ed0fb8"
+          },
+          {
+            "file": "Trip-Shadow.png",
+            "sha256": "ff99ca7deb380ed3d9bfea9c38922f293ddb62414ff98e15d8971aa9ca307e39"
+          },
+          {
+            "file": "Tumble-Anim.png",
+            "sha256": "a8bcedee7867690499b03bd10a85de14ac4f94a8a9ca2d744ad96994a15a6949"
+          },
+          {
+            "file": "Tumble-Offsets.png",
+            "sha256": "2febf2b5858832ce56a2855920c328d732d161214a5a03f8851fb9aa2092941f"
+          },
+          {
+            "file": "Tumble-Shadow.png",
+            "sha256": "6b3180cd48ca28437a0010431c02fb33a4d8b035c137ebfa1bf15caf319229f1"
+          },
+          {
+            "file": "TumbleBack-Anim.png",
+            "sha256": "6006ac49146226769793b94478f7c1566f2a14ca3c084cd6083647f3829a5457"
+          },
+          {
+            "file": "TumbleBack-Offsets.png",
+            "sha256": "daac27703ac9ace698e20597732621a7ba8ae23be037eca09e0e8b9ea68c107e"
+          },
+          {
+            "file": "TumbleBack-Shadow.png",
+            "sha256": "4016be74a89ba6d27f83694f95f804c74105e65a002b324d60843ff10de16e2c"
+          },
+          {
+            "file": "Wake-Anim.png",
+            "sha256": "86abeaf4f08acf77427df3ddf764651e1e57ff4ca59934e55d0e8a0e3f2de5d5"
+          },
+          {
+            "file": "Wake-Offsets.png",
+            "sha256": "ef63c54307eb311b79988c35cb2075e1966861e61e0d61e469bad163121bad7b"
+          },
+          {
+            "file": "Wake-Shadow.png",
+            "sha256": "ada46b256d82a7b8dcc1eb5c9af537d6f752df0a1ff780565a59e9624bff215e"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "b694596ea61b9aa8e13cb8795bdbc0eda886d2738eee89da411b48db3f02b9d9"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "e0615e74b52b846b30cc3ba531b8283533e6cc3772207246d042576f6c1fc38f"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "9dacf23f0d1db89406a92e97ffb5dbfcf46ebc4dca4693b5ca3317bec4c4aeba"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "9c8f193fb0a77706212646e6baaa0849d126d2532ad38fcb80f155cb235bfb69"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0333",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!356635814668664832>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "54ac7684f1050ee1109a3c492c5b836b85fb4c968b9216395172553e4040ee47"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "51d4ce391df1fe024ad3d7344ea096b4bc8d469f6420a0cac5bdf264f952fc5c"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "f2d459a12e6284935f1cf44b48fc0b06761930aa3791b51f9f7a54bb84c651a2"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "7a21d09b3e33ead58105423d1fead2ecd241b604d5f8cb73d79f0febc57287e2"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "8736258a42fca77f2eb6dcb07691a13122062fc00b372a77e6db5280abdd651e"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "80e96a6f00d3a20429a26f209ad0c6a879a5aa2b8802d2a93e5afd4a28cc763c"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "3a69038fa9346e9ad5370f05e344620e83c6a881ff335bc882b32307f9c71f04"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "56ee1939cae2ae92a001bbf829fcd0684a6473c884d4bf90c99abbc28cd7e870"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "a18197f37e5e61c7287ee1e0b8ff4a2ef54a0aaefb2fc05a59f6f8b99f4f5d88"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "0e81e70e49fd817ce668b81a41042b2959b877cff326d31834afc950bdbab3cd"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "5b1ce62c37e469c8a4e1873afb8ae6660dcb8913749c5d28a4d5ebeb7dff2bc1"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "42430c9c02640cd620e4e995c2601d2b94bee2ce522b368ac0e155b2832e3003"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "dbdab793abce78798d220d215f4a733c42b92e3d47e72d3f0a9ef452e123f8e6"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "0099b3bbd8bbe0febb9dcec61f9796afa2be504796898a5cf4731694ce270e05"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "00e7711f3668b817125ab62de515edcc934b61eade282ec57580cd3b5554d5d9"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "dc75efdd5c1a89f0448747db3c2c5519dfba466a031e867b89de22eeba961b67"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "53d2f95eb322473055b6c7b5a6dba77186dd6013251846f6c110445ee4267768"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Wooper",
+      "form": "Default",
+      "path": "assets/Wooper",
+      "upstream_id": "0194",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0194",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!555919605265203232>",
+            "<@!402958234371227648>"
+          ],
+          "total": 4
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "38cf8b0a1cfe870856d46a7ee4c9650ec77331fc1d3a84e1b196265058c710ec"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "df05f2d17ab115498c8687249028743cd2c73600e8c92ec7d78d0ab08936c802"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "48189d7eb14a75fdab1bcbeb3ef021de571d66af861ceda5b5325689e127f1af"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "6211f762264ae93c8fb27c6fb7db1aa50f806822d3db1721fd4c6b3155ba8b2e"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "9bf62386031d844297aee382f5add6bd2485dbedb426d46f5ae661d54e0a031c"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "ab2884caba23091358e0292c7c21aa6cfaf8f9a963126874d92cb9ddc5b23bc5"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "d9156b6a86bfe1ae6c43a68c5ee7b1e090ea0a64791edec26cce33be51d05c8e"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "1de901031871c03de853418af86786d6967bf9550d35443a56cc3171e55e1a30"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "305faeb0b5c1828858b1a6b2fa572c0789c0c3fabd67de601bf6dc7f57346eca"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "74fb4e4fb7e99ce2942c2472f9263e220893f9759c5cd0a9bccaf4b2981e625b"
+          },
+          {
+            "file": "DeepBreath-Anim.png",
+            "sha256": "3bbce759b2e3b52757969837c6b135d4f62ed8a6c849760c418b4c5b4805ee75"
+          },
+          {
+            "file": "DeepBreath-Offsets.png",
+            "sha256": "11d8a277c6a2bed4de2f63a0aafbce10e29b96ebe0d07ba977f69e05748c1653"
+          },
+          {
+            "file": "DeepBreath-Shadow.png",
+            "sha256": "e99b6ee4573d994e41d58ca206170b96aa1850fa11b0b3b1d1dbac1ee710f9f3"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "e96ab400ef973a1fbc2b5fab30ab791c5aa170b993c690ac90423c22249e173f"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "4d0de3373b3d7973964f3630cac1dfce562141d836c78efd1f5ba494836fe290"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "f7bc54ba9dc4b99db0c0eb33e9e2d1e23a77c65083392b1518f7013012cb22b0"
+          },
+          {
+            "file": "Eat-Anim.png",
+            "sha256": "3e79c138bcd4be371f0bb45209c46a8443e36daeec16048af8387f2d32ddbfa1"
+          },
+          {
+            "file": "Eat-Offsets.png",
+            "sha256": "3329fe1b2eb16de0ff4aff286f4700d1d6bab123200094a148cbeff622e9159c"
+          },
+          {
+            "file": "Eat-Shadow.png",
+            "sha256": "fe82ed4b8de8c404f0f4797e5481f32ebe4e8c9e19fd34118113247521734973"
+          },
+          {
+            "file": "EventSleep-Anim.png",
+            "sha256": "4b1e2165aa439c00c68d2d0975c67e2ed841c3b2eaeb24772afe689468ab8fb6"
+          },
+          {
+            "file": "EventSleep-Offsets.png",
+            "sha256": "cc59178e43367f2552e31929e2074439636bba4726422bd381fd9a61d40b8c89"
+          },
+          {
+            "file": "EventSleep-Shadow.png",
+            "sha256": "9665a99209439b2a05d0f35dd5213c30fdd41c24aad806deeca8c29b82bac2ef"
+          },
+          {
+            "file": "Faint-Anim.png",
+            "sha256": "806273a73954ea6dd0b40878c8011a8aa631c8656f86d63af5f3ff86e1daa299"
+          },
+          {
+            "file": "Faint-Offsets.png",
+            "sha256": "ceae47ad9cd33f96762ae0485d044386239150cde78ea8c1f87b540339524df6"
+          },
+          {
+            "file": "Faint-Shadow.png",
+            "sha256": "73615916beafcb8bdb5c5057b21fea60914862a96a15ec07329c3743358b5b91"
+          },
+          {
+            "file": "Float-Anim.png",
+            "sha256": "28961023ebf570c81432d02bc805af28f0b48f261bc7d886d27c7a44f0277e54"
+          },
+          {
+            "file": "Float-Offsets.png",
+            "sha256": "8fcbfc2beb1843ff557c20f5a21c9d5f1a83f4d05cd954fc32bfe111c94eb9f9"
+          },
+          {
+            "file": "Float-Shadow.png",
+            "sha256": "a7329166d93da51e44f20d5ed774483d4a00db72dd0fbac57943a40122ce969e"
+          },
+          {
+            "file": "Head-Anim.png",
+            "sha256": "48273e3d4094eb4a9e2b93cc720777a1d6c366b83241c54f95c52fb012c73860"
+          },
+          {
+            "file": "Head-Offsets.png",
+            "sha256": "3c123e663b7201a5366ee6585d79132d03995545bb4b29821d498488ee18ebd5"
+          },
+          {
+            "file": "Head-Shadow.png",
+            "sha256": "ff349430391ff5011dd6e06d0e2fbe7beb2557a2ae1c61fc302bbd9674ff3248"
+          },
+          {
+            "file": "HitGround-Anim.png",
+            "sha256": "d49dc4cfee22ad17cb374dd0d866182446840d589701c9efaa70556fc7a09425"
+          },
+          {
+            "file": "HitGround-Offsets.png",
+            "sha256": "1608525a32ac949492ceb132bdb6edea3a81af0f1ff836601022b8467c1c9e4b"
+          },
+          {
+            "file": "HitGround-Shadow.png",
+            "sha256": "72c925d583ef99862eedd1b0c99c866f4c7a333183f0112ef73d99f45cc8e23b"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "2ebf3cc2babdcc1f662c873406baebab545256d5e394eae9c6a17d0cb9d53603"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "5a69e0dd46bb870959aa39be000de1efa23b4c6ebdf97e1b4d1bca904c98623a"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "6a22ae7c77a1688f377d6037092d53797dc3395b25fc231b1c08b8324014feec"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "bd26b5bdb8653d3f9ff466df393f4bc056209735108205f4022a0367503ab6a6"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "011c8a63ede053dcf96c772b63fff670987ba0c0edeef30dadb4be789b554218"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "56a186b34f8ae68ff52e4f5afb37febfa318435e020efe66bcfe05b09804e530"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "b9b2c0aa9740866820f6a719b0cc0d7db150f0c4326a30e86ed720b80330d23f"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "15d88b9d1826674e730c9411a6c25a2c95716c26a5fbcb1f9723a47097a90a2a"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "3a85eb80bdf16b6786145ed3b313b6043234a6d772a4116e935e6f7101cf61c2"
+          },
+          {
+            "file": "Laying-Anim.png",
+            "sha256": "37dd31f5c062beb75aab204305b1482684292720734746a8ab597ac60be4b11b"
+          },
+          {
+            "file": "Laying-Offsets.png",
+            "sha256": "f157bcea3a0ecb22116b947fb835bad0e5204db246ec1715d837188d6d95e685"
+          },
+          {
+            "file": "Laying-Shadow.png",
+            "sha256": "d1feb89c1465d187fe977af305f0d5ec2b5be4751e990b46e304f7710d83d4cf"
+          },
+          {
+            "file": "LeapForth-Anim.png",
+            "sha256": "f46dc80668466b45d6e73b2c7cea0bba2589a50934f139c5317a301a7535af5c"
+          },
+          {
+            "file": "LeapForth-Offsets.png",
+            "sha256": "ea60f7a39cd465271a065ae563b0eddc28351b19ae74ee477703e669bb6fd9ec"
+          },
+          {
+            "file": "LeapForth-Shadow.png",
+            "sha256": "983677031fd075381a72c48d6d0f6218ea1f2fb07798881c46bbaa5201d8642c"
+          },
+          {
+            "file": "LookUp-Anim.png",
+            "sha256": "f1648c75ff2a716623a775b7980c193c92f6aa9dcab2cb0b408085de85908ff1"
+          },
+          {
+            "file": "LookUp-Offsets.png",
+            "sha256": "9bedd249ca45876fc2608c53a084d606a4008449410a7a607ef39d1421a7a98e"
+          },
+          {
+            "file": "LookUp-Shadow.png",
+            "sha256": "3e261f93ffc726189d38466f51f1f49f6f4de4c2cebdefd681e7b22310ea4d88"
+          },
+          {
+            "file": "LostBalance-Anim.png",
+            "sha256": "dde6365187cab1ef6e8d802dbe4dbc02be88b56886c566eb06eef611f009f49b"
+          },
+          {
+            "file": "LostBalance-Offsets.png",
+            "sha256": "3683701a1b6ed275e5cad7a84f0edf03d09f1601daa87e7cd3abfb511f696d61"
+          },
+          {
+            "file": "LostBalance-Shadow.png",
+            "sha256": "89603f2fd061aec792b0e6f94e39734382e529ad13e4d01fd9c4263bbf4f9069"
+          },
+          {
+            "file": "Nod-Anim.png",
+            "sha256": "d2b6ac79fb97c4a2739d6dada4931b3f6b1b60926ccb09d9f081e5249ffb5114"
+          },
+          {
+            "file": "Nod-Offsets.png",
+            "sha256": "ef082430e284347a11534997ad8b3e3ede23b58ef5f9aeedc18fcf13b95eb2b7"
+          },
+          {
+            "file": "Nod-Shadow.png",
+            "sha256": "f2bcdb5913ee32fd0bc3e42739fb46ebcbda796ca30421d792c6d9122d554b9a"
+          },
+          {
+            "file": "Pain-Anim.png",
+            "sha256": "4991601c445fe4eb57534fcdfc6d2ec2ea5cc7cfc073205b20e7fb75addbf04c"
+          },
+          {
+            "file": "Pain-Offsets.png",
+            "sha256": "36911659695a2e0406f115b41845d9068a616148994f5c0089cd6a3862d9a0b8"
+          },
+          {
+            "file": "Pain-Shadow.png",
+            "sha256": "90fef77d6b88e35b630fcb4d8cc7aaceac918d7fb78cd5d121df71a157df9551"
+          },
+          {
+            "file": "Pose-Anim.png",
+            "sha256": "6b446138c05e503227005f2a90d92e373fb8e942768914acff5119d0856db353"
+          },
+          {
+            "file": "Pose-Offsets.png",
+            "sha256": "222e7aeb49eafa4fc18804b6eb1169ff5e8e4003fcd77755e8940fea67115577"
+          },
+          {
+            "file": "Pose-Shadow.png",
+            "sha256": "fa358321aa96bb7446838d3f5ecf781626f1a3c77143070ea38393408f1c43e5"
+          },
+          {
+            "file": "Pull-Anim.png",
+            "sha256": "9de4660463a6c00eb2088f97f50905109e308fd115922660c6457e96b53eb1bd"
+          },
+          {
+            "file": "Pull-Offsets.png",
+            "sha256": "4726bdfd1ed9e46f54bf5ef13faa8a783f2ec6ea092a5bcaf44484f346fc161f"
+          },
+          {
+            "file": "Pull-Shadow.png",
+            "sha256": "6d8ed50ce39cb95e762863679703f09623122a0f553fd4ecaefd0c9cca0374c1"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "d2d1473a32804aeaf8e362a77fb63e5c6f1d06f74399d2875dea328f728fb91c"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "ff138f6b484459746365c8578c6a2fbfecadef3d08dfe68ec2bab67cc714bf2c"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "7d0f7e996fac414a3810fa717bf94e84a8c7da130f10b69e3febba5528f5e59a"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "fec1421ff4202cce014b30350565e767f877406a34236c81fefb26a8a9e53aff"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "ff596b266ca1832cad65c45b298efb07dd4f0060bd279052de01aa28e8f5f4b8"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "20839bd83c2106ea844bdc6344a518b41d5b57e750a5cb1c2a01dee80ebf223a"
+          },
+          {
+            "file": "Sink-Anim.png",
+            "sha256": "a5881b8b94292cbcbd2ec2d099d38ba5d3c629b86b707ca4ed0065e8c47a47d4"
+          },
+          {
+            "file": "Sink-Offsets.png",
+            "sha256": "ed2bb011059d07bb4a61aa05294c3d817d9c49652c8ce9388b53ca27e05acb23"
+          },
+          {
+            "file": "Sink-Shadow.png",
+            "sha256": "bb87ce81eccd0cd584aed09a6609e9f72664085033e2b4beb2bf08d3540214a1"
+          },
+          {
+            "file": "Sit-Anim.png",
+            "sha256": "ad5510bba228f5a4dd21cbd909b099d7701ea0a41f4b4b723b57d1c566f9ae8c"
+          },
+          {
+            "file": "Sit-Offsets.png",
+            "sha256": "5d6a22a63d146f1d71b5a1bac4ec04e5eeed2800089c7d84308fcbf0b4603fbf"
+          },
+          {
+            "file": "Sit-Shadow.png",
+            "sha256": "3e261f93ffc726189d38466f51f1f49f6f4de4c2cebdefd681e7b22310ea4d88"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "80bed2353a6a1c87ae358c41b9bd629b2e3e122b6fcb40670dd4b1214bb441e5"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "812e00bef422b61e771ca1a21f25f9f21df03af49e9cf41bae4e5142c503449c"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "e3133fb4199bf9ee9c94ff4e293ec080cbb372dd9b5caa546910cd0d648e61b8"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "63079f9dd4b6443f7e67fb6b37764c15caeddfc92e5c4a06b1baef19ac2f2c86"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "ffd0587ac09fe924f7f8f0e31cee12bbec286be574486dbefdb21da44045ce19"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "1026678b5ce4680ff6bfee53c6130dcab6c79460fd009c7e82290fc525b08ce4"
+          },
+          {
+            "file": "Trip-Anim.png",
+            "sha256": "eabf38e9d20b731515f06d962778b7cc5e77715d09213f82f44d48518efb8005"
+          },
+          {
+            "file": "Trip-Offsets.png",
+            "sha256": "50ce2966651a7ea0ae4ef2bc08887345c603971812ab6a7af60f497e6520282f"
+          },
+          {
+            "file": "Trip-Shadow.png",
+            "sha256": "ff99ca7deb380ed3d9bfea9c38922f293ddb62414ff98e15d8971aa9ca307e39"
+          },
+          {
+            "file": "Tumble-Anim.png",
+            "sha256": "6cc8f02bfe65f07d0ba28c5b08d0df5c50ef7afeea8702fb42acabeff1fa9d07"
+          },
+          {
+            "file": "Tumble-Offsets.png",
+            "sha256": "4fc398f43132730103285a7a83a2b90f1a45fb1909cc83caef4454d85891cb0d"
+          },
+          {
+            "file": "Tumble-Shadow.png",
+            "sha256": "d4c2c713c110852efddfad658475b2eaae9ffc0ea89539f41c4e52b1ddbdcfa8"
+          },
+          {
+            "file": "TumbleBack-Anim.png",
+            "sha256": "96692775bb665d6113bb1099bb9f270fc13df0866584d309165a54082f3fc8ab"
+          },
+          {
+            "file": "TumbleBack-Offsets.png",
+            "sha256": "e0af17fe0590771fbb3900aa010ecab88564190149613815b42b11a40f646640"
+          },
+          {
+            "file": "TumbleBack-Shadow.png",
+            "sha256": "4f3698e6fe36b21e8ec3078493e6db2986637f5b86fc10e05556c0d10a6ea3ee"
+          },
+          {
+            "file": "Twirl-Anim.png",
+            "sha256": "9b3b47e98e612667339b804d26c133b2b19ce890ce95616c75e182135b59366a"
+          },
+          {
+            "file": "Twirl-Offsets.png",
+            "sha256": "bef7fa7f5aa6ef36a31d2e7f89319dca937f5777ae91bde24d0acec9282edbda"
+          },
+          {
+            "file": "Twirl-Shadow.png",
+            "sha256": "5f62094fcd32cd518c4eb1046ef03dcbf5c96938f5a1208eb08100c0b2095512"
+          },
+          {
+            "file": "Wake-Anim.png",
+            "sha256": "3b5763e38fcbc9df5c072458d526ffe3dbd075f0b7ac5eac61ab56acd3eafe74"
+          },
+          {
+            "file": "Wake-Offsets.png",
+            "sha256": "f92604fb3b4624af29923f4e58c0f0c68d2b0731f065499e6965ceaf2326159a"
+          },
+          {
+            "file": "Wake-Shadow.png",
+            "sha256": "2ed3f731e9bdcb413eb41841e4091c8428be818852c9d36603e14e89eebfe7b6"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "1c25e77c56a89da6c893736d090b7b2c455c872d9eca23615b4617cfd650ceb0"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "51be9c4326bffae9e1ab0c8f70f5a3894e52b3681f67a5d3f72d870286345903"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "e149c9eed217c4a82e130441bea22e2602b877179cfbb4716ed18dc1164ab770"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "292781691e6ccb3c760f50c49d13214e52371f7447371e2932f843b96852c057"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0194",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!356635814668664832>",
+            "<@!576876006636519434>"
+          ],
+          "total": 4
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "36639f071e257586a1219915ed6edb86671ad45418567e63da7f661b1597bc0a"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "02520fb7b77c0343936d1ec6b247d71ab79c9ebff32f364d2615d8ba4cd73777"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "eb556c7ba8efddbff74544100d02856ecf48389445bfdc3f4cc15c339ba96b83"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "3bd31af3598c6d9be6dd9de096f795caaee7a958c1dd75cfa486e9fcdb1c2bc1"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "8923a5512c9b316eb258c466007deb8d3ef24b1e07a9213d692d475cbc8c5f31"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "e292199f94fd5a93caaa2b6e99e0a0ff26a60033df6495347944917c6843622b"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "fd2afce58a297f933e19796c96c8f62b4ac270c353e3c7d1de254f339a43a4f5"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "b221b628981f2c02bed68e5f39b874c752e9e5eb693dfdcdb5641312052e3c6e"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "768b81c8a988ab3b35e0eeac1ae2ba8269b731c92415c78e88081975c1d3196f"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "cb4fc4814a6c87598a92b482f1f0a6838170455c7c1933148e58af627b49905b"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "bd4c10a1bf53eb7a524b468b2d15d6d464d757f0d17754568f85e1286cadcc95"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "0400037c52355b0992f0ae025bb2b69f42334f28f0d5e5cfcdf885efa20f3f9d"
+          },
+          {
+            "file": "Special0.png",
+            "sha256": "2e63fd373af4c57a0ef28c59a667ddb81408fcbec6018a9dfd59e9763a37237a"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "598ae284c0f010cc2ea9d996d306d98921884cb29d3ca8b305ae0a60f204c519"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "fcac85f51144716938ee40060b2742464867d406e4df73eab7dcb3bc1efecf44"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "1c86caa9c59b5486ea6d3ad6cbfa34368c2504134ae0c79c528564d9a32658a5"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "0180d1615a7a48744d64f7f890b6458f6087fd6fd31f56c1d908360f2671fab3"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "24217d5d6523471973db5be04857fb250d3971862f807d1ad832f3df402dd234"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Skwovet",
+      "form": "Default",
+      "path": "assets/Skwovet",
+      "upstream_id": "0819",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0819",
+        "status": 1,
+        "credits": {
+          "primary": "JHONY_REX",
+          "secondary": [
+            "<@!229131140903075840>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "7eaf5213ee2433172500abc43375fb4bbd5d9f4de1f9c426b0bd5fbbfb435956"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "c3df2b900f7b9936a574f65a4bf0faca6efe4d49f252cedb2f36d456dde528eb"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "4ea6affa4bf752f907a1213c3639b13ac295fceed1d3cea95d2bdfe7520aa369"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "afce45a1f8e467abb2894ba57e39427f0a8568218f8d700155414eb41807386f"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "ef4d6ba48dcb6660e5629e382072514aab3cf5aa556ac57b5f5dac5cbe2aee57"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "89dfa054d1cf4922ec7701296c47659f6a853d37adc85abebf1b31c7693b5494"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "88bebe6f8e0acc32f6397dee783ae0a5cf8e4f180dbc6cb57e336e2a69a19af0"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "98fdb4ba5e5bce3f7340ab62aa267ae51a9e602a37110b4dd2e1938cdbdb6f6f"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "a11e9a75dcc436835f27ec9fae0ad48f36d32c38e261a4d4bf1bccf38dba0689"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "d12a8717116aee08dd3042b1a105fbdd21674824ca893b469cd93168472789c6"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "098ead7c25a7fd738d9cdbf1d7e886170d794e155d5821296db72a66f2413b80"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "b34dd5d127b3cb17408f8e71987a99f82708e0563e01b104942fc7da49ce706a"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "24ee4253dc59aa6b97d4bea20a7e1173c42bbdd5bd600016cccea728229c85e8"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "a8da3ab40c2da47ef3f07694bbfcb5c746c8569c3924e9402e0516074d4723c6"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "85b5313db318e98fcece622587eca51d194dc57506ff0a8cede4084620b5ad20"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "cdd325cd5bcf0803fcdd43fcee574eb201a1d09d8568c994c5ba5373e004c913"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "cb5e25bb670f7cbac2d366894b6a6432fcd64e0f2c49a92d9d00c060ff21f363"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "d3a3bb3150df7788c62c90aa026645f37d3dce967a80e3ef44cf146f763d196b"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "1bb0b42ebec2de872e4ec6c20d14f1174ce8774e47a2f04c4e9b3125c5e1c722"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "aa6a15b5abd27e65889e81365727e34a8af9b32cd87d065cbe02c6402d13b758"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "0b2e55201b716a5c3c23701b4b17ae0179286a632304f92ab0ccf3b81289a1f8"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "1c2f46c83112c32f559817c6b2790ec563f3c95309272e9232b41e71d6b3861a"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "424470598cefc2ea4e5e15188b797e89c2853fa9743f229f76621eb2eb9fe944"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "2a69d0681fe32ad6a30f55dcbd85ed9c1e5224bb354e707e60512244a49ba66f"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "3cc7f93e3a7086748c0de878a578de452b8d846d20c05d631e2e17ed45145f68"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "5ad54792370d1a1bcce86275e71b66b73d18ba0c4ba7a0bb085cfe5935435d94"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "098147333566c3beae8103f4f80a82c2faade6197133e918f6530225f8038a14"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "e3133fb4199bf9ee9c94ff4e293ec080cbb372dd9b5caa546910cd0d648e61b8"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "5b31be114e26b3703b632060aa74af7cbd052b8c383a2af777fc355c58378207"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "57652846e51b4a57f45700a10860987d0dda92242554db9e7263a4b1f0399422"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "4b81d5a4259081ca689ad0071742ceb49746dbd25874a0a91c021587cc53e6e0"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "76fd4a0b5c5a34cd07d9a172306c56894c1662fff7791c49ca4b9bc550aa763e"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "6830bf828cf7c18a9e313602634c82d341623ed39ef423976624044dcda03aeb"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "68c83e91a9a39ef3355b8f1a3bb474180faa46ef443a58acac567a6b54127560"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "a8b210e15aae642ebd95b1c42f39765ec55278f3576f8010f0e62fcd914abe63"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0819",
+        "status": 1,
+        "credits": {
+          "primary": "<@!350050109741858829>",
+          "secondary": [],
+          "total": 1
+        },
+        "files": [
+          {
+            "file": "Normal.png",
+            "sha256": "c485c03a371f57d4bade2288e1bd65da57a680e396ec4fd16500473b8019cb1f"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "615fc4b3ba6c471b703ca7b143100a7df3e80856bff70882224490e7780467f6"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Rookidee",
+      "form": "Default",
+      "path": "assets/Rookidee",
+      "upstream_id": "0821",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0821",
+        "status": 1,
+        "credits": {
+          "primary": "<@!653416391201783856>",
+          "secondary": [
+            "<@!229131140903075840>",
+            "<@!330751862590406656>"
+          ],
+          "total": 3
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "71598144fd9ad7786e4f75c0b18b7031fcd12c806e79b5cc8fa688a6a1c7add6"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "876745eec9d4cccf44e93c3cc209cc66e424ffbac9df5b3b1ec4cb523ad30119"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "53f582676a4768a49bb300348cb44a0cc46bd1e0892ebbf8aa13f6b0fad32b5b"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "c313eb8bd0ff95973610d7df30b19da35455400a408db234bfea17d79155cc8a"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "50fb5ba0bff31956c2335e43d6fbcd4e8abff354cc156b8ab7a3273aafcedc6a"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "2ece14599a1814e5d847659cf1646b639ae46b304fbff533c45cca65d9d34407"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "88bebe6f8e0acc32f6397dee783ae0a5cf8e4f180dbc6cb57e336e2a69a19af0"
+          },
+          {
+            "file": "Cringe-Anim.png",
+            "sha256": "2a42ff88107d80c4ccef06c0401a8b014b350d7e2164a9201853b1c61359248f"
+          },
+          {
+            "file": "Cringe-Offsets.png",
+            "sha256": "77f0b064ef6c44a3758aecc23543e4831d218715e375cecd1ec4109d0c399bfc"
+          },
+          {
+            "file": "Cringe-Shadow.png",
+            "sha256": "afe755d8b1e1bc2e57ba932d3f1bdbab306e1ac346bafad671a41d6ceb666313"
+          },
+          {
+            "file": "DeepBreath-Anim.png",
+            "sha256": "1252ddc8ae5bf0c4c193e9124e2b6615b8769247751635ebc645529d9e1a00d7"
+          },
+          {
+            "file": "DeepBreath-Offsets.png",
+            "sha256": "3141483753673628fe9d6248e6e12a0742721e7bc0835de7268f9fca24fa78b1"
+          },
+          {
+            "file": "DeepBreath-Shadow.png",
+            "sha256": "efd6b58e4804f8b047c03585a64783a329bbedb80936ecb198b4507171aaab52"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "412085c16dfef4b0fc8a339e9b4cd5e7a94ba1fe8852a957103a10d8401b7aad"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "ccf2fbb9e83c09da75a5d78bf54e103eea3b45c35bc6cd0a2e55d00fc05e9ae1"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "ad47345e595468f21260a6a9638100c1dbe9b6df7ae189da9844dd8698a69d4f"
+          },
+          {
+            "file": "FlapAround-Anim.png",
+            "sha256": "9c6022cad44e76264c37dd5d425850f4ca6a19c1886754120b013a925c5caefa"
+          },
+          {
+            "file": "FlapAround-Offsets.png",
+            "sha256": "c6925372ffa08ba714532e00ef5ddf36f595de242a0e1735572ae240dcce2ef7"
+          },
+          {
+            "file": "FlapAround-Shadow.png",
+            "sha256": "965cc522e251c9b0573bc32285b29723c12b16f588adf1a106585a89bf0d72b7"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "c594b2b6d5b51ada0a272006abc20fb19331a03419c09d1fe3700eb5774b4a10"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "47023fce692eb26d84cb171a39961ff608f85e7ccfdbf7d53de4fbb6793a71b0"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "43b8010acfe4308ff57e0f3665bc972a5fad3607d7a4870b063bd58a6850095a"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "750a89ad20cd951e9cb68574ad51b0d8e89e7a10a50047bc7d3933cd912224b7"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "8cece464277836a571761ff5f575c17ba449f42ede7c598e094b1fce9dc67181"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "39ff0ff0072018bc24f6666c38741a678ef8b7c863d74a8e1d518b67745f2d8e"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "548a8729fe2ee30eb0a1201911ad49d2da8bc718c5b1f9fb8342bf0f5be1a753"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "573dfc5b15e01743860a238d29bff2629e15454adea5b7d085e6c41ba3281665"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "ff99ca7deb380ed3d9bfea9c38922f293ddb62414ff98e15d8971aa9ca307e39"
+          },
+          {
+            "file": "Pose-Anim.png",
+            "sha256": "f7606c1e40160bda3cc47324688c7ff9a85addd5abf9f8e3800ddf968f6e0465"
+          },
+          {
+            "file": "Pose-Offsets.png",
+            "sha256": "6787b94e2a604ae331c605fbdbf1e615dc520d5a95e15dc3726d66029aadee15"
+          },
+          {
+            "file": "Pose-Shadow.png",
+            "sha256": "2ed3f731e9bdcb413eb41841e4091c8428be818852c9d36603e14e89eebfe7b6"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "d6afd13fd68adf7b7ea846c9724ff5ada232ca134d605c2dce55221d1ef7213a"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "8d7d77977ea629c080d1feae153861a34e79382bcb1e4156b05461f5eaec2790"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "55adcaaa249748da6f5cf7258677be28b8f88a9c5c89ee6396a17fcd9f73b8cf"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "6ebfe7aa88c122b8bbbd4b5947532dd1d935432426ef038ff866cb8e33c7b039"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "8c4bdce37707f63e4f0b751a9dcee9f3078c1de793c8903632634f6becc7e4d3"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "3c5bb1e2e333594c9dcb05e5dc0a2ba3890b9f6806a874423ec704ec11967fa0"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "02c369c82f4e753ef0356dd522550af16c74ac5cda5141bb45b3fc13a9065d25"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "361faaca87aa279580091dc7cccc6a13c9194c36242ae232ff4de3e0ba35c9b1"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "6ad2993e96ac9f414a743d3d81ce45b115accace9f2cb3a1e622f323398b09c0"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "d243ea893500db30a056e6e5da73e06b8f9557912a69ed8435832a2ee611430f"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "1c695a784ebf688074eaa30cab76beb1c59717b16ccf9fc82bf54999a22cada9"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "4bcd90c6937aa4cb5e2b4aa13ecb5f6aa075e6164394578cd7d1a0d9463517e0"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "a7a49eaa2e8a9ec5006dd1363688ec1b62dc13f085c34dce90a30c4aa6a959c2"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "2ad91f7225164f2347262d3b1e679a603450577de656f907725e9a337efabeb6"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "99bc251557b2cd5556ec46ea24bed73f757ddd42f9c2e5b47d24543193d7a17c"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "e6764b7877c794d67aeda796c2abec01bd036e8268071ae5dc0df5a09c4908e4"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0821",
+        "status": 1,
+        "credits": {
+          "primary": "<@!350050109741858829>",
+          "secondary": [
+            "<@!356187016054046723>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Inspired.png",
+            "sha256": "ce47b74e0dd4ac09454ada6b1159efbacd91718687c5a76ad715a9debd75cef9"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "ddb32dc1856a08185057553d84c3b24e33ea706a28dfad48d6bc6fabe40efe7d"
+          },
+          {
+            "file": "Special1.png",
+            "sha256": "bf79d4f2ff2451eed05b342c6d4d48c7631ff4d27e3f55b3ea7e695afea80fd7"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "5f187c05caac770153308ed2d528e0dabb7a7f7d45c6b2590f49fead42bf8d39"
+          }
+        ]
+      }
+    },
+    {
+      "pokemon": "Furret",
+      "form": "Default",
+      "path": "assets/Furret",
+      "upstream_id": "0162",
+      "sprite": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/sprite/0162",
+        "status": 1,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!181900575934382081>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "AnimData.xml",
+            "sha256": "140c7f7fa707794abef6cf7af3d277d864079590922a7fa6e6cf088443a88a0f"
+          },
+          {
+            "file": "Attack-Anim.png",
+            "sha256": "64d5a33ded307c616e5ec873dc0f08e6057498362d0870facd6353a88548ee0d"
+          },
+          {
+            "file": "Attack-Offsets.png",
+            "sha256": "cfa4c861bd441dcd60a4e215348c74d44c7e6bb131291fae6aca30205404f055"
+          },
+          {
+            "file": "Attack-Shadow.png",
+            "sha256": "d1ad1bc23baecf611c738b1429b9aa3bce6d554d060f1bf58b70e0473ea930aa"
+          },
+          {
+            "file": "Charge-Anim.png",
+            "sha256": "a362f2d11099de51138d7a09c6147a871a0ae50f8d6b7bc81d3bb1e0847dc7ab"
+          },
+          {
+            "file": "Charge-Offsets.png",
+            "sha256": "c6d9a084b25759df46d13cb4e0d26333e9502fffbf99d59b533dbe87dae2ff07"
+          },
+          {
+            "file": "Charge-Shadow.png",
+            "sha256": "e19174f7e2bc034a8605c08406ab15e0a499ba4c47d318fcc7ea1d9de09f57e6"
+          },
+          {
+            "file": "Double-Anim.png",
+            "sha256": "0896e5c4b6decf1a38ce06e4fe1b922cf7cb8a3a090d503ce841f3cf9ea7b2fb"
+          },
+          {
+            "file": "Double-Offsets.png",
+            "sha256": "468f2c7316b755df7ee966ea261ac66cb018b3b2addb1f5e529f83121a12e2ef"
+          },
+          {
+            "file": "Double-Shadow.png",
+            "sha256": "da72310d43bea64a3a1ab875931752b2dd86df3c87754859108adfd5312580eb"
+          },
+          {
+            "file": "EventSleep-Anim.png",
+            "sha256": "7df216cb30d25ebb420793c2a6adb313edf8c67cb0f91abc967606115c2aac77"
+          },
+          {
+            "file": "EventSleep-Offsets.png",
+            "sha256": "f335f3bcc89c085866415918e3190b999375786f4d8e3b90419deb033eaa2974"
+          },
+          {
+            "file": "EventSleep-Shadow.png",
+            "sha256": "e5c3e42de1bb00c973d05999d848f6e1848e2ba94e2d967398a007a5447d52f2"
+          },
+          {
+            "file": "Hop-Anim.png",
+            "sha256": "1e3a92acd98f6733e72b6836a4eb6b746c90bde27ed34f1d932437ec59efa1d1"
+          },
+          {
+            "file": "Hop-Offsets.png",
+            "sha256": "252333a5f4d75ded367534f4d281e29fb71038859e6743bac5ed71bbc7649936"
+          },
+          {
+            "file": "Hop-Shadow.png",
+            "sha256": "9a05ac5740f02c7e9c2f2482549e7bce0c5d74940956476000c48128902ab7c5"
+          },
+          {
+            "file": "Hurt-Anim.png",
+            "sha256": "b25b80662baa4e3e4700d5f009233181a98b4b6125f9595d21b1ca929a3b3932"
+          },
+          {
+            "file": "Hurt-Offsets.png",
+            "sha256": "f579e5e771da8feffef0a087f06470260a84290bc562bf938de4234fbfa0b653"
+          },
+          {
+            "file": "Hurt-Shadow.png",
+            "sha256": "c663246b82041c89bd426c64d928f17c75b140a2bfadae684db6985e1fe2257d"
+          },
+          {
+            "file": "Idle-Anim.png",
+            "sha256": "26a2b20711470a9cc36f0b84a5a8d763adda2fe346d36a4f06d953bf18823714"
+          },
+          {
+            "file": "Idle-Offsets.png",
+            "sha256": "b8a7a89eacd338dca9f80a872a7235bd9506cb9e5290ea581b491b24bf746b3e"
+          },
+          {
+            "file": "Idle-Shadow.png",
+            "sha256": "f039ddc9b69b10e548ab53480b8536442813de69dd5a6712171bf2f6237e8826"
+          },
+          {
+            "file": "Laying-Anim.png",
+            "sha256": "da95353b35b96fb1714f108c5250d1f629df43e3aa0176e261c783061cdbef22"
+          },
+          {
+            "file": "Laying-Offsets.png",
+            "sha256": "84ee0f690e26028bc63d6db174d24e39fc438b135e2617fb35ead421c0b5ee4b"
+          },
+          {
+            "file": "Laying-Shadow.png",
+            "sha256": "ae0c3d1aebdbaab5b5d00de6a06738ddb2c99e640aa0f7c06dd89c0d68084b70"
+          },
+          {
+            "file": "RearUp-Anim.png",
+            "sha256": "b6327a58a144664bc76b8a11218904667310e19b866b6d4401b1b42a41c75bbd"
+          },
+          {
+            "file": "RearUp-Offsets.png",
+            "sha256": "16d060228240bca766e9c33fe16a685600c0116f99d9b58d0337d734003eef78"
+          },
+          {
+            "file": "RearUp-Shadow.png",
+            "sha256": "adf22c392e22e772ce0ac1c22e685bfae8e9fe57938e8b54ae5e7fbd43472a72"
+          },
+          {
+            "file": "Rotate-Anim.png",
+            "sha256": "515bdc43ae4eb63fc729c1dacf18bf47524acb98490cd23346b3efd3d292d1bb"
+          },
+          {
+            "file": "Rotate-Offsets.png",
+            "sha256": "f014be3697d7653a6f89d9ed967efcb02b6fc5797c6c8a0211391b7b85eb7fc2"
+          },
+          {
+            "file": "Rotate-Shadow.png",
+            "sha256": "52836702bd84b4ef91e5babed993dadef662811b7e25203e4c90ec6a5bf9100e"
+          },
+          {
+            "file": "Shoot-Anim.png",
+            "sha256": "d75e1e0df18f8aabcf1c8822b89f5834b1a24f6e93423c81f57f87fef25a454e"
+          },
+          {
+            "file": "Shoot-Offsets.png",
+            "sha256": "ba55259cff2e757324b3aa55c5d6e58d9f4e74502161234b46bc6b4bbdd5fd93"
+          },
+          {
+            "file": "Shoot-Shadow.png",
+            "sha256": "b4447490dc38ac6033e3512b82e2cc2b7714453282ee9fea4d6364888d7dd097"
+          },
+          {
+            "file": "Sleep-Anim.png",
+            "sha256": "28ebb9628a4df93ceb688afd3932c28d12c47a02d14e10420a4cbee0f0a7861f"
+          },
+          {
+            "file": "Sleep-Offsets.png",
+            "sha256": "983c2505f986cde414bf310d002df912334030691814c6ccce5d4e11f8ab8386"
+          },
+          {
+            "file": "Sleep-Shadow.png",
+            "sha256": "e3133fb4199bf9ee9c94ff4e293ec080cbb372dd9b5caa546910cd0d648e61b8"
+          },
+          {
+            "file": "Strike-Anim.png",
+            "sha256": "5772833b2b5134c35eaf3da85f3c7d1382e1a08d0fcace655b95d5875c4b42bc"
+          },
+          {
+            "file": "Strike-Offsets.png",
+            "sha256": "c3cf1025ca16e5152b12c49104d67c553d6f3a8cf1a64684e60da657b50a49f2"
+          },
+          {
+            "file": "Strike-Shadow.png",
+            "sha256": "eb7a49e2f599f772901446c9f45c555da28246e6b5ef6b576c13e5caa0d5acb2"
+          },
+          {
+            "file": "Swing-Anim.png",
+            "sha256": "c2db79b832bfd92d76c99997934e35da9bcb6fa2c0535becdafbadbb4baa6dab"
+          },
+          {
+            "file": "Swing-Offsets.png",
+            "sha256": "1deb14f3e8df4d82a0734efe3291fc04639747dcfe6819b0cb0c61f614857d8d"
+          },
+          {
+            "file": "Swing-Shadow.png",
+            "sha256": "67216c903372dcf4d1f86d8fdaababec722c88fc5cd69fbb893b1ea381b2c1e6"
+          },
+          {
+            "file": "Wake-Anim.png",
+            "sha256": "7d3e4cf45e651543e098a900ac6a09f92db22a4369664d5ee6563f9d138a6831"
+          },
+          {
+            "file": "Wake-Offsets.png",
+            "sha256": "bac8070a03a64062a55ccb2b4983a5fb0a0c69308214c55d06da37849579513f"
+          },
+          {
+            "file": "Wake-Shadow.png",
+            "sha256": "cdf731f3c511d90f6c791960aebc1d326d493eec752b93afb858ac9f7b4da903"
+          },
+          {
+            "file": "Walk-Anim.png",
+            "sha256": "ae6cf9fe74ced0c8d782817d31facb80cf22bb669694cca679f1769a83e20892"
+          },
+          {
+            "file": "Walk-Offsets.png",
+            "sha256": "1ea1eb58a6ddb335ad3fcfb7af3360bd583ac7cf3ea415e0bc29766cbda1280a"
+          },
+          {
+            "file": "Walk-Shadow.png",
+            "sha256": "361a57d8fe4b1a8712426f06dc7581560e8656966b52dc0ac4561a60d1917585"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "830ee64eb0868ead8151a40298c10dd414fe28855f83753a0e99667c40718020"
+          }
+        ]
+      },
+      "portrait": {
+        "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5/portrait/0162",
+        "status": 2,
+        "credits": {
+          "primary": "CHUNSOFT",
+          "secondary": [
+            "<@!739304144552198285>"
+          ],
+          "total": 2
+        },
+        "files": [
+          {
+            "file": "Angry.png",
+            "sha256": "a6521c365c595f0cf356572508ac5a8f4a069d95ca3669a2c29eb7b525701040"
+          },
+          {
+            "file": "Crying.png",
+            "sha256": "ab910fd3bdfa51fb0f452ee48b3546a6e233a9c8de2b4300c6d22e839a23f7a0"
+          },
+          {
+            "file": "Determined.png",
+            "sha256": "38fe1c4d220411e6b55797942d80b8fd0d2d0dcfbec8760dd8b21d73b165db07"
+          },
+          {
+            "file": "Dizzy.png",
+            "sha256": "4c0f2bc3c33fe9a85d06ae79cb5b28ef994ff5fd4cd6e5c8a01c95d1f53986a4"
+          },
+          {
+            "file": "Happy.png",
+            "sha256": "2442e39ee4b7457dec95f66149b882f213c7246e7a1550d6daa11e99a36958a4"
+          },
+          {
+            "file": "Inspired.png",
+            "sha256": "e08b43ac4244e6e427aeaeb91097bc8db8feed377481b6c4dae114019e178c05"
+          },
+          {
+            "file": "Joyous.png",
+            "sha256": "660e349013c01fe95f3f84ca02af3121bd643ddc076e10df7da51e068f8fada3"
+          },
+          {
+            "file": "Normal.png",
+            "sha256": "065a6bb5513804ea54114a16b27e9b1a4ca1d5f832dedfa72b307dcaae92cf8c"
+          },
+          {
+            "file": "Pain.png",
+            "sha256": "55e541a5eed47a0009baf4005ce1100517b35c6b81115b2bed9be2c2061ccf7a"
+          },
+          {
+            "file": "Sad.png",
+            "sha256": "04c4cb80beca62ed31efea83ed3feab09485aae2e01a4becc6708127bfaa14b6"
+          },
+          {
+            "file": "Shouting.png",
+            "sha256": "0b25e47178427818633cb110268005d8faa0a8c8d2d69fe82039e4355e0d13d3"
+          },
+          {
+            "file": "Sigh.png",
+            "sha256": "50bbf3b1d0f078506554e5ff59a8d27c30201cd6d5948d038091f48539970e24"
+          },
+          {
+            "file": "Special1.png",
+            "sha256": "32dc0701f0dfcb88b8a335d9d5a8605c8b3a336cb10ecb08c4ffbbdddd1a02b0"
+          },
+          {
+            "file": "Special3.png",
+            "sha256": "361ebe56b7160d7c18d6084e7851ab46cb88da8d168d8c23d420d2777a890a72"
+          },
+          {
+            "file": "Stunned.png",
+            "sha256": "4a6f082ef0f24e044b460b02874405dda56c648babd2d27720bd51f8b36493d9"
+          },
+          {
+            "file": "Surprised.png",
+            "sha256": "94d8b8c8739f6ffb9b0e51f42933adcd2bfa09d52e8e791e370ce390844c4cd9"
+          },
+          {
+            "file": "Teary-Eyed.png",
+            "sha256": "f42de675a89c3ff0a82d2f16646f05f8d3f6e8a8e1d7be13b3b526b307ffcba9"
+          },
+          {
+            "file": "Worried.png",
+            "sha256": "d7b48932b7928fc4ab3e83865be5d91b21f8c6ab9639b4cea0e48d7b91b41092"
+          },
+          {
+            "file": "credits.txt",
+            "sha256": "bb35b90e97f2eb936cbdc7317450a09aaa6736b4c19940205dc7251fab2b0915"
+          }
+        ]
+      }
     }
   ],
   "existing_different": []
