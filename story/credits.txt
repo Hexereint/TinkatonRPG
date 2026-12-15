@@ -1,0 +1,217 @@
+PMDCollab SpriteCollab • https://github.com/PMDCollab/SpriteCollab
+Source: https://github.com/PMDCollab/SpriteCollab
+See LICENSE.md. Fan-made assets: credit the artists, non-commercial use.
+Each folder has credits.txt; IDs map to names below.
+
+<@!215638650434617345> = ◥θ┴θ◤
+<@!229131140903075840> = Soulja
+<@!276369635304275968> = Top_Kec
+<@!276949114212712449> = Moo
+<@!350050109741858829> = G〜
+<@!356635814668664832> = Emmuffin
+<@!479305531522154507> = JuanmaSG
+<@!544245909639397378> = baronessfaron
+<@!576876006636519434> = ShyStarryRain
+<@!593113130213572610> = Morei
+<@!605175889793253377> = Crazy_Dragon
+<@!702275233125630042> = JFain
+<@!779213287576436746> = Ichor
+<@!95650095034273792> = Lovi
+CC_BY = CC_BY
+CHUNSOFT = CHUNSOFT
+
+Prologue sprites and portraits from supplied tinkaton_prologue.html.
+
+Audino d0abd4a
+sprite
+2021-04-20 02:52:45.339691	<@!702275233125630042>	OLD	PMDCollab_1	Attack,Charge,Double,Hop,Hurt,Idle,Pose,Rotate,Shoot,Slam,Sleep,Swing,Walk,Withdraw
+2022-05-23 03:14:14.153059	<@!544245909639397378>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Slam,Withdraw,Swing,Double,Rotate,Hop,EventSleep,Pose
+2024-04-24 10:38:58.111746	<@!356635814668664832>	CUR	CC_BY-NC_4	EventSleep,Eat,Cringe
+
+portrait
+2020-10-28 21:00:09.190644	MUCRUSH	OLD	PMDCollab_1	Normal
+2021-05-13 05:42:51.387113	<@!544245909639397378>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2023-05-27 15:14:37.385450	<@!544245909639397378>	CUR	PMDCollab_2	Sad,Inspired,Sigh,Pain,Shouting,Stunned,Angry,Dizzy,Worried,Determined
+2025-04-22 05:50:35.798239	<@!544245909639397378>	CUR	CC_BY-NC_4	Normal,Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined
+
+
+Kecleon d0abd4a
+sprite
+2023-05-04 17:22:24.490582	CHUNSOFT	CUR	Unspecified	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Swell,Swing,Double,Rotate,Hop
+2026-06-19 03:50:34.116717	<@!276369635304275968>	CUR	CC_BY-NC_4	EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint
+
+portrait
+2024-08-30 01:47:18.498607	CHUNSOFT	CUR	CC_BY-NC_4	Normal,Sad,Angry
+2024-08-30 02:32:16.760654	<@!350050109741858829>	CUR	CC_BY-NC_4	Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Teary-Eyed,Dizzy,Worried,Determined,Special0
+
+
+Torkoal d0abd4a
+sprite
+2020-10-07 17:58:44.372240	CHUNSOFT	CUR	Unspecified	Walk,Attack,Ricochet,Shoot,Withdraw,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+
+portrait
+2022-09-01 06:11:27.154715	CHUNSOFT	CUR	Unspecified	Normal,Surprised,Worried
+2022-09-15 16:32:31.220787	<@!861005464682889266>	CUR	PMDCollab_1	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Stunned,Angry,Teary-Eyed,Dizzy,Determined
+
+
+Eldegoss d0abd4a
+sprite
+2025-08-11 02:08:03.119381	<@!276369635304275968>	CUR	CC_BY-NC_4	Idle,Walk,Swing,Double,Rotate
+2025-08-11 02:14:29.760087	<@!356635814668664832>	CUR	CC_BY-NC_4	Idle,Walk,Swing,Double,Rotate
+2026-07-08 12:10:09.417318	<@!276369635304275968>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop
+2026-09-06 17:41:20.106107	<@!276369635304275968>	CUR	CC_BY-NC_4	Hurt,Charge,Cringe
+2026-09-06 21:55:08.509418	<@!276369635304275968>	CUR	CC_BY-NC_4	Hurt,Cringe
+
+portrait
+2022-11-04 01:31:21.924232	EZERART	CUR	PMDCollab_1	Normal
+2023-09-18 01:21:21.800851	<@!356635814668664832>	CUR	PMDCollab_2	Normal
+2025-07-28 18:10:28.214654	<@!229131140903075840>	CUR	CC_BY-NC_4	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined,Special0
+
+
+Greedent d0abd4a
+sprite
+2025-12-09 02:08:01.418503	JHONY_REX	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Emit,Withdraw,Swing,Double,Rotate,Hop
+2025-12-09 05:52:11.454124	<@!229131140903075840>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Emit,Withdraw,Swing,Double,Rotate,Hop
+
+portrait
+2021-07-01 01:11:53.331441	<@!237286997645983744>	OLD	PMDCollab_1	Normal
+2024-07-28 00:27:36.137722	<@!350050109741858829>	CUR	CC_BY-NC_4	Normal
+
+
+Pelipper d0abd4a
+sprite
+2022-12-17 00:13:41.077795	CHUNSOFT	CUR	Unspecified	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop,QuickStrike
+
+portrait
+2020-10-07 17:58:44.252561	CHUNSOFT	CUR	Unspecified	Normal
+2024-04-14 22:57:40.419409	<@!544245909639397378>	CUR	CC_BY-NC_4	Surprised
+2024-07-23 02:22:12.027015	<@!330751862590406656>	CUR	CC_BY-NC_4	Happy
+
+
+Bibarel d0abd4a
+sprite
+2020-10-07 17:58:44.573702	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,Withdraw,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+
+portrait
+2020-10-07 17:58:44.573702	CHUNSOFT	CUR	Unspecified	Normal
+
+
+Leavanny d0abd4a
+sprite
+2021-10-28 10:38:14.847808	<@!544245909639397378>	CUR	PMDCollab_1	Walk,Attack,SpAttack,Shoot,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+2023-05-08 23:20:23.469906	<@!350050109741858829>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Swing,Double,Rotate,Hop
+
+portrait
+2020-10-29 03:21:31.966060	MUCRUSH	OLD	PMDCollab_1	Normal
+2020-10-29 15:31:17.170453	MUCRUSH	OLD	PMDCollab_1	Normal
+2021-06-18 12:35:50.107393	<@!544245909639397378>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2023-12-14 11:32:46.448212	<@!544245909639397378>	CUR	PMDCollab_2	Normal
+
+
+Furret d0abd4a
+sprite
+2020-10-07 17:58:43.786202	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,Appeal,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+2025-09-02 16:29:49.755496	<@!181900575934382081>	CUR	CC_BY-NC_4	EventSleep,Wake,Laying
+
+portrait
+2020-10-07 17:58:43.787199	CHUNSOFT	CUR	Unspecified	Normal
+2021-03-08 19:14:29.516404	<@!739304144552198285>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Special1,Special3,Stunned,Surprised,Teary-Eyed,Worried
+2021-03-08 21:56:20.212113	<@!739304144552198285>	CUR	PMDCollab_1	Crying,Pain,Sigh,Stunned,Surprised,Normal
+
+
+Poliwhirl d0abd4a
+sprite
+2020-10-07 17:58:43.515924	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+
+portrait
+2020-10-07 17:58:43.516922	CHUNSOFT	CUR	Unspecified	Normal,Normal^
+2020-12-17 06:32:40.348008	<@!702275233125630042>	CUR	PMDCollab_1	Angry,Angry^,Crying,Crying^,Determined,Determined^,Dizzy,Dizzy^,Happy,Happy^,Inspired,Inspired^,Joyous,Joyous^,Normal,Normal^,Pain,Pain^,Sad,Sad^,Shouting,Shouting^,Sigh,Sigh^,Stunned,Stunned^,Surprised,Surprised^,Teary-Eyed,Teary-Eyed^,Worried,Worried^
+2025-06-06 17:33:26.247370	<@!702275233125630042>	CUR	CC_BY-NC_4	Sad,Joyous,Sad^,Joyous^,Happy,Crying,Inspired,Sigh,Happy^,Crying^,Inspired^,Sigh^,Pain,Shouting,Surprised,Stunned,Pain^,Shouting^,Surprised^,Stunned^,Angry,Teary-Eyed,Dizzy,Angry^,Teary-Eyed^,Dizzy^,Worried,Determined,Worried^,Determined^
+
+
+Miltank d0abd4a
+sprite
+2020-10-07 17:58:44.050496	CHUNSOFT	CUR	Unspecified	Walk,Attack,Stomp,Shoot,Appeal,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+
+portrait
+2020-10-07 17:58:44.050496	CHUNSOFT	CUR	Unspecified	Normal
+2020-12-13 14:28:05.587131	<@!157339721729572864>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2020-12-13 15:20:43.178530	<@!157339721729572864>	CUR	PMDCollab_1	Angry,Crying,Dizzy,Joyous,Pain,Sad,Surprised,Worried,Normal
+2021-06-29 16:26:07.364766	<@!237286997645983744>	CUR	PMDCollab_1	Normal,Special0
+
+
+Swablu d0abd4a
+sprite
+2020-10-07 17:58:44.395179	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,Hover,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+2025-08-24 03:24:56.251072	<@!356635814668664832>	CUR	CC_BY-NC_4	EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint
+
+portrait
+2020-10-07 17:58:44.396176	CHUNSOFT	CUR	Unspecified	Normal
+2021-02-27 08:34:10.254981	<@!356635814668664832>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2023-02-15 12:01:57.400377	<@!356635814668664832>	CUR	PMDCollab_1	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined
+2023-08-20 08:13:26.018925	<@!356635814668664832>	CUR	PMDCollab_2	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Determined
+
+
+Wooper d0abd4a
+sprite
+2020-10-07 17:58:43.869977	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,Twirl,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+2023-06-11 07:27:53.275338	<@!330751862590406656>	CUR	PMDCollab_2	EventSleep,Wake,Eat,Pose,Float,DeepBreath,Nod,Sink,Laying,Cringe
+2023-06-13 06:29:33.565597	<@!330751862590406656>	CUR	PMDCollab_2	Sink
+2023-09-20 05:52:47.956486	<@!555919605265203232>	CUR	PMDCollab_2	Tumble,Pose,Pull,Pain,Nod,Sit,LookUp,Trip,LeapForth,Head,LostBalance,TumbleBack,HitGround,Faint
+2023-10-08 17:43:15.848418	<@!555919605265203232>	CUR	PMDCollab_2	Head
+2024-03-16 01:22:36.254149	<@!402958234371227648>	CUR	CC_BY-NC_4	EventSleep,Wake,Tumble,Pain,Float,Nod,Sit,Trip,Laying,Head,TumbleBack,HitGround,Faint
+
+portrait
+2020-10-07 17:58:43.869977	CHUNSOFT	CUR	Unspecified	Happy,Normal,Surprised,Worried
+2020-11-05 20:42:54.514628	<@!273594331577974785>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Special0,Stunned,Surprised,Teary-Eyed,Worried
+2023-01-24 02:08:38.058646	<@!356635814668664832>	CUR	PMDCollab_1	Sad,Joyous,Crying,Inspired,Sigh,Pain,Shouting,Stunned,Angry,Teary-Eyed,Dizzy,Determined,Special0
+2023-01-24 02:09:43.209694	<@!576876006636519434>	CUR	PMDCollab_1	"
+2023-01-25 21:50:10.402591	<@!356635814668664832>	CUR	PMDCollab_1	Sigh
+
+
+Skwovet d0abd4a
+sprite
+2025-11-08 04:48:02.801683	JHONY_REX	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Rumble,Swing,Double,Rotate,Hop
+2025-11-09 04:06:50.901684	<@!229131140903075840>	CUR	CC_BY-NC_4	Sleep,Hurt,Attack
+2025-11-09 04:11:06.556057	<@!229131140903075840>	CUR	CC_BY-NC_4	Idle,Walk,Charge,Shoot,Strike,Rumble,Swing,Double,Rotate,Hop
+
+portrait
+2024-07-29 23:52:40.605499	<@!350050109741858829>	CUR	CC_BY-NC_4	Normal
+
+
+Rookidee d0abd4a
+sprite
+2024-09-08 18:38:48.090032	<@!653416391201783856>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,FlapAround,Swing,Double,Rotate,Hop
+2024-09-08 22:50:18.101425	<@!229131140903075840>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,FlapAround,Swing,Double,Rotate,Hop
+2025-01-31 00:42:56.958666	<@!330751862590406656>	CUR	CC_BY-NC_4	Pose,DeepBreath,Cringe
+
+portrait
+2024-07-09 01:21:40.861941	<@!350050109741858829>	CUR	CC_BY-NC_4	Normal,Special1
+2024-09-07 04:53:13.064080	<@!356187016054046723>	CUR	CC_BY-NC_4	Inspired
+
+
+Poochyena 3312c56
+sprite
+2020-10-07 17:58:44.203724	CHUNSOFT	CUR	Unspecified	Attack,Charge,Double,Hop,Hurt,Idle,RearUp,Rotate,Shoot,Sleep,Swing,Walk
+2021-03-13 15:02:07.184263	<@!177074597315870720>	CUR	PMDCollab_1	Cringe,DeepBreath,Eat,EventSleep,Faint,Float,Head,HitGround,Hurt,Laying,LeapForth,LookUp,LostBalance,Nod,Pain,Pose,Pull,Sink,Sit,Trip,Tumble,TumbleBack,Wake
+
+portrait
+2020-10-07 17:58:44.203724	CHUNSOFT	CUR	Unspecified	Normal
+2020-10-25 15:25:01.954925	<@!294668186219970562>	OLD	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2020-10-25 15:25:03.680473	<@!294668186219970562>	OLD	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2020-10-25 16:06:11.184517	<@!294668186219970562>	OLD	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Special2,Special3,Stunned,Surprised,Teary-Eyed,Worried
+2021-02-11 11:03:00.012122	<@!177074597315870720>	OLD	PMDCollab_1	Normal
+2022-02-19 15:59:15.871852	<@!177074597315870720>	OLD	PMDCollab_1	Normal
+2022-11-07 10:10:35.641637	<@!356635814668664832>	CUR	PMDCollab_1	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined,Special3
+
+
+Rattata 3312c56
+sprite
+2020-10-07 17:58:43.392257	CHUNSOFT	CUR	Unspecified	Walk,Attack,Strike,Shoot,TailWhip,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+
+portrait
+2020-10-07 17:58:43.393254	CHUNSOFT	CUR	Unspecified	Normal
+2021-02-17 19:14:31.506070	<@!173505019268694016>	CUR	PMDCollab_1	Angry,Crying,Determined,Dizzy,Happy,Inspired,Joyous,Normal,Pain,Sad,Shouting,Sigh,Stunned,Surprised,Teary-Eyed,Worried
+2021-05-25 13:43:50.327824	<@!173505019268694016>	CUR	PMDCollab_1	Normal,Crying,Dizzy,Happy,Inspired,Joyous,Shouting,Stunned,Surprised,Teary-Eyed
+2023-12-24 22:22:47.904430	<@!173505019268694016>	CUR	PMDCollab_2	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined
+

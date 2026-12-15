@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tinkaton: The Broken Hammer</title>
-<meta name="claude:search" content="A fan-made Mystery Dungeon-style RPG prologue. You guide Tinkaton out of a cave with turn-based grid fights, fitting tetris-like stat shards and element gems into a broken hammer. Pixel art with layered cave lighting.">
+<meta name="claude:search" content="A fan-made Mystery Dungeon-style RPG prologue. You guide Tinkaton out of a cave with turn-based grid fights, fitting tetris-like stat Plates and element gems into a broken hammer. Pixel art with layered cave lighting.">
 <!--Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -164,19 +164,22 @@ canvas,.box,button,#dlg img,#forge{border-radius:0}
  #hud{flex-direction:column}
  #dlg{font-size:15px}
 }
-#ghost .shard{gap:2px}
-#forge{--cell:clamp(26px,5.3cqw,48px);background:linear-gradient(#201937fa,#0e0c20fc);padding:12px;user-select:none;overscroll-behavior:contain}
+#ghost .plate{gap:2px}
+#forge{--cell:clamp(16px,4.5cqw,38px);background:linear-gradient(#201937fa,#0e0c20fc);padding:12px;user-select:none;overscroll-behavior:contain}
 #forge header{display:flex;align-items:center;justify-content:space-between;font-size:clamp(16px,3cqw,26px);color:var(--gold);border-bottom:2px solid #534673;padding-bottom:6px;margin-bottom:12px}
 #forge header button{font-size:15px}
 .fw{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;gap:14px;max-width:730px;margin:auto}
 .fw>div{max-width:none}
-.grid{grid-template-columns:repeat(6,var(--cell));grid-auto-rows:var(--cell);justify-content:center;margin:10px auto}
+.grid{grid-template-columns:repeat(8,var(--cell));grid-auto-rows:var(--cell);width:max-content;justify-content:center;margin:10px auto}
 .grid i{display:block;background:#141129;box-shadow:inset 0 3px #0a091b;border:2px solid #574770;position:relative}
 .grid i:empty:after{content:'';position:absolute;inset:40%;background:#393054}
 .grid i.filled{border:0;touch-action:none;cursor:grab}
 .gem{display:block;width:100%;height:100%;pointer-events:none;shape-rendering:crispEdges}
-.shard{display:grid;grid-auto-rows:var(--unit,18px);grid-auto-columns:var(--unit,18px);width:max-content;gap:1px}
-.shard span{display:block;min-width:0;min-height:0}
+.plate{display:grid;grid-auto-rows:var(--unit,18px);grid-auto-columns:var(--unit,18px);width:max-content;gap:1px}
+.plate span{display:block;min-width:0;min-height:0}
+.grid i.perk-cell{outline:2px solid var(--gold);outline-offset:-2px;z-index:1}
+.grid i.perk-cell:after{content:"◆";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);text-shadow:1px 1px #382231;pointer-events:none;background:none}
+.plate-perk{margin:12px 0;padding:7px 10px;border-left:2px solid var(--gold);background:#292446}
 #tray{border:2px dashed #635580;background:#100e24;display:flex;flex-wrap:wrap;align-content:start;gap:7px;padding:8px;min-height:105px;max-height:clamp(125px,28cqw,300px);overflow:auto}
 #tray button{margin:0;touch-action:none;cursor:grab;display:grid;justify-items:center;align-items:center;grid-template-rows:58px auto;width:83px;padding:3px;background:#292446}
 #tray button.on{background:#493556;border-color:#ffdb83}
@@ -220,8 +223,8 @@ canvas,.box,button,#dlg img,#forge{border-radius:0}
 }
 #moves button[aria-pressed=true]{background:#254b68;border-color:#8cf7ff;box-shadow:0 0 0 2px #11152b,0 0 12px #68ebff}
 #moves button[aria-pressed=true] kbd{background:#93efff}
-#tray .shard:has([data-tall]){--unit:13px}
-@media(max-width:650px),(max-height:600px){#tray .shard:has([data-tall]){--unit:9px}}
+#tray .plate:has([data-tall]){--unit:10px}
+@media(max-width:650px),(max-height:600px){#tray .plate:has([data-tall]){--unit:9px}}
 #gemBag{width:calc(6 * var(--cell) + 10px);margin:16px auto 0}
 .gemList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#100e24;padding:6px;border:2px solid #574770}
 #forge .gemList button{display:grid;grid-template-columns:26px 1fr;align-items:center;color:var(--jewel);margin:0;padding:5px 3px;font-size:14px;line-height:1.2}
@@ -236,7 +239,21 @@ canvas,.box,button,#dlg img,#forge{border-radius:0}
  .gemList svg{width:19px}
  .gemList{padding:3px;gap:3px}
 }
-</style></head><body><div id="app">
+body:has(#app.opening){background:black}
+.opening #stage{background:black}
+.opening :is(#hud,#hint,#log,#moves){visibility:hidden}
+.opening canvas{opacity:0}
+.opening.reveal canvas{opacity:1;transition:opacity 3.5s ease-in 1.5s}
+.opening #dlg{animation:call-in 2.5s 0.8s both}
+@keyframes call-in{from{opacity:0}to{opacity:1}}
+#dlg[data-speaker=diancie]{border-color:#ffaadd}
+#dlg[data-speaker=diancie] b{color:#ffb8e2}
+#dlg[data-speaker=sound]{color:#d1c5ff}
+@media(prefers-reduced-motion:reduce){
+ .opening #dlg{animation:none}
+ .opening.reveal canvas{transition:none}
+}
+</style></head><body><div id="app" class="opening">
 <div id="hud" class="box"></div>
 <div id="stage"><canvas id="c" width="864" height="672"></canvas><canvas id="o" width="864" height="672"></canvas><div id="hint"></div><div id="dlg" class="box"><img alt=""><b></b><div></div></div><div id="pick"></div></div>
 <div id="moves"></div><div id="log" class="box">WASD move • Space attack • 1–4 aim, click to cast • E forge • Q wait</div>
@@ -265,7 +282,17 @@ const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,foe=(x,y)=>E.find(e=>e.hp>0&&e.x==x&&e.y==
 const log=t=>{$('#log').textContent=t};
 function say(lines,then){busy=true;dq=lines.slice();dnext=then;next()}
 function next(){const l=dq.shift();if(!l){$('#dlg').style.display='none';const f=dnext;dnext=null;f&&f();return}
-const[who,text,mood='Normal']=l,d=D[who];$('#dlg').style.display='block';$('#dlg img').src=d.face[mood]||d.face.Normal;$('#dlg b').textContent=NAMES[who]||BOSS[who][0];$('#dlg div').dataset.t=text;typed=0}
+const [who,text,mood='Normal']=l
+const dialog=$('#dlg'),portrait=$('#dlg img'),faces=D[who]?.face
+dialog.dataset.speaker=who
+dialog.style.display='block'
+portrait.hidden=!faces
+if(faces)portrait.src=faces[mood]||faces.Normal
+$('#dlg b').textContent=NAMES[who]??BOSS[who][0]
+$('#dlg div').textContent=''
+$('#dlg div').dataset.t=text
+typed=0
+}
 function advance(){if($('#dlg').style.display!='block')return;const t=$('#dlg div').dataset.t;if(typed<t.length)typed=t.length;else next()}
 $('#dlg').onclick=advance;
 function choose(title,opts){busy=true;const p=$('#pick');p.style.display='flex';p.innerHTML=`<div class="box">${title}</div>`;for(const[h,f]of opts){const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{p.style.display='none';f()};p.append(b)}}
@@ -372,13 +399,13 @@ function step(x,y){
   cancelAim();return leaveChamber()
  }
  if(!inb(x,y)||foe(x,y)||solid(x,y))return;P.x=x;P.y=y;play(P,'Walk');endTurn()}
-function endTurn(){selectMove(0);busy=true;turn++;P.mp=Math.min(P.mmp,P.mp+2);hud();setTimeout(enemies,100)}
+function endTurn(waiting=false){P.waiting=waiting;selectMove(0);busy=true;turn++;P.mp=Math.min(P.mmp,P.mp+2);hud();setTimeout(enemies,100)}
 function enemies(){wake();let distances;for(const e of E){if(e.hp<=0||!e.awake)continue;if(e.burn){e.burn--;hurt(e,3*lvl);if(e.hp<=0)continue}if(e.soak)e.soak--;e.cd=e.cd.map(c=>Math.max(0,c-1));
 if(e.frz){e.frz=0;continue}const b=BOSS[e.k];
 if(e.cast){if(--e.cast.n>0)continue;const{s,t}=e.cast;e.cast=null;e.rest=1;play(e,'Attack');log(`${b[0]} unleashed ${s[0]}!`);
 const et={cent:'Fire',arma:'Fire',gol:'Earth',gard:'Light',ceru:'Dark',lop:'Default'}[e.k]||'Earth';t.forEach(([x,y],j)=>erupt(x,y,et,j%6*2));shake=9;
 if(s[4]){const l=[...t].reverse().find(q=>!foe(...q)&&(q[0]!=P.x||q[1]!=P.y));if(l)[e.x,e.y]=l}
-if(t.some(q=>q[0]==P.x&&q[1]==P.y)){let d=s[3];if(e.soak)d=Math.round(d*(1-.15*lvl));const a=Math.min(P.sh,d);P.sh-=a;d=Math.max(1,d-S.def);P.hp=Math.max(0,P.hp-d+a);play(P,'Hurt');num(P,d-a,'#ff6b6b')}continue}
+if(t.some(q=>q[0]==P.x&&q[1]==P.y)){let d=s[3];if(e.soak)d=Math.round(d*(1-.15*lvl));const perk=perkPlate()?.st;d*=50/(50+S.def);if(perk==='def'&&P.waiting)d*=.5;if(perk==='hp'&&P.hp<=P.max/2)d*=.75;d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);play(P,'Hurt');num(P,d,'#ff6b6b')}continue}
 e.dir=DIR.findIndex(d=>d+''==toward(e,P));
 const ready=b[3].map((s,i)=>i).filter(i=>!e.cd[i]);
 let i,s;const exposed=clearPath(e.x,e.y,P.x,P.y);if(!e.rest&&exposed){i=rnd(ready).find(i=>b[3][i][1](e,P).some(q=>q[0]==P.x&&q[1]==P.y));s=b[3][i]}else if(e.rest)e.rest--;
@@ -449,44 +476,300 @@ function showTarget(){
  O.restore()
 }
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==' '||k=='enter'){if($('#dlg').style.display=='block'){e.preventDefault();return advance()}}
-if($('#pick').style.display=='flex'||e.repeat||forgeOpen)return;if(k==' '){e.preventDefault();act(0)}else if('1234'.includes(k))selectMove(+k);else if(k==='escape')cancelAim();else if(k=='q'&&!busy){log('Tinkaton waits.');endTurn()}
+if($('#pick').style.display=='flex'||e.repeat||forgeOpen)return;if(k==' '){e.preventDefault();act(0)}else if('1234'.includes(k))selectMove(+k);else if(k==='escape')cancelAim();else if(k=='q'&&!busy){log('Tinkaton waits.');endTurn(true)}
 if(k.length==1&&'wasd'.includes(k)&&!busy){if(!tap.size)setTimeout(()=>{const m=[tap.has('d')-tap.has('a'),tap.has('s')-tap.has('w')];tap.clear();if(busy||!(m[0]||m[1]))return;if(!aim)P.dir=oct(...m);step(P.x+m[0],P.y+m[1])},45);tap.add(k)}});
 const tap=new Set;
-const NAMES={carb:'Carbink',sala:'Salazzle',tink:'Tinkaton'};
+const NAMES={diancie:'Diancie',sound:'',carb:'Carbink',sala:'Salazzle',tink:'Tinkaton'};
 Object.assign(BOSS,{zub:['Zubat',40,'#b070ff',[['Air Cutter',line(3),3,12]]],geo:['Geodude',60,'#c99a52',[['Rock Slam',area(1),4,15]]],sab:['Sableye',210,'#a45cff',[['Shadow Claw',cone,3,18],['Night Shade',blast,5,20]]],onix:['Onix',420,'#aab',[['Iron Tail',line(8),3,22],['Rock Tomb',blast,4,22],['Quake',area(2),6,28]]]});
-const MASK=['111111','111111','111111','001100','001100','001100'],STAT={hp:['#5ee06a',6,'HP'],mp:['#4ab8ff',2,'MP'],atk:['#ff6b4a',1,'ATK'],crit:['#ffd84a',4,'CRIT%'],cdmg:['#d77bff',10,'CRIT DMG%'],def:['#b8c4d8',1,'DEF']};
-function act(m){if(busy)return;if(!selected)face();const[name,cost,base]=MV[m];if(m>unlocked())return log('The cracked hammer cannot do that yet. Fill it with shards.');if(P.mp<cost)return log('Not enough MP.');
+// Upgrade 1 activates the perk cell on the starter board.
+const STARTER_BOARD=['01111100','01111100','00010000','00010000','00010000']
+const HAMMER_BOARDS=[
+ STARTER_BOARD,
+ STARTER_BOARD,
+ ['01111110','01111110','00111100','00011000','00011000','00011000'],
+ ['11111111','11111111','01111110','00011000','00011000','00011000'],
+ ['11111111','11111111','11111111','00011000','00011000','00011000','00011000']
+]
+const HAMMER_NAMES=['Starter','Upgrade 1','Upgrade 2','Upgrade 3','Upgrade 4']
+const PERK_X=3,PERK_Y=1
+const STAT={
+ def:['#b8c4d8',3,'DEF',30,'While waiting, halve incoming damage for that turn.'],
+ hp:['#5ee06a',20,'Max HP',25,'Take 25% less damage while at or below half HP.'],
+ atk:['#ff6b4a',10,'ATK',20,'Normal attacks deal 20% more damage.'],
+ mp:['#4ab8ff',4,'Max MP',16,'Restore 1 MP when a normal attack lands.'],
+ cdmg:['#d77bff',2,'Crit Damage',6,'Critical hits deal 15 additional percentage points of damage.'],
+ crit:['#ffd84a',1,'Crit Chance',3,'Critical hits deal 25 additional percentage points of damage.']
+}
+const plateValue=b=>STAT[b.st][1]*b.c.length*(b.tier??1)
+const plateLabel=b=>`T${b.tier??1} ${STAT[b.st][2]} Plate`
+const plateBonus=b=>`+${plateValue(b)}${['crit','cdmg'].includes(b.st)?'%':''}`
+const perkPlate=()=>stage?occupied(PERK_X,PERK_Y)?.b:null;
+const BASE_TYPES=['Normal','Steel','Dark','Rock','Steel']
+const ENEMY_TYPES={zub:['Poison','Flying'],geo:['Rock','Ground'],onix:['Rock','Ground'],sab:['Dark','Ghost']}
+const TYPE_MATCHUPS={
+ Fire:{Rock:.5},Ice:{Flying:2,Ground:2},Lightning:{Flying:2,Ground:0},
+ Water:{Rock:2,Ground:2},Steel:{Rock:2},Rock:{Flying:2,Ground:.5},Dark:{Dark:.5,Ghost:2}
+}
+const skillType=m=>m&&gems.length?gems[0]:BASE_TYPES[m]
+const typeMultiplier=(type,k)=>(ENEMY_TYPES[k]||[]).reduce((value,target)=>value*(TYPE_MATCHUPS[type]?.[target]??1),1)
+function act(m){if(busy)return;if(!selected)face();const[name,cost,base]=MV[m];if(m>unlocked())return log('The cracked hammer cannot do that yet. Clear another chamber to upgrade it.');if(P.mp<cost)return log('Not enough MP.');
 const ts=tiles(m);if(!ts.length&&(!ts.land||ts.land[0]===P.x&&ts.land[1]===P.y))return log("Terrain blocks the attack.");P.mp-=cost;play(P,'Attack');if(ts.land)[P.x,P.y]=ts.land;log(`Tinkaton used ${name}!`);spectacle(m,ts);
-for(const[x,y]of ts){if(m!==1)erupt(x,y,pick(),m===3?22:6)
-const e=foe(x,y);if(!e)continue
-if(m===1)burst(x,y,'Light');
-let d=base+S.atk;const cr=Math.random()*100<S.crit;if(cr){d=Math.round(d*S.cdmg/100);num(P,'CRIT!','#ffd84a')}if(gems.includes('Lightning')&&Math.random()<.3){d=Math.round(d*1.5);num(P,'Shock!','#ffe93b')}
-hurt(e,d);if(gems.includes('Fire'))e.burn=3;if(gems.includes('Water'))e.soak=3;if(gems.includes('Ice')&&Math.random()<.25){e.frz=1;num(e,'Frozen','#8fe6ff')}}
+const type=skillType(m),gem=m?gems[0]:null,perk=perkPlate()?.st
+let elementalUsed=false
+for(const [x,y] of ts){
+ if(m!==1)erupt(x,y,gem||'Default',m===3?22:6)
+ const e=foe(x,y)
+ if(!e)continue
+ if(m===1)burst(x,y,gem||'Light')
+ const scale=m?typeMultiplier(type,e.k):1
+ if(!scale){num(e,'Immune','#9ab3cc');continue}
+ let damage=(base+S.atk)*scale
+ if(!m&&perk==='atk')damage*=1.2
+ if(Math.random()*100<S.crit){
+  damage*=S.cdmg/100
+  num(e,'CRIT!','#ffd84a')
+ }
+ hurt(e,Math.max(1,Math.round(damage)))
+ if(scale>1)num(e,'Weakness!',EL[gem]?.[0]||'#ffd87b')
+ if(!m&&perk==='mp')P.mp=Math.min(P.mmp,P.mp+1)
+ if(elementalUsed||!gem||e.hp<=0)continue
+ elementalUsed=true
+ if(gem==='Fire')e.burn=3
+ if(gem==='Water')e.soak=3
+ if(gem==='Ice'&&!e.cast){e.frz=1;num(e,'Frozen','#8fe6ff')}
+ if(gem==='Lightning'){
+  const nearby=E.find(other=>other!==e&&other.hp>0&&other.awake&&
+   Math.abs(other.x-e.x)+Math.abs(other.y-e.y)===1)
+  if(nearby&&typeMultiplier(gem,nearby.k)){
+   erupt(nearby.x,nearby.y,gem,6)
+   hurt(nearby,Math.max(1,Math.round(damage*.25)))
+  }
+ }
+}
 endTurn()}
 const PAL={Rust:'2a1c18,4a342a,6e5444,94786a',Steel:'3a4250,6b7688,a7b3c4,e6edf5',Gold:'4a3a50,7a6a90,c9d4e6,ffd86a',Fire:'6b1406,b0300c,f26a1b,ffc24a',Ice:'1d4f7a,3f8fbf,8fdcf5,e8fcff',Lightning:'6a4a00,b88a00,f5d21f,fff7a0',Water:'0b2a6b,1452b0,2f86e8,9bd0ff'};
 const ORIG={...IMG},HM={},SHADE={'2e1c60':0,'4c2f72':1,'756090':2,'6563a3':2,'ab9ad1':3};
-function paint(){const base=PAL[['Rust','Steel','Gold'][stage]].split(','),a1=gems[0]?PAL[gems[0]].split(','):base,pal=a1;
+function paint(){const base=PAL[['Rust','Steel','Gold'][Math.min(stage,2)]].split(','),a1=gems[0]?PAL[gems[0]].split(','):base,pal=a1;
 for(const a of['Idle','Walk','Attack','Hurt']){const k='tink'+a,src=ORIG[k],d=D.tink[a],c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);const im=x.getImageData(0,0,c.width,c.height),p=im.data,sum={};
 for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const s=SHADE[(p[i]<<16|p[i+1]<<8|p[i+2]).toString(16).padStart(6,'0')];if(s==null)continue;const px=i/4%c.width,py=i/4/c.width|0,lx=px%d.w,ly=py%d.h;
 const crack=!stage&&(lx+(ly>>1))%6==0,n=parseInt(crack?(gems[0]?a1[3]:'140a08'):pal[s],16);p[i]=n>>16;p[i+1]=n>>8&255;p[i+2]=n&255;const key=(py/d.h|0)+','+(px/d.w|0),m=sum[key]||(sum[key]=[0,0,0]);m[0]+=lx;m[1]+=ly;m[2]++}
 x.putImageData(im,0,0);IMG[k]=c;HM[a]=sum}}
-const SHP={O:'00,10,01,11',I:'00,10,20,30',T:'00,10,20,11',L:'00,01,02,12',J:'10,11,02,12',S:'10,20,01,11',V:'00,01,11',H:'00,10',U:'00,01'};
-const blk=(s,st)=>({c:SHP[s].split(',').map(p=>[+p[0],+p[1]]),st});
-const rb=()=>{const k=Object.keys(SHP),s=Object.keys(STAT);return blk(k[Math.random()*k.length|0],s[Math.random()*s.length|0])};
+const SHP={
+ single:'00',H:'00,10',short:'00,10,20',V:'00,01,11',
+ I:'00,10,20,30',O:'00,10,01,11',T:'00,10,20,11',L:'00,01,02,12',S:'10,20,01,11',
+ longL:'00,01,02,03,13',hook:'00,10,20,21,22',fork:'00,20,01,11,21',plus:'10,01,11,21,12',
+ wideT:'00,10,20,11,12',offset:'00,10,20,30,01',Z:'00,10,11,12,22'
+}
+const blk=(shape,st,tier=1)=>({c:SHP[shape].split(',').map(cell=>[+cell[0],+cell[1]]),st,tier})
+const plateTier=()=>stage>=4?3:stage>=3?2:1
+function rb(tier=plateTier()){
+ const shapes=Object.keys(SHP)
+ let roll=Math.random()*100
+ const stat=Object.keys(STAT).find(key=>(roll-=STAT[key][3])<0)
+ return blk(shapes[R0(shapes.length)],stat,tier)
+}
 BOSS.dum=['Practice Rock',30,'#c99a52',[]];BOSS.onix[2]='#aaaabb';D.dum=D.geo;for(const a of['Idle','Walk','Attack','Hurt'])IMG['dum'+a]=IMG['geo'+a];
+const firstReply=[
+ [
+  "sound",
+  "Tap. Tap."
+ ],
+ [
+  "tink",
+  "There. Can you hear me now?"
+ ],
+ [
+  "sound",
+  "…tap. …tap."
+ ],
+ [
+  "diancie",
+  "That came from the gallery! Go on. I’ll stay on the line."
+ ],
+ [
+  "tink",
+  "The line?"
+ ],
+ [
+  "diancie",
+  "The little pink crystal in your hammer. Please be gentle with it."
+ ]
+]
 const ROOMS=[
-{name:'The Hollow',hue:250,intro:[['tink','...Cold. Dark. Where is this?','Surprised'],['tink','My hammer is cracked right through. I remember nothing, except that I have to fix it.','Determined']],items:[[5,5,blk('O','hp')]],rocks:[[3,2],[9,3],[9,4],[6,8]],foes:[['dum',10,6]]},
-{name:'Crystal Gallery',hue:205,intro:[['tink','Something is glowing over there.']],npc:[8,4],talk:[['carb','Nobody has woken down here in a long time.','Happy'],['carb','I know that hammer. It hungers for shards and gems. Take these.'],['carb','Eep! The bats heard us!','Surprised']],gift:['Fire','Ice',blk('L','atk')],ambush:[['zub',12,3],['zub',12,7]],items:[[2,8,blk('H','crit')]],rocks:[[5,2],[5,3],[10,8],[11,2]],foes:[]},
-{name:'Rubble Run',hue:25,intro:[['tink','The tunnels go deep. I can hear rocks moving.','Angry']],gen:{types:['geo','zub']},gift2:'Water'},
-{name:'Thief\'s Warren',hue:290,intro:[['tink','Someone has been following me through here.']],gen:{types:['geo','zub'],boss:'sab'},loot:['Lightning',blk('I','cdmg')]},
-{name:'The Way Out',hue:215,intro:[['tink','Daylight! I can smell it.','Happy'],['onix','GRRROOOOH!','Angry']],win:[['carb','The surface is just ahead. Find whoever broke that hammer.','Happy']],items:[[1,9,blk('U','def')],[1,1,blk('T','hp')]],rocks:[[5,1],[5,9],[8,1],[8,9]],foes:[['onix',11,5]]}];
+{name:'The Hollow',hue:250,intro:[
+ [
+  "diancie",
+  "Tinkaton…"
+ ],
+ [
+  "diancie",
+  "Tinkaton, please. If you can hear me, tap twice."
+ ],
+ [
+  "tink",
+  "…With what?",
+  "Surprised"
+ ],
+ [
+  "diancie",
+  "You’re holding it."
+ ],
+ [
+  "tink",
+  "Oh. Right."
+ ],
+ [
+  "tink",
+  "Hang on. Who cracked my hammer?",
+  "Angry"
+ ],
+ [
+  "diancie",
+  "You did. You wedged it under the gate so we could crawl through."
+ ],
+ [
+  "tink",
+  "Did everybody make it?"
+ ],
+ [
+  "diancie",
+  "I can’t see them. Try the signal. I’ll listen."
+ ],
+ [
+  "tink",
+  "The head’s coming loose. That Plate over there should hold it together.",
+  "Determined"
+ ]
+],items:[[5,5,blk('O','hp')]],rocks:[[3,2],[9,3],[9,4],[6,8]],foes:[['dum',10,6]]},
+{name:'Crystal Gallery',hue:205,intro:[
+ [
+  "tink",
+  "Hello? Was that you tapping?"
+ ]
+],npc:[8,4],talk:[
+ [
+  "carb",
+  "You came back! Where’s the princess?",
+  "Happy"
+ ],
+ [
+  "tink",
+  "So far as I can tell, in my hammer."
+ ],
+ [
+  "diancie",
+  "I’m on the other side of the gate. And I can hear you both."
+ ],
+ [
+  "carb",
+  "We got the little ones up the shaft. Then the floor went out from under us."
+ ],
+ [
+  "tink",
+  "How many are still down here?"
+ ],
+ [
+  "carb",
+  "I lost count. Take my Plate and these gems. You’ll need them up ahead."
+ ],
+ [
+  "sound",
+  "Tap. Tap."
+ ],
+ [
+  "carb",
+  "Oh, crumbs. That woke the whole roost.",
+  "Surprised"
+ ]
+],gift:['Fire','Ice',blk('L','atk')],ambush:[['zub',12,3],['zub',12,7]],items:[[2,8,blk('H','mp')]],rocks:[[5,2],[5,3],[10,8],[11,2]],foes:[]},
+{name:'Rubble Run',hue:25,intro:[
+ [
+  "sound",
+  "Tap. Tap.     Tap. Tap.     Tap. Tap."
+ ],
+ [
+  "tink",
+  "Three answers!"
+ ],
+ [
+  "diancie",
+  "Listen again. That last pair came from behind you."
+ ],
+ [
+  "tink",
+  "Something’s following me.",
+  "Determined"
+ ]
+],gen:{types:['geo','zub']},gift2:'Water'},
+{name:'Thief\'s Warren',hue:290,intro:[
+ [
+  "tink",
+  "All right. Come out. I can see your eyes when I turn around."
+ ]
+],gen:{types:['geo','zub'],boss:'sab'},loot:['Lightning']},
+{name:'The Way Out',hue:215,intro:[
+ [
+  "tink",
+  "Daylight! We made it!",
+  "Happy"
+ ],
+ [
+  "sound",
+  "Tap. Tap."
+ ],
+ [
+  "tink",
+  "That came from under Onix."
+ ],
+ [
+  "onix",
+  "GRRROOOOH!",
+  "Angry"
+ ]
+],win:[
+ [
+  "sound",
+  "Tap. Tap."
+ ],
+ [
+  "tink",
+  "I’m here! Stand clear. I’m going to break through!"
+ ],
+ [
+  "diancie",
+  "Wait. Put your ear to the stone."
+ ],
+ [
+  "sound",
+  "Tap. Tap.   Tap. Tap.   Tap. Tap.   Tap. Tap."
+ ],
+ [
+  "tink",
+  "How many of you are down there?",
+  "Surprised"
+ ]
+],items:[[1,9,blk('V','def',3)],[1,1,blk('T','hp',3)]],rocks:[[5,1],[5,9],[8,1],[8,9]],foes:[['onix',11,5]]}];
 let room=0,R,N=[],items=[],inv=[],placed=[],owned=[],gems=[],sel=0,met=0,won=0,stage=0,snap,S={},wall=new Set,exit,fighting=0,talkq=0,moved=0,floor,occ,CRY=[];
 const solid=(x,y)=>wall.has(x+','+y)||N.some(n=>n.x==x&&n.y==y);
-const pick=()=>gems[0]||'Default',unlocked=()=>2+stage,alive=()=>E.some(e=>e.hp>0&&e.awake),R0=n=>Math.random()*n|0;
-function recalc(){S={hp:0,mp:0,atk:0,crit:5,cdmg:150,def:0};for(const p of placed)S[p.b.st]+=STAT[p.b.st][1]*p.cells.length;const f=placed.reduce((a,p)=>a+p.cells.length,0)/24;stage=f>=.66?2:f>=.33?1:0;elem=gems[0]||'Default';lvl=1+stage;P.max=110+S.hp;P.mmp=20+S.mp;if(!alive()){P.hp=P.max;P.mp=P.mmp}else{P.hp=Math.min(P.hp,P.max);P.mp=Math.min(P.mp,P.mmp)}paint();hud()}
+const pick=()=>gems[0]||'Default',unlocked=()=>Math.min(4,2+stage),alive=()=>E.some(e=>e.hp>0&&e.awake),R0=n=>Math.random()*n|0;
+function recalc(){
+ S={hp:0,mp:0,atk:0,crit:5,cdmg:150,def:0}
+ for(const {b} of placed)S[b.st]+=plateValue(b)
+ const perk=perkPlate()?.st
+ if(perk==='crit')S.cdmg+=25
+ if(perk==='cdmg')S.cdmg+=15
+ elem=pick()
+ lvl=1+Math.min(2,stage)
+ P.max=110+S.hp
+ P.mmp=20+S.mp
+ P.hp=Math.min(P.hp,P.max)
+ P.mp=Math.min(P.mp,P.mmp)
+ paint()
+ hud()
+}
 // Choose from distinct rotations and reflections without modifying room templates.
 const lastOrientation=new Map()
-function orientShard(block){
+function orientPlate(block){
  const forms=new Map()
  let shape=block.c
  for(let i=0;i<8;i++){
@@ -597,7 +880,7 @@ function drawShafts(t){
  O.restore()
 }
 
-function give(k){if(EL[k]){owned.push(k);log(`Found the ${k} gem. Press E to socket it.`)}else{inv.push(orientShard(k));log(`Found a ${STAT[k.st][2]} shard.`)}}
+function give(k){if(EL[k]){owned.push(k);log(`Found the ${k} gem. Press E to socket it.`)}else{inv.push(orientPlate(k));log(`Found a ${plateLabel(k)}.`)}}
 const mk=([k,x,y],i)=>{const e=unit(k,x,y,BOSS[k][1]);e.dir=6;e.cd=BOSS[k][3].map((_,j)=>j+i%2);e.cast=null;e.rest=1;e.awake=k!='dum';return e};
 function spawn(list){E=list.map(mk);fighting=alive()?1:0;hud()}
 function gen(o){const n=3+R0(4),rooms=[{x:1,y:5,w:5,h:5}];let x=9;for(let i=0;i<n;i++){const w=7+R0(3),h=7+R0(3);rooms.push({x,y:1+R0(15-h),w,h});x+=w+3}
@@ -610,15 +893,52 @@ for(const q of list){const e=mk(q,E.length);e.awake=0;e.zone=r;E.push(e)}if(i%2=
 wall=wl;setGate(rooms[n]);placeEntrance(rooms[0])
 shafts=rooms.map(r=>({x:(r.x+r.w-2)*T,y:(r.y-2)*T}))
 return n}
-function load(n){if(n!=room||!snap)snap=JSON.stringify([inv,placed,owned,gems]);else[inv,placed,owned,gems]=JSON.parse(snap);room=n;R=ROOMS[n];met=won=talkq=fighting=0;fx=[];turn=0;
+function load(n){if(n!=room||!snap)snap=JSON.stringify([inv,placed,owned,gems,stage]);else[inv,placed,owned,gems,stage]=JSON.parse(snap);room=n;R=ROOMS[n];met=won=talkq=fighting=0;fx=[];turn=0;
 P=unit('tink',2,R.gen?7:5,110);P.sh=0;P.mp=0;P.dir=2;E=[];N=R.npc?[unit('carb',...R.npc,1)]:[];
 if(R.gen){gen(R.gen);if(R.gift2)items[0]={...items[0],k:R.gift2}}else{W=15;H=11;wall=new Set(R.rocks.map(r=>r.join()));setGate({x:0,y:0,w:W,h:H});shafts=[{x:520,y:-100}];items=R.items.map(([x,y,k])=>({x,y,k}));spawn(R.foes);placeEntrance({x:0,y:0,w:W,h:H})}
-recalc();P.hp=P.max;P.mp=P.mmp;mkFloor();shafts.forEach(traceShaft);snapCamera=true;hud();say(R.intro,()=>{
+recalc();P.hp=P.max;P.mp=P.mmp;mkFloor();shafts.forEach(traceShaft);snapCamera=true
+ hud()
+ const app=$('#app')
+ if(n===0){
+  app.classList.add('opening')
+  // Commit the blackout before starting the cave fade, including on replay.
+  void app.offsetWidth
+  app.classList.add('reveal')
+ }
+ say(R.intro,()=>{
+ app.classList.remove('opening','reveal')
  if(entrance){P.px=entrance.x;P.py=entrance.y;play(P,'Walk')}
  busy=false;log(R.name)
 })}
-function start(){gateOrder=newGateOrder();lastOrientation.clear();room=0;snap=null;inv=[];placed=[];owned=[];gems=[];moved=0;load(0)}
-function wake(){for(const e of E){const z=e.zone;if(z&&!e.awake&&e.hp>0&&P.x>=z.x&&P.x<z.x+z.w&&P.y>=z.y&&P.y<z.y+z.h){e.awake=1;fighting=1;if(e.k=='sab')talkq=[['sab','Keh heh! Shiny hammer. MINE now.','Happy'],['tink','Come and take it.','Angry']];log('Enemies ahead!')}}}
+function start(){gateOrder=newGateOrder();lastOrientation.clear();room=0;snap=null;inv=[];placed=[];owned=[];gems=[];stage=0;moved=0;load(0)}
+function wake(){for(const e of E){const z=e.zone;if(z&&!e.awake&&e.hp>0&&P.x>=z.x&&P.x<z.x+z.w&&P.y>=z.y&&P.y<z.y+z.h){e.awake=1;fighting=1;if(e.k=='sab')talkq=[
+ [
+  "sab",
+  "You’ve got my pink stone!",
+  "Happy"
+ ],
+ [
+  "tink",
+  "Your stone?"
+ ],
+ [
+  "sab",
+  "I dug it out of the gate. Stuck it in your hammer. Then it started yelling at me!"
+ ],
+ [
+  "diancie",
+  "I was asking you to get help."
+ ],
+ [
+  "sab",
+  "Well, I found her. Stone, please."
+ ],
+ [
+  "tink",
+  "I’m still using it.",
+  "Determined"
+ ]
+];log('Enemies ahead!')}}}
 function distanceMap(){const d=new Map([[P.x+','+P.y,0]]),q=[[P.x,P.y]];for(let i=0;i<q.length&&i<900;i++){const[x,y]=q[i];for(const[a,b]of DIR){const k=(x+a)+','+(y+b);if(!d.has(k)&&inb(x+a,y+b)&&!solid(x+a,y+b)){d.set(k,d.get(x+','+y)+1);q.push([x+a,y+b])}}}
 return d}
 function chase(e,d){let best=d.get(e.x+','+e.y)??1e9,m;for(const[a,b]of DIR){const x=e.x+a,y=e.y+b,v=d.get(x+','+y);if(v<best&&!foe(x,y)&&(x!=P.x||y!=P.y)){best=v;m=[x,y]}}if(m){[e.x,e.y]=m;play(e,'Walk')}}
@@ -627,12 +947,57 @@ function after(){if(P.hp<=0)return choose('Tinkaton collapsed',[['Retry this cha
 const i=items.findIndex(t=>t.x==P.x&&t.y==P.y);if(i>=0)give(items.splice(i,1)[0].k);
 if(N.length&&!met&&Math.max(Math.abs(N[0].x-P.x),Math.abs(N[0].y-P.y))<2){met=1;return say(R.talk,()=>{R.gift.forEach(give);spawn(R.ambush);busy=false;hud()})}
 if(talkq){const t=talkq;talkq=0;return say(t,()=>busy=false)}
-if(fighting&&!alive()){fighting=0;P.mp=P.mmp;P.hp=Math.min(P.max,P.hp+Math.ceil(P.max*.4));if(Math.random()<.6)give(rb());log('Encounter clear. You catch your breath.')}
-if(E.length&&!won&&E.every(e=>e.hp<=0)){won=1;(R.loot||[]).forEach(give);P.hp=P.max;if(R.win){hud();return say(R.win,()=>busy=false)}}
+if(fighting&&!alive()){
+ fighting=0;P.mp=P.mmp
+ if(Math.random()<.6)give(rb())
+}
+if(E.length&&!won&&E.every(e=>e.hp<=0)){
+ won=1
+ ;(R.loot||[]).forEach(give)
+ if(room<4){
+  stage=room+1
+  recalc()
+  if(stage>=3)give(rb(plateTier()))
+  log(`Hammer ${HAMMER_NAMES[stage]} unlocked. Press E to fit more Plates.`)
+ }
+ if(room===0||R.win){
+  hud()
+  return say(room===0?firstReply:R.win,()=>{
+   busy=false
+   if(room===0)log('Upgrade 1 • Gold perk cell and Rock Throw unlocked.')
+  })
+ }
+}
 hud();busy=false}
-function leaveChamber(){if(room<4)return load(room+1);return say([['tink','The sky... I don\'t remember it being this big.','Surprised'],['tink','One hammer to fix. One past to find.','Determined']],()=>choose('PROLOGUE COMPLETE<br><small>Fan demo. Art from PMD SpriteCollab (CC BY-NC 4.0): CHUNSOFT, Caitemis, Emboarger, Emmuffin, G〜, Ichor, JFain, JustAGunk, Luca, PhillipsYoung, Sceptile, Some_Shinx, Soulja, Top_Kec, baronessfaron, fledermaus, radpeepo. Pokémon belongs to its owners.</small>',[['Play again',start]]))}
+function leaveChamber(){if(room<4)return load(room+1);return say([
+ [
+  "diancie",
+  "Tinkaton… when you held the gate open, which way did we run?"
+ ],
+ [
+  "tink",
+  "Toward the light."
+ ],
+ [
+  "diancie",
+  "Look down."
+ ],
+ [
+  "sound",
+  "Far below, a hundred little lights blink twice."
+ ],
+ [
+  "tink",
+  "Oh."
+ ],
+ [
+  "tink",
+  "Carbink! Get me a rope. A really long one.",
+  "Determined"
+ ]
+],()=>choose('TWO TAPS • PROLOGUE COMPLETE<br><small>Fan demo. Art from PMD SpriteCollab (CC BY-NC 4.0): CHUNSOFT, Caitemis, Emboarger, Emmuffin, G〜, Ichor, JFain, JustAGunk, Luca, PhillipsYoung, Sceptile, Some_Shinx, Soulja, Top_Kec, baronessfaron, fledermaus, radpeepo. Pokémon belongs to its owners.</small>',[['Play again',start]]))}
 
-function hint(){const d=E.find(e=>e.k=='dum'&&e.hp>0);if(room==0)return!moved?'WASD to walk. Press two keys together for diagonals.':items.length?'Aim with the mouse. Walk onto the glowing shard.':!placed.length?'Press E. Drag a shard onto the hammer.':d?'Face the rock and press SPACE to strike.':`Enter the lit arch in the ${exit.side} wall.`;
+function hint(){const d=E.find(e=>e.k=='dum'&&e.hp>0);if(room==0)return!moved?'WASD to walk. Press two keys together for diagonals.':items.length?'Aim with the mouse. Walk onto the glowing Plate.':!placed.length?'Press E. Drag a Plate onto the hammer.':d?'Face the rock and press SPACE to strike.':`Enter the lit arch in the ${exit.side} wall.`;
 if(room==1)return!met?'Walk up beside Carbink.':alive()?'Red tiles hit next turn: step away. Select 1 or 2, then click to cast. Q waits.':owned.length&&!gems.length?'Press E and choose a gem to equip.':`Enter the lit arch in the ${exit.side} wall.`;
 const n=new Set(E.filter(e=>e.hp>0).map(e=>e.zone||1)).size;return n?`Encounters left: ${n}`:`Enter the lit arch in the ${exit.side} wall.`}
 function hud(){if(!P.mmp)return;const v=(a,m,c,t)=>`<div class="vial" style="--tone:${c}"><small>${t}</small><span><i style="width:${100*a/m}%"></i></span><b>${a}/${m}</b></div>`;
@@ -641,8 +1006,9 @@ $('#hud').innerHTML=v(P.hp,P.max,'#90ed99','HP')+v(P.mp,P.mmp,'#77d5ff','MP');$(
  if(i>=5)return
  const locked=i>unlocked()
  b.disabled=locked||P.mp<MV[i][1]
- b.querySelector('small').textContent=locked?'Locked':MV[i][1]+' MP'
-});const f=$('#moves').children[5];if(f)f.innerHTML=`<kbd>E</kbd>${skillIcon(5)}<span>Forge</span><small>${["Cracked","Mended","Reforged"][stage]}</small>`}
+ b.querySelector('small').textContent=locked?'Locked':MV[i][1]+' MP'+(i&&gems[0]?' · '+skillType(i):'')
+ b.title=`${MV[i][3]} · ${skillType(i)}`
+});const f=$('#moves').children[5];if(f)f.innerHTML=`<kbd>E</kbd>${skillIcon(5)}<span>Forge</span><small>${HAMMER_NAMES[stage]}</small>`}
 let forgeOpen=0;const F=document.createElement('div');F.id='forge';$('#stage').append(F);
 const jewelColors={
  hp:['#beffbc','#4ce691','#178871','#21405b'],mp:['#bbffff','#4bcaff','#4262cf','#282361'],
@@ -661,7 +1027,7 @@ function jewel(b){
  <path fill="white" d="M3 2h2v1h2v1H5v2H4V4H2V3h1zM12 3h1v1h-1z"/></svg>`
 }
 function piece(b){
- return `<div class="shard">${b.c.map(([x,y],k)=>`<span ${y===3?"data-tall":""} data-part="${k}" style="grid-area:${y+1}/${x+1}">${jewel(b)}</span>`).join('')}</div>`
+ return `<div class="plate">${b.c.map(([x,y],k)=>`<span ${y>=3?"data-tall":""} data-part="${k}" style="grid-area:${y+1}/${x+1}">${jewel(b)}</span>`).join('')}</div>`
 }
 const occupied=(x,y)=>placed.find(p=>p.cells.some(([a,b])=>x===a&&y===b))
 function footprint(b,part,x,y){
@@ -671,7 +1037,7 @@ function footprint(b,part,x,y){
 function fits(cells,source){
  return cells.every(([x,y])=>{
   const p=occupied(x,y)
-  return MASK[y]?.[x]==='1'&&(!p||p===source)
+  return HAMMER_BOARDS[stage][y]?.[x]==='1'&&(!p||p===source)
  })
 }
 function equip(b,cells,source){
@@ -701,7 +1067,7 @@ function gemInventory(){
  }).join('')
  return `<section id="gemBag"><h3>Gem inventory</h3>
  <div class="gemList">${entries||'<em>No gems collected yet.</em>'}</div>
- <button class="socket" data-g="0" ${current?'':'disabled'}>${current?'◆ '+current+' • Remove':'◇ Empty socket'}</button></section>`
+ <button class="socket" data-g="0" ${current?'':'disabled'}>${current?'◆ '+current+' • Remove':'◇ Empty socket'}</button>${current?`<p>Equipped skills become ${current} type.</p>`:''}</section>`
 }
 
 function forge(toggle){
@@ -712,19 +1078,27 @@ function forge(toggle){
   cancelAim();forgeOpen=1;busy=true;F.style.display='block'
  }
  if(!inv[sel])sel=0
- const count=placed.reduce((s,p)=>s+p.cells.length,0)
+ const scroll=F.scrollTop,trayScroll=F.querySelector('#tray')?.scrollTop||0
+ const count=placed.reduce((total,p)=>total+p.cells.length,0)
+ const board=HAMMER_BOARDS[stage]
+ const capacity=board.join('').replaceAll('0','').length
+ const perk=perkPlate()
  F.innerHTML=`<header>Hammer Forge<button data-c>Close [E]</button></header>
  <div class="fw"><div>
- <h3>${['Cracked','Mended','Reforged'][stage]} • ${count}/24</h3>
- <div class="grid">${MASK.map((r,y)=>[...r].map((v,x)=>{
- const p=occupied(x,y)
- return v==='1'?`<i data-x="${x}" data-y="${y}" class="${p?'filled':''}">${p?jewel(p.b):''}</i>`:'<u></u>'
+ <h3>${HAMMER_NAMES[stage]} • ${count}/${capacity}</h3>
+ <div class="grid">${board.map((row,y)=>[...row].map((cell,x)=>{
+ if(cell!=='1')return ''
+ const p=occupied(x,y),gold=stage>0&&x===PERK_X&&y===PERK_Y
+ return `<i data-x="${x}" data-y="${y}" style="grid-area:${y+1}/${x+1}" class="${p?'filled':''} ${gold?'perk-cell':''}" title="${gold?'Gold perk cell · ':''}${p?plateLabel(p.b):'Empty'}">${p?jewel(p.b):''}</i>`
  }).join('')).join('')}</div>
  ${gemInventory()}
  </div><div><h3>Hammer stats</h3><div class="stats">${Object.keys(STAT).map(k=>`<span style="color:${STAT[k][0]}">${STAT[k][2]} ${k==='crit'||k==='cdmg'?S[k]:'+'+S[k]}</span>`).join('')}</div>
- <h3>Shard tray</h3><div id="tray">${inv.map((b,i)=>`<button data-i="${i}" class="${i===sel?'on':''}">${piece(b)}<small style="color:${STAT[b.st][0]}">${STAT[b.st][2]}</small></button>`).join('')||'<em>Drop here to unequip</em>'}</div>
- <p class="guide" role="status">Drag shards to the hammer or back to the tray. Tap to select, place or remove.</p>
- <p>${['8 cells unlock Rock Throw','16 cells unlock Leap Smash','All skills unlocked'][stage]}</p></div></div>`
+ <section class="plate-perk"><h3>Gold perk cell</h3><p>${perk?STAT[perk.st][4]:stage?"Cover the gold cell with a Plate to activate its perk.":"Unlocks with the first hammer upgrade."}</p></section>
+ <h3>Plate Tray</h3><div id="tray">${inv.map((b,i)=>`<button data-i="${i}" class="${i===sel?'on':''}" title="${STAT[b.st][4]}">${piece(b)}<small style="color:${STAT[b.st][0]}">${plateLabel(b)}<br>${plateBonus(b)}</small></button>`).join('')||'<em>Drop here to unequip</em>'}</div>
+ <p class="guide" role="status">Drag Plates to the hammer or back to the tray. Tap to select, place or remove.</p>
+ <p>${['Upgrade 1 unlocks Rock Throw','Upgrade 2 unlocks Leap Smash','Tier 2 Plates unlock after Rubble Run','Tier 3 Plates unlock after Sableye','All hammer upgrades unlocked'][stage]}</p></div></div>`
+ F.scrollTop=scroll
+ F.querySelector('#tray').scrollTop=trayScroll
 }
 F.onclick=e=>{
  const t=e.target.closest('button,i');if(!t||drag)return
@@ -738,7 +1112,7 @@ F.onclick=e=>{
   const x=+d.x,y=+d.y,p=occupied(x,y)
   if(p)return removePiece(p)
   const b=inv[sel]
-  if(b&&!equip(b,footprint(b,0,x,y)))F.querySelector('.guide').textContent='That shard does not fit here.'
+  if(b&&!equip(b,footprint(b,0,x,y)))F.querySelector('.guide').textContent='That Plate does not fit here.'
  }
 }
 F.onpointerdown=e=>{
@@ -761,8 +1135,9 @@ function cancelDrag(){
 }
 function previewDrop(e){
  const d=drag
- const slots=F.querySelectorAll('.grid i'),r=slots[0].getBoundingClientRect()
- const unit=slots[1].getBoundingClientRect().left-r.left
+ const grid=F.querySelector('.grid'),r=grid.getBoundingClientRect()
+ const width=grid.querySelector('i').getBoundingClientRect().width
+ const unit=width+parseFloat(getComputedStyle(grid).columnGap)
  const [ox,oy]=d.b.c[d.part]
  const x=Math.floor((e.clientX-r.left+1)/unit),y=Math.floor((e.clientY-r.top+1)/unit)
  const cells=footprint(d.b,d.part,x,y)
@@ -772,9 +1147,9 @@ function previewDrop(e){
  clearPreview()
  if(back)tray.classList.add('valid')
  else for(const [a,b]of cells)F.querySelector(`[data-x="${a}"][data-y="${b}"]`)?.classList.add(ok?'valid':'invalid')
- const snap=x>=0&&y>=0&&x<6&&y<6
- Object.assign(d.ghost.style,{left:((snap?r.left+x*unit:e.clientX-r.width/2)-ox*unit)+'px',top:((snap?r.top+y*unit:e.clientY-r.height/2)-oy*unit)+'px',filter:ok||back?'none':'grayscale(.7) opacity(.6)'})
- d.ghost.style.setProperty('--unit',r.width+'px')
+ const snap=x>=0&&y>=0&&x<8&&y<HAMMER_BOARDS[stage].length
+ Object.assign(d.ghost.style,{left:((snap?r.left+x*unit:e.clientX-width/2)-ox*unit)+'px',top:((snap?r.top+y*unit:e.clientY-width/2)-oy*unit)+'px',filter:ok||back?'none':'grayscale(.7) opacity(.6)'})
+ d.ghost.style.setProperty('--unit',width+'px')
  return {back,cells,ok}
 }
 window.addEventListener('pointermove',e=>{
@@ -797,7 +1172,7 @@ window.addEventListener('pointerup',e=>{
  cancelDrag()
  if(back)removePiece(source)
  else if(ok)equip(b,cells,source)
- else F.querySelector('.guide').textContent='Drop on empty hammer cells. Your shard stayed in place.'
+ else F.querySelector('.guide').textContent='Drop on empty hammer cells. Your Plate stayed in place.'
 })
 window.addEventListener('pointercancel',cancelDrag)
 window.addEventListener('blur',cancelDrag)
@@ -1041,6 +1416,7 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Keep the gameplay layer responsive on software rasterizers.
 let snapCamera=true,previousFrame=0,slowFrames=0,lightweight=!gl
 function draw(now){requestAnimationFrame(draw);if(!P||!floor)return;
+
 const tx=W*48+96<=VW?(W*48-VW)/2:cl(P.px*48+24-VW/2,-48,W*48+48-VW)
 let ty=cl(P.py*48+24-315,-160,H*48+192-VH)
 // Keep the north arch clear of the hint and the landing clear of the hotbar.
