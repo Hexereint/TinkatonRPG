@@ -1,0 +1,440 @@
+<!doctype html>
+<meta charset=utf-8><meta name="viewport" content="width=device-width">
+<title>Test Demo</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse,#362446,#0d091b 78%);display:grid;place-items:center;height:100dvh}
+canvas{width:min(96vw,154vh,1440px);image-rendering:pixelated;box-shadow:0 0 0 3px #160f24,0 0 0 5px #936044,0 0 0 8px #21152d,0 20px 90px #070410;cursor:crosshair}
+</style>
+<canvas width="960" height="600" aria-label="Test Demo turn based arena"></canvas>
+<script src="assets/frames.js"></script>
+<script src="assets/player.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+c.scale(2,2)
+const ink='#140f24',gold='#ffcf72',cream='#fff1cf',pink='#ff6781',blue='#70dfff',muted='#beaace'
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function label(s,x,y,color=cream,size=8,align='left'){
+ c.fillStyle=color;c.font='bold '+size+'px monospace';c.textAlign=align;c.fillText(s,x,y)
+}
+function mid(s,y,color,size){label(s,240,y,color,size,'center')}
+function panel(x,y,w,h,b='#c58956'){
+ box(x-2,y-2,w+4,h+4,ink);box(x,y,w,h,b);box(x+1,y+1,w-2,h-2,'#50304a');box(x+3,y+3,w-6,h-6,'#211932')
+ for(let i of [x,x+w-3])for(let j of [y,y+h-3])box(i,j,3,3,gold)
+}
+const elements=[
+ ['Steel','#ddd9fd','+5 damage'],['Fire','#ff7749','4 burn for 2 turns'],['Ice','#97edff','Delay movement 1 turn'],
+ ['Lightning','#ffe554','12 bonus every 2nd hit'],['Dark','#c384ff','Heal 4 per hit'],['Light','#fff6ae','Recover 1 MP per hit'],
+ ['Earth','#e99a55','Block 3 per blow'],['Water','#50acff','Heal 2 per turn']]
+const skills=[['Strike',0,17,'Front tile'],['Rail',4,23,'Full line'],['Cyclone',5,32,'All around'],['Quake',6,29,'3×3 ahead'],['Crush',7,49,'Front tile']]
+const roster=[['Centiskorch','#ff7043',3],['Lopunny','#ff93bd',4],['Golurk','#68c3bb',6],['Gardevoir','#b28aff',5],['Ceruledge','#957aff',4],['Armarouge','#ffac4d',5]]
+const dirs=[[0,-1],[-1,0],[0,1],[1,0]],rand=n=>Math.floor(Math.random()*n)
+function sample(n){let a=Array.from({length:n},(_,i)=>i);return Array.from({length:3},()=>a.splice(rand(a.length),1)[0])}
+let state='intro',page=0,round=0,turn=0,level=1,element=0,choices,order,p,enemies=[],face=[1,0],mouse,fx=[],note='',hits=0,hover=-1,time=0,started=performance.now()
+const X=x=>110+x*26,Y=y=>79+y*26,valid=(x,y)=>x>=0&&x<11&&y>=0&&y<7
+const has=(tiles,a)=>tiles.some(([x,y])=>x===a.x&&y===a.y)
+function area(fn){
+ let cells=[]
+ for(let x=0;x<11;x++)for(let y=0;y<7;y++)if(fn(x,y))cells.push([x,y])
+ return cells
+}
+function aim(){
+ if(!mouse)return
+ let dx=mouse[0]-X(p.x),dy=mouse[1]-Y(p.y)
+ if(dx||dy)face=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]
+}
+function target(i){
+ return area((x,y)=>{
+ let a=x-p.x,b=y-p.y,d=a*face[0]+b*face[1],s=Math.abs(a*face[1]-b*face[0])
+ return i===1?d>0&&!s:i===2?Math.max(Math.abs(a),Math.abs(b))===1:i===3?d>=1&&d<=3&&s<=1:d===1&&!s
+ })
+}
+function warning(id){
+ return area((x,y)=>{
+ let a=Math.abs(x-p.x),b=Math.abs(y-p.y)
+ return [!b,a===b,!a||(!b&&a>1),a===b||!a,!b,!a][id]
+ })
+}
+// Only rendering reads these clocks. Combat always uses settled tile coordinates.
+let fallen=[],finishAt=0
+function step(a){
+ a.walk={x:a.x,y:a.y,start:performance.now()}
+}
+// Frame sizes and durations (60 Hz ticks) from each uploaded AnimData.xml.
+const art={}
+function preload(path){
+ const img=new Image()
+ img.src='assets/'+path
+ return img
+}
+const portraits=preload('portraits.png')
+for(const [name,clips] of Object.entries(frames)){
+ art[name]=name==='Tinkaton'?{}:{portrait:preload(name+'/portrait/Normal.png')}
+ for(const clip in clips)art[name][clip]=preload(name+'/sprite/'+clip+'-Anim.png')
+}
+function bossFrame(a,age,walk){
+ const name=roster[a.id][0],clips=frames[name]
+ let clip='Idle',elapsed=time,span=0
+ const delay=a.hurt===a.swing?110:0
+ if(a.hp<=0){clip='Hurt';elapsed=age('faint');span=220}
+ else if(age('hurt')<110){clip='Hurt';elapsed=age('hurt');span=110}
+ else if(age('swing')-delay<320){
+ clip=a.special?(clips.Shoot?'Shoot':clips.SpAttack?'SpAttack':'Swing'):'Attack'
+ elapsed=age('swing')-delay;span=320
+ }else if(walk<1){clip='Walk';elapsed=walk*165;span=165}
+ else if(a.warn.length){clip='Charge';elapsed=age('charge')}
+ const {w,h,rows,d}=clips[clip],img=art[name][clip]
+ if(!img.naturalWidth){sprite(a.id+1,0,-12,2,roster[a.id][1],a.x<p.x);return}
+ const duration=d.reduce((s,v)=>s+v,0)
+ let tick=span?Math.min(.999,Math.max(0,elapsed/span))*duration:elapsed*.06%duration
+ let frame=0
+ while(frame<d.length-1&&tick>=d[frame])tick-=d[frame++]
+ const dx=clip==='Walk'?a.x-a.walk.x:p.x-a.x
+ const dy=clip==='Walk'?a.y-a.walk.y:p.y-a.y
+ const row=(Math.round(Math.atan2(-dx,dy)*rows/(2*Math.PI))+rows)%rows
+ const scale=[.72,1,.72,1,.9,.9][a.id]
+ c.imageSmoothingEnabled=false
+ c.drawImage(img,frame*w,row*h,w,h,-w*scale/2,-h*scale/2-6,w*scale,h*scale)
+}
+function fighters(col){
+ fallen=fallen.filter(a=>time-a.faint<530)
+ for(const a of [...fallen,...enemies,p]){
+ const player=a===p
+ const age=key=>a[key]===undefined?Infinity:Math.max(0,time-a[key])
+ const walk=a.walk?Math.min(1,Math.max(0,(time-a.walk.start)/165)):1
+ const strike=Math.sin(Math.PI*Math.min(1,age('swing')/230))
+ const hurt=age('hurt')
+ const collapse=a.hp<=0?Math.min(1,age('faint')/530):0
+ const victory=state==='won'||state==='upgrade'
+ const dx=player?face[0]:Math.sign(p.x-a.x)
+ const dy=player?face[1]:Math.sign(p.y-a.y)
+ let x=X(a.x),y=Y(a.y)
+ if(walk<1){
+ x+=(a.walk.x-a.x)*26*(1-walk)
+ y+=(a.walk.y-a.y)*26*(1-walk)
+ }
+ c.save()
+ c.globalAlpha=1-collapse*collapse
+ box(x-11,y+7,22,5,'#24162bcc')
+ let lift=walk<1?3*Math.abs(Math.sin(walk*2*Math.PI)):0
+ if(player&&victory)lift+=10*Math.abs(Math.sin((time-finishAt)/95))
+ if(a.warn?.length)lift+=2+bob(2)
+ x+=dx*strike*6
+ y+=dy*strike*6-lift
+ if(hurt<210){
+ x+=Math.sin(hurt/13)*3
+ if(Math.floor(hurt/55)%2===0)c.globalAlpha*=0.52
+ }
+ c.translate(Math.round(x),Math.round(y+9))
+ if(!player)c.rotate(collapse*1.52+(walk<1?Math.sin(walk*2*Math.PI)*0.12:0))
+ if(player)playerFrame(age,walk,victory,col)
+ else bossFrame(a,age,walk)
+ c.restore()
+ if(a.hp<=0||state!=='play')continue
+ if(player)box(X(a.x)+face[0]*14-2,Y(a.y)+face[1]*14-2,5,5,col)
+ else meter(x-11,y-31,23,a.hp,a.max,pink)
+ }
+}
+function fight(){
+ fallen=[];finishAt=0
+ hover=-1
+ turn=hits=0;fx=[];mouse=null;face=[1,0];p={x:3,y:3,hp:100,mp:16}
+ let id=order[round],duo=id===4
+ enemies=(duo?[4,5]:[id]).map((id,i)=>{
+ let max=(duo?92:150)+round*(duo?23:44)+(id===2?24:0)
+ return {id,x:7,y:duo?2+i*2:3,hp:max,max,next:1+i,move:2,burn:0,warn:[]}
+ })
+ state='play';note='Red tiles hit next turn. Move clear!'
+}
+function burst(tiles,color,text=''){fx.push({tiles,color,text,start:performance.now()})}
+function act(move,i){
+ let tiles=[]
+ if(move){
+ let x=p.x+move[0],y=p.y+move[1]
+ if(!valid(x,y)||enemies.some(e=>e.x===x&&e.y===y))return
+ step(p);p.x=x;p.y=y;aim()
+ }else{
+ let cost=skills[i][1]
+ if(cost>p.mp){note='Low mana. Move or strike to recover.';return}
+ p.mp-=cost;tiles=target(i);burst(tiles,elements[element][1]);p.skill=i;p.swing=performance.now()
+ }
+ turn++;let log=[];const now=performance.now()
+ for(let e of enemies){
+ if(has(tiles,e)){
+ let dmg=skills[i][2]+(level-1)*4;hits++
+ if(element===0)dmg+=5*level
+ if(element===1)e.burn=2
+ if(element===2)e.move=Math.max(turn,e.move)+level
+ if(element===3&&hits%2===0)dmg+=12*level
+ if(element===4)p.hp=Math.min(100,p.hp+4*level)
+ if(element===5)p.mp+=level
+ e.hurt=now;e.hp-=dmg;log.push(roster[e.id][0]+' −'+dmg)
+ burst([[e.x,e.y]],cream,'−'+dmg)
+ }
+ if(e.burn){e.hp-=4*level;e.burn--;burst([[e.x,e.y]],'#ff7145')}
+ }
+ for(const e of enemies)if(e.hp<=0){e.faint=performance.now();fallen.push(e)}
+ enemies=enemies.filter(e=>e.hp>0)
+ for(let e of enemies){
+ let damage=0
+ if(e.warn.length){
+ e.special=true;e.swing=now;burst(e.warn,pink)
+ if(has(e.warn,p))damage=(e.id>=4?23:32)+round*4
+ e.warn=[];e.next=turn+roster[e.id][2]-1
+ }else if(turn>=e.next){e.charge=now;e.warn=warning(e.id)}
+ else if(Math.abs(e.x-p.x)+Math.abs(e.y-p.y)===1)damage=(e.id>=4?10:15)+round*2
+ else if(turn>=e.move){
+ let steps=dirs.map(([a,b])=>[e.x+a,e.y+b]).filter(([x,y])=>valid(x,y)&&!enemies.some(o=>o.x===x&&o.y===y))
+ let dist=([x,y])=>Math.abs(x-p.x)+Math.abs(y-p.y)
+ if(steps.length){step(e);[e.x,e.y]=steps.sort((a,b)=>dist(a)-dist(b))[0];e.move=turn+2}
+ }
+ if(damage){
+ if(e.swing!==now){e.special=false;e.swing=now}
+ p.hurt=now
+ damage-=element===6?3*level:0;p.hp-=damage;log.push('You −'+damage);burst([[p.x,p.y]],pink,'−'+damage)
+ }
+ }
+ p.mp=Math.min(16,p.mp+2)
+ if(p.hp<=0){state='lost';p.faint=performance.now()}
+ else if(!enemies.length){round++;p.hp=100;p.mp=16;state=round===3?'won':'upgrade'}
+ else if(element===7)p.hp=Math.min(100,p.hp+2*level)
+ if(state!=='play')finishAt=performance.now()
+ note=log.join('  ')||'Aim with the mouse • Red tiles hit next turn'
+}
+function advance(n){
+ if(state==='intro'){if(++page===3){state='pick';choices=sample(8);order=sample(5)}}
+ else if(state==='pick'){if(n>=0&&n<3){element=choices[n];level=1;round=0;fight()}}
+ else if(state==='upgrade'){level++;fight()}
+ else if(state!=='play'){page=0;state='intro';started=performance.now()}
+}
+window.onkeydown=e=>{
+ if(e.repeat)return
+ let k=e.key.toLowerCase(),d='wasd'.indexOf(k)
+ if(state!=='play'){if(k==='enter'||k===' ')advance(-1);else if(state==='pick')advance(+k-1);return}
+ if(d>=0)act(dirs[d])
+ else if(k===' '||/^[1-4]$/.test(k))act(null,+k)
+}
+function pointer(e){
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*480/r.width,y=(e.clientY-r.top)*300/r.height
+ hover=state==='pick'?(y>=111&&y<=193?Math.floor((x-36)/136):-1):y>=245&&y<284?Math.floor((x-10)/92):-1
+ if(state==='play'&&y<245){mouse=[x,y];aim()}
+}
+canvas.onmousemove=pointer
+canvas.onclick=e=>{pointer(e);if(state!=='play')advance(hover);else if(hover>=0&&hover<5)act(null,hover)}
+// Indexed pixel masks. Each creature shares outline, shadow and highlight colors.
+const masks=[
+'...k.....k.../...kr...rk.../..krrkkkrrk../..krwwrrrdk../.krrrgggrrdk./.krkkkkkkkdk./.kdkkykkykkk./..kdkkyykkk../.krggggggrrk./krrkddrdkdddk/kdkkrgggkkddk/.k.kddkddk.k./..kkkk.kkkk..',
+'..k......k.../.kyk....kyk../.krrkkkkrrk../krrrwrrwrrrk./kddrkkkkrddk./.kkkykkykkk../..kddggddk..k/...krrrrrk.krk/.kkkggggkkkrk/krddrrrrddkgk/krrgggggrrrdk/.kddrrrrdddk./..kkkkkkkkk..',
+'.kk.....kk.../.krk...krk.../.kwrk.krwk.../..krkkkrk..../..krrrrrrk.../.krwwrrrddk../.krkyrrkydk../..krrggddk.../kkkdgwwgrkkk./krkkdrrdkkrrk/.kkkddddk.kk./.krrk..krrk../.kkk....kkk..',
+'..kkk...kkk../..krkkkkkrk../..kdrgggrdk../.kkdkkkkkdkk./krrdkyyykdrrk/kwrrddddrrrwk/kdrkrrgrrkrdk/kggkrgygrkggk/krrkdgggdkrrk/kddkdddddkddk/.kkkrrkrrkkk./..kdddkdddk../..kkkkkkkkk..',
+'......y....../..k..ygy..k../..rk..y..kr../..krkkkkkrk../..krrwwwrrk../.krrkkkkkrrk./.kdkkyyykkdk./.kkddkgkddkk./.krkggrggkrk./krkkrwwwrkk rk/..krwwwwwrk../.krddrrrddrk./kkk..kkk..kkk'.replace(' ',''),
+'.k.........k./.krk.....krk./.kdrkkkkkrdk./..krrrwrrrk../.kkdkkkkkdkk./krkkkyyykkkrk/kdrkddgddkrdk/.kkrrgggrrkk./.krkdrrrdkrk./.kdkkdddkkdk./..kdrkkkrdk../..kdk...kdk../.kkk.....kkk.',
+'...k..k..k.../...kykykyk.../..krrrrrrrk../.krrwwwwwrrk./.kdkkkkkkkdk./kkkkykkkykkkk/krrrddgddrrrk/kdrkdgggdkrdk/kgkkrrwrrkkgk/kk.kdddddk.kk/...krkkkrk.../..krdk.kdrk../..kkk...kkk..',
+'..g.......g../.grg.....grg./.krdkkkkkdrk./..krrwwwrrk../.krrwrrrrdrk./krrrddrrddrrk/krdkkkddkkkdk/kdkwwykk yw wkk/kdkkyykk yykkk/kdkrrrrrrrdk./kdrkdppppdkgy/krddkggggkkdk/rrkggkykggkrk/rdkrdkdkdrkrk'.replaceAll(' ','')
+]
+function sprite(id,x,y,s,color,flip=false,back=false){
+ let pal={k:ink,r:color,w:cream,d:'#603653',y:gold,g:'#e59148',p:pink}
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s)
+ masks[id].split('/').forEach((row,j)=>[...row].forEach((v,i)=>{
+ if(v!=='.')box(i-6,j-7,1,1,back&&j>=5&&j<=7&&i>1&&i<11?'#9e443b':pal[v])
+ }));c.restore()
+}
+function hammer(x,y,col,angle,s=1){
+ c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle);c.scale(s,s)
+ box(-2,-10,5,17,ink);box(0,-8,2,14,'#be6a3e');box(-9,-16,19,12,ink);box(-8,-15,17,9,'#574567')
+ for(let i of [-7,5]){box(i,-15,3,9,col);box(i,-15,3,2,cream)}
+ box(-3,-14,7,7,ink);box(-1,-13,3,5,col);box(-2,-12,5,3,col);box(0,-12,1,2,cream);c.restore()
+}
+const bob=i=>Math.round(Math.sin(time/220+i)*1.3)
+function portrait(side,x,y,size){
+ if(!portraits.naturalWidth)return
+ const w=portraits.naturalWidth/2
+ c.drawImage(portraits,side*w,0,w,portraits.naturalHeight,x,y,size,size)
+}
+function hero(clip,elapsed,span,dir,scale,color){
+ const img=art.Tinkaton[clip]
+ if(!img.naturalWidth)return
+ const {w,h,d}=frames.Tinkaton[clip]
+ const total=d.reduce((sum,v)=>sum+v,0)
+ let tick=span?Math.min(.999,elapsed/span)*total:elapsed*.06%total
+ let frame=0
+ while(frame<d.length-1&&tick>=d[frame])tick-=d[frame++]
+ const row=(Math.round(Math.atan2(-dir[0],dir[1])*4/Math.PI)+8)%8
+ c.save()
+ c.imageSmoothingEnabled=false
+ if(color){c.shadowColor=color;c.shadowBlur=clip==='Idle'?4:10}
+ c.scale(scale,scale)
+ c.drawImage(img,frame*w,row*h,w,h,-w/2,-h/2,w,h)
+ c.restore()
+}
+function playerFrame(age,walk,victory,col){
+ let clip='Idle',elapsed=time,span=0
+ if(p.hp<=0){clip=age('faint')<120?'Hurt':'Laying';elapsed=age('faint')}
+ else if(victory){clip='Hop';elapsed=time-finishAt}
+ else if(age('hurt')<100){clip='Hurt';elapsed=age('hurt');span=100}
+ else if(walk<1){clip='Walk';elapsed=walk*165;span=165}
+ else if(age('swing')<400){
+ clip=['Attack','Swing','Twirl','Double','Attack'][p.skill]
+ elapsed=age('swing');span=400
+ }
+ c.translate(0,-4)
+ hero(clip,elapsed,span,face,.68,col)
+}
+const backdrop=new Image()
+backdrop.src='arena.png'
+// Seeded textures keep each board stable without consuming combat randomness.
+function tileset(base,edge,trim,seed){
+ const sheet=document.createElement('canvas')
+ sheet.width=26*8;sheet.height=26
+ const ctx=sheet.getContext('2d')
+ const roll=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)%n)
+ for(let tile=0;tile<8;tile++){
+ const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(tile*26+x,y,w,h)}
+ rect(0,0,26,26,'#956246')
+ rect(1,1,24,24,'#b78258')
+ rect(1,1,24,22,edge)
+ rect(2,2,23,21,base)
+ rect(2,2,23,21,tile%2?'#ffffff07':'#1306200c')
+ for(let i=0;i<22;i++)rect(2+roll(19),2+roll(20),1+roll(4),1,i%3?'#24173221':'#ffe4cd19')
+ if(tile===4||tile===5){
+ let x=6+roll(12)
+ for(let y=1;y<10;y++){
+ rect(x,y,2,1,'#29163488');rect(x+2,y,1,1,'#ffd49a33');x+=roll(3)-1
+ }
+ }
+ if(tile>=6){
+ for(let i=-7;i<=7;i++){
+ const dy=7-Math.abs(i)
+ for(let sign of [-1,1])rect(13+i,12+sign*dy,1,1,trim)
+ }
+ rect(12,11,3,3,trim)
+ }
+ }
+ return sheet
+}
+const floors=[
+ tileset('#eabe82','#ffe1a1','#b87948',17),
+ tileset('#d6b099','#f8dcb6','#95634e',35),
+ tileset('#e5a664','#ffda8a','#995036',53)
+]
+function arena(){
+ if(backdrop.naturalWidth)c.drawImage(backdrop,0,0,480,300)
+ else box(0,0,480,300,ink)
+ if(state==='play'){
+ c.save()
+ c.imageSmoothingEnabled=false
+ c.globalAlpha=0.36
+ for(let [x,y] of area(()=>true)){
+ const dx=Math.abs(x-5),dy=Math.abs(y-3)
+ const rune=dx+dy===0||(dx===4&&dy===2)||(round===2&&dx+dy===2)
+ const tile=rune?6:(x*17+y*13+x*y*5+round)%6
+ c.drawImage(floors[round],tile*26,0,26,26,X(x)-13,Y(y)-13,26,26)
+ c.globalAlpha=0.55
+ box(X(x)-13,Y(y)-13,26,1,'#8c5739')
+ box(X(x)-13,Y(y)-13,1,26,'#8c5739')
+ c.globalAlpha=0.36
+ }
+ box(382,66,1,182,'#8c5739')
+ box(97,247,286,1,'#8c5739')
+ c.restore()
+ }
+
+}
+function meter(x,y,w,v,max,color){
+ box(x,y,w,6,ink);box(x+1,y+1,Math.round((w-2)*v/max),4,color)
+ for(let i=10;i<w;i+=10)box(x+i,y,1,6,'#21193266')
+}
+function play(){
+ panel(5,5,470,50)
+ portrait(1,12,11,38);label('TINKATON',54,19,gold,9);label(elements[element][0]+' +'+level,103,19,elements[element][1])
+ for(let [i,name,v,m,col] of [[0,'HP',p.hp,100,'#83e298'],[1,'MP',p.mp,16,blue]]){
+ let y=33+i*12;label(name,54,y,col);meter(69,y-6,57,v,m,col);label(v+'/'+m,129,y)
+ }
+ label('CINDER CUP',215,21,gold,11,'center');label('BOUT '+(round+1)+' / 3',215,35,cream,8,'center');label('TURN '+(turn+1),215,46,muted,8,'center')
+ enemies.forEach((e,i)=>{
+ let y=18+21*i
+ const portrait=art[roster[e.id][0]].portrait
+ if(portrait.naturalWidth){
+ c.save();c.imageSmoothingEnabled=false
+ const size=enemies.length===1?40:20
+ c.drawImage(portrait,314-size,y-9,size,size);c.restore()
+ }
+ label(roster[e.id][0],318,y,roster[e.id][1]);label(e.hp+'/'+e.max,377,y)
+ label(e.warn.length?'CAST!':'CD '+(e.next-turn),465,y,e.warn.length?pink:muted,8,'right')
+ meter(318,y+3,148,e.hp,e.max,pink)
+ })
+ const col=elements[element][1]
+ for(let [x,y] of target(hover>=0&&hover<5?hover:0)){
+ box(X(x)-12,Y(y)-12,23,23,col);box(X(x)-10,Y(y)-10,19,19,'#463249')
+ }
+ for(let e of enemies)for(let [x,y] of e.warn){
+ box(X(x)-13,Y(y)-13,25,25,'#cc1136cc');box(X(x)-12,Y(y)-12,23,2,'#ff9785');label('!',X(x)-3,Y(y)+5,cream,13)
+ }
+ fighters(col)
+ fx=fx.filter(f=>time-f.start<460)
+ for(let f of fx)for(let [x,y] of f.tiles){
+ let t=(time-f.start)/460;c.globalAlpha=1-t
+ if(f.text)label(f.text,X(x),Y(y)-10-t*20,f.color,12,'center')
+ else for(let j=0;j<10;j++){
+ let a=X(x)+Math.cos(j*4)*t*21,b=Y(y)+Math.sin(j*4)*t*21
+ let type=f.color===col?element:-1
+ if(type===1)box(a,b-t*15,3,7,j%2?gold:col)
+ else if(type===2){box(a-3,b,7,1,col);box(a,b-3,1,7,cream)}
+ else if(type===3)box(X(x)+Math.sin(j*2+time/40)*4,Y(y)-19+j*3,5,4,j%2?cream:gold)
+ else if(type===4)box(a,b,6,6,j%2?ink:col)
+ else if(type===5){box(a-4,b,9,2,col);box(a,b-4,2,9,cream)}
+ else if(type===6)box(a,b+20*t*t,6,5,j%2?'#865449':col)
+ else if(type===7)box(a,b+25*t*t-15*t,3,4,j%2?blue:col)
+ else box(a,b,3,3,f.color)
+ }
+ c.globalAlpha=1
+ }
+ box(0,248,480,52,ink)
+ skills.forEach(([name,cost,dmg,desc],i)=>{
+ let x=10+i*92;panel(x,251,89,31,hover===i?cream:p.mp<cost?'#59445e':gold)
+ label(i||'SPC',x+5,263,gold);label(name,x+23,263);label(cost+'MP',x+69,263,p.mp<cost?pink:blue)
+ label(desc,x+5,276,muted,7);label((dmg+4*(level-1)+(element===0?5*level:0))+' dmg',x+57,276,cream,7)
+ })
+ label('WASD move • Mouse aim • +2 MP/turn',9,295,blue,7);label(note,471,295,gold,8,'right')
+}
+function menu(){
+ box(0,0,480,300,'#120a2355')
+ if(state==='intro'){
+ panel(101,9,278,64)
+ mid('◆   T H E   C I N D E R   C U P   ◆',26,'#ee946c',8)
+ for(let [offset,color] of [[4,ink],[2,'#b95332'],[0,gold]])mid('Test Demo',58+offset,color,32)
+ let drop=Math.max(0,1-(time-started)/580)
+ box(216,190,53,6,'#21132888')
+ c.save();c.translate(240,179-drop*drop*170);hero(drop?'Hop':'Idle',time-started,0,[0,1],1.95);c.restore()
+ panel(14,204,452,84);panel(22,212,69,68)
+ portrait(0,27,216,59)
+ label('SALAZZLE',103,224,gold,11);label('ARENA HERALD',174,224,muted)
+ let lines=[
+ ['Right through the trapdoor! Hi, Tinkaton!','Just us and the echoes today, little smith.'],
+ ['Three bouts to the death. Win them all and','I’ll unlock that collar. Lose… well, it unlocks.'],
+ ['Pick a rune for your hammer. Watch the red','tiles. The next action triggers the attack!']
+ ][page]
+ lines.forEach((s,i)=>label(s,103,243+14*i,cream,10))
+ label((page+1)+' / 3',103,276,muted);label('ENTER  /  CLICK   ▶',449+bob(2),276,gold,9,'right')
+ }else if(state==='pick'){
+ panel(25,65,430,157);mid('CHOOSE YOUR HAMMER',88,gold,14)
+ mid('One rune stays with you for all three bouts.',101,muted)
+ choices.forEach((id,i)=>{
+ let x=36+i*136,[name,color,desc]=elements[id]
+ panel(x,111,132,82,hover===i?cream:color)
+ hammer(x+61,149,color,.65,1.4)
+ label('['+(i+1)+'] '+name,x+66,168,color,11,'center')
+ label(desc,x+66,183,cream,8,'center')
+ })
+ mid('Press 1 – 3 or click a rune',211)
+ }else{
+ panel(57,91,366,120)
+ let up=state==='upgrade',won=state==='won'
+ mid(up?'BOUT '+round+' CLEAR':won?'CINDER CUP CHAMPION':'FALLEN IN THE PIT',119,gold,16)
+ mid(up?elements[element][0]+' +'+(level+1)+'   ◆   '+elements[element][2]+' per level':won?'Salazzle snaps the collar open. You walk free.':'The gate slams shut. The echoes fade.',144,cream,10)
+ mid(up?'All attacks +4 damage • HP and MP restored':round+' / 3 bouts won',163,blue,9)
+ mid(up?'ENTER  •  Temper hammer and continue':'ENTER  •  Play again',192,gold,10)
+ }
+}
+function draw(t){time=t;arena();if(state==='play')play();else if(finishAt&&time-finishAt<660&&['won','lost','upgrade'].includes(state))fighters(elements[element][1]);else menu();requestAnimationFrame(draw)}
+requestAnimationFrame(draw)
+</script>

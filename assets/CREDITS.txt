@@ -1,0 +1,20 @@
+Source: https://github.com/PMDCollab/SpriteCollab
+See LICENSE.md. Fan-made assets: credit the artists, non-commercial use.
+Each folder has credits.txt; IDs map to names below.
+
+<@!215638650434617345> = ◥θ┴θ◤
+<@!229131140903075840> = Soulja
+<@!276369635304275968> = Top_Kec
+<@!276949114212712449> = Moo
+<@!350050109741858829> = G〜
+<@!356635814668664832> = Emmuffin
+<@!479305531522154507> = JuanmaSG
+<@!544245909639397378> = baronessfaron
+<@!576876006636519434> = ShyStarryRain
+<@!593113130213572610> = Morei
+<@!605175889793253377> = Crazy_Dragon
+<@!702275233125630042> = JFain
+<@!779213287576436746> = Ichor
+<@!95650095034273792> = Lovi
+CC_BY = CC_BY
+CHUNSOFT = CHUNSOFT
