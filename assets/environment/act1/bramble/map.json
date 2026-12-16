@@ -1,0 +1,12 @@
+{
+  "name": "Bramblewood",
+  "profile": "road",
+  "id": "bramble",
+  "tile": "dirt",
+  "variants": [
+    "base"
+  ],
+  "pitch": 0.69,
+  "distance": 635,
+  "path": "assets/environment/act1/bramble/map.json"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Dhelmise Arena",
+  "profile": "core",
+  "id": "gate",
+  "tile": "paving",
+  "variants": [
+    "still",
+    "flowing"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/gate/map.json",
+  "size": [
+    25,
+    17
+  ],
+  "collision": "collision.json",
+  "freeCells": 421
+}

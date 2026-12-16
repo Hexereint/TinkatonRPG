@@ -215,3 +215,7 @@ portrait
 2021-05-25 13:43:50.327824	<@!173505019268694016>	CUR	PMDCollab_1	Normal,Crying,Dizzy,Happy,Inspired,Joyous,Shouting,Stunned,Surprised,Teary-Eyed
 2023-12-24 22:22:47.904430	<@!173505019268694016>	CUR	PMDCollab_2	Sad,Joyous,Happy,Crying,Inspired,Sigh,Pain,Shouting,Surprised,Stunned,Angry,Teary-Eyed,Dizzy,Worried,Determined
 
+
+Diancie • Normal portrait by baronessfaron • CC BY-NC 4.0
+https://github.com/PMDCollab/SpriteCollab/tree/master/portrait/0719
+https://creativecommons.org/licenses/by-nc/4.0/ • In-game transmission effect applied.

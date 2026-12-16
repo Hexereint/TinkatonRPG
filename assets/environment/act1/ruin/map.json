@@ -1,0 +1,12 @@
+{
+  "name": "Castle Ruins",
+  "profile": "town",
+  "id": "ruin",
+  "tile": "paving",
+  "variants": [
+    "base"
+  ],
+  "pitch": 0.69,
+  "distance": 615,
+  "path": "assets/environment/act1/ruin/map.json"
+}

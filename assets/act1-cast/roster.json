@@ -1,0 +1,9755 @@
+{
+  "source": "https://github.com/PMDCollab/SpriteCollab/tree/40891349d6c1a2268ee8ca25e79516ef771af6c5",
+  "license": "assets/PMDCOLLAB-LICENSE.md",
+  "maps": {
+    "Orangrove Village": {
+      "Tsareena": "orchard keeper",
+      "Lombre": "worker",
+      "Tropius": "transporter",
+      "Combee": "pollinator",
+      "Appletun": "merchant",
+      "Sewaddle": "pouch maker",
+      "Ludicolo": "irrigation",
+      "Cherubi": "resident"
+    },
+    "Upper Hillside": {
+      "Froslass": "companion and return dialogue"
+    },
+    "Swampert Arena": {
+      "Swampert": "boss"
+    },
+    "Castle Ruins": {
+      "Aegislash": "Shield companion and return dialogue",
+      "Pawniard": "crest scavengers"
+    },
+    "Inner Keep": {
+      "Pawniard": "scavengers",
+      "Aegislash/Blade": "companion stance"
+    },
+    "Bisharp Arena": {
+      "Bisharp": "boss",
+      "Pawniard": "retreat"
+    },
+    "Cloverbridge": {
+      "Carbink": "summons",
+      "Pelipper": "post and quest turn-in",
+      "Rookidee": "guard conversation",
+      "Torkoal": "forge",
+      "Aegislash": "optional companion",
+      "Froslass": "optional companion"
+    },
+    "Willowbank Town": {
+      "Floatzel": "ferry",
+      "Quagsire": "fisher",
+      "Lanturn": "merchant",
+      "Indeedee": "clinic",
+      "Drednaw": "sluice keeper",
+      "Lotad": "witness",
+      "Pelipper": "post",
+      "Barboach": "fisher",
+      "Buizel": "Ferry landing",
+      "Bibarel": "Mill supply pier",
+      "Wooper": "Fishing dock",
+      "Whiscash": "South dock",
+      "Marill": "Riverside homes",
+      "Poliwag": "East bank",
+      "Ducklett": "Mill yard",
+      "Ludicolo": "Inn"
+    },
+    "Dhelmise Arena": {
+      "Dhelmise": "boss"
+    },
+    "Party": {
+      "Tinkaton": "player",
+      "Aegislash": "Shield",
+      "Aegislash/Blade": "Blade",
+      "Froslass": "companion",
+      "Carbink": "companion"
+    }
+  },
+  "optional_wild_only": [
+    "Nuzleaf",
+    "Beedrill",
+    "Ariados",
+    "Durant",
+    "Honedge",
+    "Croagunk",
+    "Palpitoad",
+    "Gloom",
+    "Krokorok",
+    "Jellicent",
+    "Stunfisk",
+    "Crawdaunt"
+  ],
+  "forms": {
+    "Aegislash": {
+      "id": "0681",
+      "path": "assets/Aegislash/",
+      "add": 0,
+      "reuse": 41,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 8,
+          "durations": [
+            10,
+            10,
+            6,
+            6,
+            10,
+            10,
+            6,
+            6
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            96
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 6,
+          "durations": [
+            16,
+            12,
+            16,
+            16,
+            12,
+            16
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            72
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 8,
+          "durations": [
+            12,
+            10,
+            9,
+            9,
+            12,
+            10,
+            9,
+            9
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            96
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            104
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Special0": {
+          "frame": [
+            48,
+            104
+          ],
+          "frames": 15,
+          "durations": [
+            6,
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2,
+            4,
+            4,
+            4,
+            10
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Aegislash/Blade": {
+      "id": "0681/0001",
+      "path": "assets/Aegislash/Blade/",
+      "add": 0,
+      "reuse": 71,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 8,
+          "durations": [
+            10,
+            10,
+            6,
+            6,
+            10,
+            10,
+            6,
+            6
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            96,
+            152
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 6,
+          "durations": [
+            16,
+            12,
+            16,
+            16,
+            12,
+            16
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            88
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 8,
+          "durations": [
+            12,
+            10,
+            9,
+            9,
+            12,
+            10,
+            9,
+            9
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            96,
+            96
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            40,
+            104
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Special0": {
+          "frame": [
+            48,
+            104
+          ],
+          "frames": 15,
+          "durations": [
+            10,
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2,
+            4,
+            4,
+            4,
+            10
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Appletun": {
+      "id": "0842",
+      "path": "assets/Appletun/",
+      "add": 52,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            4,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Twirl": {
+          "alias": "Rotate"
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            40,
+            20,
+            20,
+            20
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            56
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Barboach": {
+      "id": "0339",
+      "path": "assets/Barboach/",
+      "add": 55,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 6,
+          "durations": [
+            8,
+            6,
+            6,
+            8,
+            6,
+            6
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shake": {
+          "alias": "Dance"
+        },
+        "Rumble": {
+          "alias": "Dance"
+        },
+        "Dance": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 6,
+          "durations": [
+            16,
+            12,
+            16,
+            16,
+            12,
+            16
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 6,
+          "durations": [
+            12,
+            10,
+            10,
+            12,
+            10,
+            10
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            48
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Bisharp": {
+      "id": "0625",
+      "path": "assets/Bisharp/",
+      "add": 124,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 4,
+          "durations": [
+            12,
+            12,
+            12,
+            12
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 13,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            64
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "RearUp": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 13,
+          "durations": [
+            4,
+            12,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            64
+          ],
+          "frames": 5,
+          "durations": [
+            60,
+            2,
+            6,
+            2,
+            26
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            48,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            104
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "EventSleep": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 8
+        },
+        "Wake": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 5,
+          "durations": [
+            8,
+            6,
+            14,
+            6,
+            10
+          ],
+          "rows": 8
+        },
+        "Eat": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "rows": 1
+        },
+        "Tumble": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 8,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Pose": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 3,
+          "durations": [
+            12,
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Pull": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 7,
+          "durations": [
+            10,
+            12,
+            10,
+            12,
+            10,
+            12,
+            10
+          ],
+          "rows": 1
+        },
+        "Pain": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 12,
+          "durations": [
+            4,
+            1,
+            1,
+            1,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Float": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 4,
+          "durations": [
+            9,
+            18,
+            9,
+            14
+          ],
+          "rows": 8
+        },
+        "DeepBreath": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 9,
+          "durations": [
+            12,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            10,
+            4
+          ],
+          "rows": 1
+        },
+        "Nod": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            8,
+            6
+          ],
+          "rows": 8
+        },
+        "Sit": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 3,
+          "durations": [
+            8,
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "LookUp": {
+          "frame": [
+            24,
+            56
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Sink": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Trip": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 5,
+          "durations": [
+            4,
+            6,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Laying": {
+          "frame": [
+            40,
+            24
+          ],
+          "frames": 1,
+          "durations": [
+            12
+          ],
+          "rows": 8
+        },
+        "LeapForth": {
+          "frame": [
+            24,
+            88
+          ],
+          "frames": 6,
+          "durations": [
+            6,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "rows": 1
+        },
+        "Head": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 1,
+          "durations": [
+            4
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        },
+        "LostBalance": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "TumbleBack": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Faint": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            12,
+            4,
+            10
+          ],
+          "rows": 8
+        },
+        "HitGround": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 8,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            6,
+            4,
+            4
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Carbink": {
+      "id": "0703",
+      "path": "assets/Carbink/",
+      "add": 41,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 7,
+          "durations": [
+            4,
+            8,
+            8,
+            8,
+            8,
+            8,
+            4
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 8,
+          "durations": [
+            8,
+            8,
+            16,
+            8,
+            8,
+            8,
+            16,
+            8
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 6,
+          "durations": [
+            24,
+            8,
+            8,
+            24,
+            8,
+            8
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Cherubi": {
+      "id": "0420",
+      "path": "assets/Cherubi/",
+      "add": 71,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Appeal": {
+          "alias": "Shake"
+        },
+        "Shake": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            4,
+            2,
+            4,
+            2,
+            4,
+            2,
+            4,
+            2,
+            4,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            30
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Combee": {
+      "id": "0415",
+      "path": "assets/Combee/",
+      "add": 42,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 6,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 17,
+          "durations": [
+            1,
+            1,
+            2,
+            4,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hover": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            20,
+            30
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 6,
+          "durations": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Dhelmise": {
+      "id": "0781",
+      "path": "assets/Dhelmise/",
+      "add": 68,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            48,
+            96
+          ],
+          "frames": 8,
+          "durations": [
+            10,
+            10,
+            6,
+            6,
+            10,
+            10,
+            6,
+            6
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            96,
+            96
+          ],
+          "frames": 13,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            88
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            80
+          ],
+          "frames": 8,
+          "durations": [
+            14,
+            13,
+            12,
+            16,
+            14,
+            13,
+            12,
+            16
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            72,
+            104
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            48,
+            96
+          ],
+          "frames": 8,
+          "durations": [
+            12,
+            10,
+            9,
+            9,
+            12,
+            10,
+            9,
+            9
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            128
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            112
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            48,
+            144
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            40,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Drednaw": {
+      "id": "0834",
+      "path": "assets/Drednaw/",
+      "add": 43,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Bite": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            6,
+            1,
+            1,
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            56,
+            56
+          ],
+          "frames": 17,
+          "durations": [
+            1,
+            2,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "SpAttack": {
+          "alias": "RearUp"
+        },
+        "RearUp": {
+          "frame": [
+            48,
+            40
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            50,
+            8,
+            20,
+            8
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            48,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Normal": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Floatzel": {
+      "id": "0419",
+      "path": "assets/Floatzel/",
+      "add": 59,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 13,
+          "durations": [
+            1,
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "QuickStrike": {
+          "frame": [
+            120,
+            136
+          ],
+          "frames": 13,
+          "durations": [
+            1,
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 12,
+          "durations": [
+            1,
+            2,
+            6,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rumble": {
+          "alias": "SpAttack"
+        },
+        "SpAttack": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            8,
+            4,
+            2,
+            2,
+            2,
+            6
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 5,
+          "durations": [
+            1,
+            2,
+            4,
+            3,
+            40
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            88,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            40,
+            96
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Special1": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Froslass": {
+      "id": "0478",
+      "path": "assets/Froslass/",
+      "add": 0,
+      "reuse": 55,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 8,
+          "durations": [
+            6,
+            4,
+            8,
+            10,
+            6,
+            4,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            2,
+            6,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Twirl": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 16,
+          "durations": [
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 14,
+          "durations": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            96
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Indeedee": {
+      "id": "0876",
+      "path": "assets/Indeedee/",
+      "add": 52,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            35,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 6,
+          "durations": [
+            40,
+            2,
+            3,
+            4,
+            3,
+            2
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            48,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Lanturn": {
+      "id": "0171",
+      "path": "assets/Lanturn/",
+      "add": 118,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            4,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Twirl": {
+          "alias": "Rotate"
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 6,
+          "durations": [
+            20,
+            14,
+            14,
+            20,
+            14,
+            14
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 9,
+          "durations": [
+            20,
+            6,
+            6,
+            6,
+            8,
+            8,
+            20,
+            8,
+            8
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "EventSleep": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 8
+        },
+        "Wake": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            8,
+            6,
+            8,
+            8,
+            12
+          ],
+          "rows": 8
+        },
+        "Eat": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "rows": 1
+        },
+        "Tumble": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 8,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Pose": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 3,
+          "durations": [
+            12,
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Pull": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 7,
+          "durations": [
+            10,
+            12,
+            10,
+            12,
+            10,
+            12,
+            10
+          ],
+          "rows": 1
+        },
+        "Pain": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 12,
+          "durations": [
+            4,
+            1,
+            1,
+            1,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Float": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            9,
+            18,
+            9,
+            14
+          ],
+          "rows": 8
+        },
+        "DeepBreath": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            12,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            10,
+            4
+          ],
+          "rows": 1
+        },
+        "Nod": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            8,
+            6
+          ],
+          "rows": 8
+        },
+        "Sit": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 3,
+          "durations": [
+            8,
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "LookUp": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Sink": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 12,
+          "durations": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Trip": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            4,
+            6,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Laying": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 1,
+          "durations": [
+            12
+          ],
+          "rows": 8
+        },
+        "LeapForth": {
+          "frame": [
+            24,
+            72
+          ],
+          "frames": 6,
+          "durations": [
+            6,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "rows": 1
+        },
+        "Head": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 1,
+          "durations": [
+            4
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        },
+        "LostBalance": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "TumbleBack": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Faint": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            8,
+            12,
+            10
+          ],
+          "rows": 8
+        },
+        "HitGround": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 8,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            6,
+            4,
+            4
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Lombre": {
+      "id": "0271",
+      "path": "assets/Lombre/",
+      "add": 76,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            10,
+            6,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "MultiScratch": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            4,
+            1,
+            2,
+            3,
+            4,
+            2,
+            3,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "QuickStrike": {
+          "frame": [
+            120,
+            128
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            4,
+            1,
+            2,
+            3,
+            4,
+            2,
+            3,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 8,
+          "durations": [
+            40,
+            1,
+            2,
+            3,
+            4,
+            2,
+            1,
+            10
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Special0": [
+          40,
+          40
+        ],
+        "Special0^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Lotad": {
+      "id": "0270",
+      "path": "assets/Lotad/",
+      "add": 55,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            6,
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2
+          ],
+          "rows": 8
+        },
+        "Dance": {
+          "alias": "Shake"
+        },
+        "Appeal": {
+          "alias": "Shake"
+        },
+        "Shake": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            16
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            56,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 4,
+          "durations": [
+            24,
+            18,
+            24,
+            18
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Ludicolo": {
+      "id": "0272",
+      "path": "assets/Ludicolo/",
+      "add": 43,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            12,
+            8,
+            12
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "QuickStrike": {
+          "frame": [
+            120,
+            128
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Emit": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 13,
+          "durations": [
+            4,
+            1,
+            2,
+            2,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            40,
+            20
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Normal": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Pawniard": {
+      "id": "0624",
+      "path": "assets/Pawniard/",
+      "add": 121,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            10,
+            6,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            3,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "alias": "Charge"
+        },
+        "SpAttack": {
+          "alias": "Appeal"
+        },
+        "Appeal": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            3,
+            4,
+            1,
+            1,
+            4,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 3,
+          "durations": [
+            40,
+            4,
+            2
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            24,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "EventSleep": {
+          "frame": [
+            32,
+            16
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 8
+        },
+        "Wake": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            8,
+            6,
+            14,
+            6,
+            10
+          ],
+          "rows": 8
+        },
+        "Eat": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "rows": 1
+        },
+        "Tumble": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 8,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Pose": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 3,
+          "durations": [
+            12,
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Pull": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 7,
+          "durations": [
+            10,
+            12,
+            10,
+            12,
+            10,
+            12,
+            10
+          ],
+          "rows": 1
+        },
+        "Pain": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 12,
+          "durations": [
+            4,
+            1,
+            1,
+            1,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Float": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 4,
+          "durations": [
+            9,
+            18,
+            9,
+            14
+          ],
+          "rows": 8
+        },
+        "DeepBreath": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            12,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            10,
+            4
+          ],
+          "rows": 1
+        },
+        "Nod": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            8,
+            6
+          ],
+          "rows": 8
+        },
+        "Sit": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 3,
+          "durations": [
+            8,
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "LookUp": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Sink": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 12,
+          "durations": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Trip": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            4,
+            6,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Laying": {
+          "frame": [
+            32,
+            16
+          ],
+          "frames": 1,
+          "durations": [
+            12
+          ],
+          "rows": 8
+        },
+        "LeapForth": {
+          "frame": [
+            24,
+            72
+          ],
+          "frames": 6,
+          "durations": [
+            6,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "rows": 1
+        },
+        "Head": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 1,
+          "durations": [
+            4
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            24,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        },
+        "LostBalance": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "TumbleBack": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Faint": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            12,
+            4,
+            10
+          ],
+          "rows": 8
+        },
+        "HitGround": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 8,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            6,
+            4,
+            4
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Pelipper": {
+      "id": "0279",
+      "path": "assets/Pelipper/",
+      "add": 0,
+      "reuse": 45,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 6,
+          "durations": [
+            10,
+            4,
+            8,
+            10,
+            4,
+            8
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 12,
+          "durations": [
+            3,
+            3,
+            3,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "QuickStrike": {
+          "frame": [
+            120,
+            120
+          ],
+          "frames": 12,
+          "durations": [
+            3,
+            3,
+            3,
+            4,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "SpAttack": {
+          "frame": [
+            48,
+            64
+          ],
+          "frames": 13,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            3,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            72
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            10,
+            10
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Happy": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Quagsire": {
+      "id": "0195",
+      "path": "assets/Quagsire/",
+      "add": 55,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            48,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            12,
+            10,
+            12
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            88,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "RearUp": {
+          "alias": "Twirl"
+        },
+        "Twirl": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            6,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 7,
+          "durations": [
+            36,
+            4,
+            6,
+            8,
+            6,
+            4,
+            36
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            48,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            48,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Rookidee": {
+      "id": "0821",
+      "path": "assets/Rookidee/",
+      "add": 0,
+      "reuse": 51,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            6,
+            4,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 14,
+          "durations": [
+            2,
+            2,
+            2,
+            4,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 11,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "rows": 8
+        },
+        "FlapAround": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 18,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            16
+          ],
+          "frames": 2,
+          "durations": [
+            35,
+            30
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            30,
+            4,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Pose": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 5,
+          "durations": [
+            8,
+            1,
+            3,
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "DeepBreath": {
+          "frame": [
+            32,
+            24
+          ],
+          "frames": 9,
+          "durations": [
+            12,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            10,
+            4
+          ],
+          "rows": 1
+        },
+        "Cringe": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Inspired": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Special1": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Sewaddle": {
+      "id": "0540",
+      "path": "assets/Sewaddle/",
+      "add": 45,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 6,
+          "durations": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            72
+          ],
+          "frames": 11,
+          "durations": [
+            4,
+            2,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 8,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            6
+          ],
+          "rows": 8
+        },
+        "Twirl": {
+          "alias": "Rotate"
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 10,
+          "durations": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            4,
+            10,
+            4
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            56,
+            64
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            24,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            24,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Swampert": {
+      "id": "0260",
+      "path": "assets/Swampert/",
+      "add": 121,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 13,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rumble": {
+          "alias": "RearUp"
+        },
+        "SpAttack": {
+          "alias": "RearUp"
+        },
+        "RearUp": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            64
+          ],
+          "frames": 6,
+          "durations": [
+            40,
+            1,
+            2,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            96
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "EventSleep": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 8
+        },
+        "Wake": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 5,
+          "durations": [
+            8,
+            6,
+            14,
+            4,
+            10
+          ],
+          "rows": 8
+        },
+        "Eat": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "rows": 1
+        },
+        "Tumble": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Pose": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 3,
+          "durations": [
+            12,
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Pull": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 7,
+          "durations": [
+            10,
+            12,
+            10,
+            12,
+            10,
+            12,
+            10
+          ],
+          "rows": 1
+        },
+        "Pain": {
+          "frame": [
+            32,
+            48
+          ],
+          "frames": 12,
+          "durations": [
+            4,
+            1,
+            1,
+            1,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Float": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            9,
+            18,
+            9,
+            14
+          ],
+          "rows": 8
+        },
+        "DeepBreath": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 9,
+          "durations": [
+            12,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            10,
+            4
+          ],
+          "rows": 1
+        },
+        "Nod": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 3,
+          "durations": [
+            6,
+            8,
+            6
+          ],
+          "rows": 8
+        },
+        "Sit": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 3,
+          "durations": [
+            8,
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "LookUp": {
+          "frame": [
+            24,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Sink": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 12,
+          "durations": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "rows": 1
+        },
+        "Trip": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 5,
+          "durations": [
+            4,
+            6,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Laying": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 1,
+          "durations": [
+            12
+          ],
+          "rows": 8
+        },
+        "LeapForth": {
+          "frame": [
+            24,
+            88
+          ],
+          "frames": 6,
+          "durations": [
+            6,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "rows": 1
+        },
+        "Head": {
+          "frame": [
+            24,
+            48
+          ],
+          "frames": 1,
+          "durations": [
+            4
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        },
+        "LostBalance": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            8,
+            8
+          ],
+          "rows": 1
+        },
+        "TumbleBack": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 10,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 1
+        },
+        "Faint": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            12,
+            4,
+            10
+          ],
+          "rows": 8
+        },
+        "HitGround": {
+          "frame": [
+            40,
+            48
+          ],
+          "frames": 9,
+          "durations": [
+            4,
+            4,
+            4,
+            2,
+            4,
+            4,
+            6,
+            4,
+            4
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Tinkaton": {
+      "id": "0959",
+      "path": "assets/Tinkaton/",
+      "add": 69,
+      "reuse": 11,
+      "animations": {
+        "Walk": {
+          "frame": [
+            80,
+            96
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            120,
+            112
+          ],
+          "frames": 12,
+          "durations": [
+            4,
+            4,
+            8,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "alias": "Charge"
+        },
+        "Twirl": {
+          "frame": [
+            128,
+            88
+          ],
+          "frames": 16,
+          "durations": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            104,
+            120
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            88,
+            96
+          ],
+          "frames": 10,
+          "durations": [
+            64,
+            6,
+            12,
+            4,
+            4,
+            4,
+            4,
+            4,
+            6,
+            8
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            136,
+            136
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            120,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            80,
+            136
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            88,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            80,
+            96
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "EventSleep": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 8
+        },
+        "Float": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 4,
+          "durations": [
+            9,
+            18,
+            9,
+            14
+          ],
+          "rows": 8
+        },
+        "Laying": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 1,
+          "durations": [
+            12
+          ],
+          "rows": 8
+        },
+        "Cringe": {
+          "frame": [
+            56,
+            112
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Torkoal": {
+      "id": "0324",
+      "path": "assets/Torkoal/",
+      "add": 0,
+      "reuse": 58,
+      "animations": {
+        "Walk": {
+          "frame": [
+            40,
+            32
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            64,
+            64
+          ],
+          "frames": 18,
+          "durations": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Ricochet": {
+          "frame": [
+            64,
+            64
+          ],
+          "frames": 18,
+          "durations": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "frame": [
+            80,
+            72
+          ],
+          "frames": 12,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Withdraw": {
+          "alias": "Twirl"
+        },
+        "Twirl": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 16,
+          "durations": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            3
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            24,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            48
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            40,
+            20,
+            20,
+            20
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            56
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            48,
+            32
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            32
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Tropius": {
+      "id": "0357",
+      "path": "assets/Tropius/",
+      "add": 58,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            48,
+            56
+          ],
+          "frames": 4,
+          "durations": [
+            10,
+            14,
+            10,
+            14
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            80,
+            80
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            6,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Strike": {
+          "alias": "Attack"
+        },
+        "Shoot": {
+          "frame": [
+            64,
+            56
+          ],
+          "frames": 11,
+          "durations": [
+            2,
+            6,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hover": {
+          "frame": [
+            48,
+            72
+          ],
+          "frames": 15,
+          "durations": [
+            3,
+            3,
+            2,
+            3,
+            2,
+            3,
+            2,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            1
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            40,
+            24
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            48,
+            72
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            48,
+            72
+          ],
+          "frames": 12,
+          "durations": [
+            30,
+            3,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            4,
+            4
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            72,
+            72
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            48,
+            104
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            40,
+            64
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            40,
+            56
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Eat": {
+          "frame": [
+            40,
+            40
+          ],
+          "frames": 4,
+          "durations": [
+            6,
+            8,
+            6,
+            8
+          ],
+          "rows": 1
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    },
+    "Tsareena": {
+      "id": "0763",
+      "path": "assets/Tsareena/",
+      "add": 70,
+      "reuse": 0,
+      "animations": {
+        "Walk": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 4,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ],
+          "rows": 8
+        },
+        "Attack": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 14,
+          "durations": [
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Shoot": {
+          "alias": "Charge"
+        },
+        "Kick": {
+          "frame": [
+            72,
+            88
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            1,
+            2,
+            4,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Sleep": {
+          "frame": [
+            32,
+            40
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            35
+          ],
+          "rows": 1
+        },
+        "Hurt": {
+          "frame": [
+            40,
+            64
+          ],
+          "frames": 2,
+          "durations": [
+            2,
+            8
+          ],
+          "rows": 8
+        },
+        "Idle": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 2,
+          "durations": [
+            30,
+            30
+          ],
+          "rows": 8
+        },
+        "Swing": {
+          "frame": [
+            80,
+            96
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "rows": 8
+        },
+        "Double": {
+          "frame": [
+            64,
+            80
+          ],
+          "frames": 16,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Hop": {
+          "frame": [
+            32,
+            96
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            1,
+            2,
+            3,
+            4,
+            4,
+            3,
+            2,
+            1,
+            2
+          ],
+          "rows": 8
+        },
+        "Charge": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 10,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        },
+        "Rotate": {
+          "frame": [
+            32,
+            56
+          ],
+          "frames": 9,
+          "durations": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rows": 8
+        }
+      },
+      "portraits": {
+        "Angry": [
+          40,
+          40
+        ],
+        "Angry^": [
+          40,
+          40
+        ],
+        "Crying": [
+          40,
+          40
+        ],
+        "Crying^": [
+          40,
+          40
+        ],
+        "Determined": [
+          40,
+          40
+        ],
+        "Determined^": [
+          40,
+          40
+        ],
+        "Dizzy": [
+          40,
+          40
+        ],
+        "Dizzy^": [
+          40,
+          40
+        ],
+        "Happy": [
+          40,
+          40
+        ],
+        "Happy^": [
+          40,
+          40
+        ],
+        "Inspired": [
+          40,
+          40
+        ],
+        "Inspired^": [
+          40,
+          40
+        ],
+        "Joyous": [
+          40,
+          40
+        ],
+        "Joyous^": [
+          40,
+          40
+        ],
+        "Normal": [
+          40,
+          40
+        ],
+        "Normal^": [
+          40,
+          40
+        ],
+        "Pain": [
+          40,
+          40
+        ],
+        "Pain^": [
+          40,
+          40
+        ],
+        "Sad": [
+          40,
+          40
+        ],
+        "Sad^": [
+          40,
+          40
+        ],
+        "Shouting": [
+          40,
+          40
+        ],
+        "Shouting^": [
+          40,
+          40
+        ],
+        "Sigh": [
+          40,
+          40
+        ],
+        "Sigh^": [
+          40,
+          40
+        ],
+        "Special0": [
+          40,
+          40
+        ],
+        "Special0^": [
+          40,
+          40
+        ],
+        "Stunned": [
+          40,
+          40
+        ],
+        "Stunned^": [
+          40,
+          40
+        ],
+        "Surprised": [
+          40,
+          40
+        ],
+        "Surprised^": [
+          40,
+          40
+        ],
+        "Teary-Eyed": [
+          40,
+          40
+        ],
+        "Teary-Eyed^": [
+          40,
+          40
+        ],
+        "Worried": [
+          40,
+          40
+        ],
+        "Worried^": [
+          40,
+          40
+        ]
+      },
+      "missing": []
+    }
+  }
+}

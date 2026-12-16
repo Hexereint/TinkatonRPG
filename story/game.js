@@ -1,5 +1,7 @@
 const SHP = {
   single: '00',
+  domino: '00,01',
+  straight: '00,01,02',
   H: '00,10',
   short: '00,10,20',
   V: '00,01,11',
@@ -28,86 +30,117 @@ const names = [
   'Collapsed Mine',
 ]
 const people = [
-  ['Audino', 8, 30, 'Come sit a moment. I’ll check that bandage.'],
+  [
+    'Audino',
+    7,
+    30,
+    'There. Both ears twitch when I whisper. That’s a good sign.',
+    'If you wake up with a headache, come right back. Even if the shutters are closed. I’ll hear you.',
+  ],
   [
     'Kecleon',
     31,
     21,
-    'Fresh stock on the next cart. If Bibarel lets it across that bridge.',
+    'Welcome, welcome! A berry for the road? A ribbon for your…',
+    'Oh! You’re carrying a hammer. For a moment I thought you’d brought me a new counter.',
   ],
   [
     'Torkoal',
     10,
     21,
-    'That seam hasn’t opened a hair. Bring it back if it does.',
+    'Pffhoo… Hold it up to the fire again, would you?',
+    'The metal’s getting hot. That little black sliver’s still cold enough to frost my tongs.',
   ],
   [
     'Eldegoss',
-    9,
+    10,
     13,
-    'We built the square around this spring. Even in winter the water’s warm.',
+    'See those little tufts drifting by the fountain? Those are mine.',
+    'If one lands in your soup, bring it back to the inn. The soup, dear. You can keep the tuft.',
   ],
   [
     'Greedent',
     28,
     13,
-    'Something’s been stripping my trees. Whole branches, mind you.',
+    'One, two, three… I had twelve apples on this branch yesterday!',
+    'I’d remember eating twelve. I always take a nap after eight.',
   ],
   [
     'Pelipper',
     23,
     28,
-    'Still no answer from the castle. I’ve a whole sack of letters for the guard.',
+    'Got a letter here for “the guard at the west gate.” No name. No return address.',
+    'I’ve flown over those ruins three times. Yesterday somebody had swept the steps.',
   ],
-  ['Bibarel', 17, 32, 'Steady on the edge there. Mortar’s still wet.'],
+  [
+    'Bibarel',
+    17,
+    33,
+    'Easy there! I just set that stone.',
+    '…Huh. Didn’t budge, even under that hammer. Mind walking over it once more?',
+  ],
   [
     'Leavanny',
     31,
     30,
-    'This little pouch? Orchard work. Three pockets, so the berries don’t bruise.',
+    'Oh, your grip’s worn right through! Here, let me wind a little silk around it.',
+    'There. Give it a squeeze. You shouldn’t have to hold on quite so hard now.',
   ],
   [
     'Furret',
     14,
     17,
-    'You came over the ridge? We heard the mine come down from here.',
+    'I can fit through every gap in the bridge. Want to know what’s underneath?',
+    'Nine pebbles, a spoon, and a very cross Wooper.',
   ],
   [
     'Poliwhirl',
     4,
     31,
-    'See those rings under the bridge? That’s where the big ones hide.',
+    'Watch the ripples. One big ring, then two little ones.',
+    'That’s how Wooper says good morning. I’ve been trying to say it back all afternoon.',
   ],
   [
     'Miltank',
     28,
     21,
-    'I’ve left fresh milk with Audino. She never remembers breakfast.',
+    'I set aside a bottle for the little ones from the mine.',
+    'Do Carbink drink milk? I asked one and it just politely held the bottle.',
   ],
-  ['Swablu', 17, 9, 'A tiny feather settles on the head of your hammer.'],
+  [
+    'Swablu',
+    17,
+    9,
+    'Fwee… ♪',
+    'Swablu is carefully polishing a single dent in your hammer. It’s the only shiny spot left.',
+  ],
   [
     'Wooper',
     34,
     31,
-    'I counted the stones in the river! Then the river moved them.',
+    'Plip! Plip! Did you see? Poliwhirl waved back!',
+    'I’d go say hello, but then who’d make the ripples?',
   ],
   [
     'Skwovet',
     25,
     14,
-    'Greedent thinks it was me. I can’t even reach those branches!',
+    'Psst. If Greedent asks, I’ve been here all morning.',
+    '…Do you know how to get an apple down from a chimney?',
   ],
   [
     'Rookidee',
     20,
     6,
-    'At dusk you can hear metal dragging on stone up at the castle. Someone’s still on guard.',
+    'I’m on lookout! If anything comes down the castle road, I give three sharp cries.',
+    'Yesterday I did four. That last one was a sneeze.',
   ],
   [
     'Carbink',
     11,
     30,
-    'I’ve tried every crystal in the village. There’s still no answer.',
+    'I tapped twice on every crystal in the village. Just like she taught us.',
+    'One of them tapped back. Only… it started before I did.',
   ],
 ]
 const dirs = [
@@ -115,76 +148,119 @@ const dirs = [
     [-1, 0],
     [0, -1],
     [1, 0],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+    [1, 1],
   ],
   pos = (x, y) => ({ x, y }),
   same = (a, b) => a.x === b.x && a.y === b.y
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 const unit = (n, x, y, h = 1) => ({ n, x, y, h, max: h, d: 0, cd: 1 })
+const startingHP = 30
+// With the tutorial ATK Fragment, normal hits deal 44–48 at levels 1–2.
 const mobs = {
-  0: [['Zubat', 11, 5, 40]],
+  0: [['Zubat', 11, 5, 100]],
   4: [
-    ['Geodude', 11, 9, 60],
-    ['Zubat', 6, 5, 40],
+    ['Geodude', 11, 9, 145],
+    ['Zubat', 6, 5, 100],
     ['Sableye', 14, 4, 210],
   ],
   1: [['Onix', 11, 5, 420]],
   2: [
-    ['Rattata', 19, 10, 26],
-    ['Poochyena', 40, 10, 32],
+    ['Rattata', 19, 10, 31],
+    ['Poochyena', 40, 10, 38],
+    ['Rattata', 39, 11, 31],
   ],
   3: [],
 }
+const houses = {
+  clinic: { x: 8, y: 30, name: 'Cloverbridge Clinic', host: 'Audino' },
+  inn: { x: 9, y: 13, name: 'The Copper Cup', host: 'Eldegoss' },
+}
+function door() {
+  if (s.map !== 3) return
+  if (s.room) return p.y === 10 && (p.x === 8 || p.x === 9) ? s.room : null
+  return Object.keys(houses).find((id) => same(p, houses[id]))
+}
+function crossDoor() {
+  const id = door()
+  if (!id) return
+  stopWalking()
+  aim = null
+  const leaving = !!s.room
+  if (leaving) delete s.room
+  else s.room = id
+  const { x, y } = leaving ? houses[id] : pos(9, 10)
+  s.dir = leaving ? 0 : 2
+  Object.assign(p, { x, y, d: s.dir })
+  motion.delete(p)
+  lastMap = -1
+  tone(leaving ? 280 : 370, 0.16)
+  refresh()
+}
+let cloverSpeaker
+function localResident(n,x,y){
+ const u=unit(n,x,y)
+ const pose={Audino:7,Kecleon:4,Torkoal:3,Eldegoss:6,Greedent:1,Pelipper:5,Bibarel:2,Leavanny:4,Furret:7,Poliwhirl:1,Miltank:4,Swablu:3,Wooper:5,Rookidee:6}
+ u.d=n===cloverSpeaker?Math.max(0,dirs.findIndex(([a,b])=>a===Math.sign(p.x-x)&&b===Math.sign(p.y-y))):pose[n]??0
+ return u
+}
 const residents = () =>
-  s.map === 3
-    ? people.map(([n, x, y]) => unit(n, x, y))
-    : s.map === 0
-      ? [unit('Carbink', 10, 9)]
-      : s.map === 2 && !s.sent
-        ? [unit('Carbink', 2, 9), unit('Carbink', 3, 12), unit('Carbink', 5, 9)]
-        : []
+  s.room
+    ? [unit(houses[s.room].host, 9, 6)]
+    : s.map === 3
+      ? people.map(([n, x, y]) => localResident(n, x, y))
+      : s.map === 4
+        ? [unit('Carbink', 10, 12)]
+        : s.map === 2 && !s.sent
+          ? [
+              unit('Carbink', 2, 9),
+              unit('Carbink', 3, 12),
+              unit('Carbink', 5, 9),
+            ]
+          : []
 
 // Outdoor dimensions are in world pixels. One horizontal tile is 64px.
 const outdoors = {
   2: { width: 3840, height: 1170, start: pos(3, 10), exit: pos(59, 10) },
-  3: { width: 2496, height: 2484, start: pos(19, 39), exit: pos(19, 2) },
+  3: { width: 2496, height: 2484, start: pos(19, 40), exit: pos(19, 2) },
 }
 const gate = () => outdoors[s.map]?.exit ?? pos(11, 2)
+// Object bases in tile coordinates. Roofs and hanging signs are drawn above the lanes.
 const villageSolids = [
-  // Bollards, quayside railings and lamp bases
-  [16, 16, 31, 31],
-  [22, 22, 31, 31],
-  [16, 16, 25, 25],
-  [22, 22, 25, 25],
-  [14, 14, 23, 23],
-  [24, 24, 23, 23],
-  [14, 14, 14, 14],
-  [24, 24, 14, 14],
-  [16, 16, 4, 7],
-  [22, 22, 4, 7],
-  [16, 16, 13, 13],
-  [22, 22, 13, 13],
-  [26, 26, 20, 20],
-
-  [2, 15, 2, 12],
-  [23, 36, 2, 12], // elder's house and orchard
-  [2, 12, 14, 20],
-  [26, 36, 14, 20], // furnace and market
-  [16, 22, 17, 20],
-  [17, 21, 16, 16],
-  [17, 21, 21, 21], // fountain
-  [3, 11, 22, 29],
-  [12, 12, 24, 27], // clinic and sign
-  [27, 35, 22, 29],
-  [25, 25, 24, 26], // tailor
+  [2, 15, 2, 3],
+  [2, 3, 4, 10],
+  [15, 15, 4, 7],
+  [3, 15, 10, 12], // inn, tables and barrels
+  [23, 36, 2, 12], // orchard
+  [2, 2, 14, 19],
+  [3, 12, 18, 19], // smithy
+  [3, 11, 20, 20],
+  [26, 35, 18, 19],
+  [27, 33, 20, 20],
+  [35, 35, 20, 20],
+  [36, 36, 14, 20], // market
+  [17, 21, 17, 20],
+  [16, 16, 18, 19],
+  [22, 22, 18, 19], // fountain basin
+  [2, 2, 22, 29],
+  [3, 11, 27, 29], // clinic
+  [26, 35, 27, 29],
+  [36, 36, 22, 29], // tailor
 ]
 function floor(x, y) {
+  if (s.room) {
+    if (y < 5 || y > 10) return false
+    if (s.room === 'clinic') return x >= 4 && x <= (y < 7 ? 13 : 15)
+    return y === 5 ? x >= 5 && x <= 12 : x >= 3 && x <= 14
+  }
   if (s.map === 2)
     return x >= 1 && x <= 59 && y >= 9 && y <= 12 && (x < 58 || y === 10)
   if (s.map === 3) {
-    if (y >= 32) return y <= 43 && Math.abs(x - 19) <= 2
-    if (y <= 3) return y >= 2 && x === 19
+    if (y >= 33) return y <= 44 && Math.abs(x - 19) <= 2
+    if (y <= 3) return s.finish ? (y===3&&Math.abs(x-19)<=1)||(y===2&&[16,17,18,20,21,22].includes(x)) : y >= 2 && x === 19
     if (x < 2 || x > 36) return false
-    // Each rectangle includes the roof, steps and props beside the building.
     return !villageSolids.some(
       ([l, r, top, bottom]) => x >= l && x <= r && y >= top && y <= bottom,
     )
@@ -197,15 +273,20 @@ function floor(x, y) {
 }
 const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
 function clear(a, b) {
-  let l = far(a, b)
-  for (let i = 1; i <= l; i++)
+  const l = far(a, b)
+  let x = a.x,
+    y = a.y
+  for (let i = 1; i <= l; i++) {
+    const nx = Math.round(a.x + ((b.x - a.x) * i) / l),
+      ny = Math.round(a.y + ((b.y - a.y) * i) / l)
     if (
-      !floor(
-        Math.round(a.x + ((b.x - a.x) * i) / l),
-        Math.round(a.y + ((b.y - a.y) * i) / l),
-      )
+      !floor(nx, ny) ||
+      (nx !== x && ny !== y && (!floor(x, ny) || !floor(nx, y)))
     )
       return false
+    x = nx
+    y = ny
+  }
   return true
 }
 let s,
@@ -261,12 +342,33 @@ function toast(t) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (el.className = ''), 2300)
 }
+const events = document.createElement('aside')
+events.id = 'events'
+events.setAttribute('aria-label', 'Event history')
+events.setAttribute('role', 'log')
+hud.after(events)
+function logEvent(message, kind = 'pickup') {
+  const row = document.createElement('div')
+  row.textContent = message
+  row.className = kind
+  const follow =
+    !events.matches(':hover') ||
+    events.scrollHeight - events.scrollTop - events.clientHeight < 3
+  events.append(row)
+  if (events.childElementCount > 200) events.firstElementChild.remove()
+  if (follow) events.scrollTop = events.scrollHeight
+}
+events.onmouseleave = () => {
+  events.scrollTop = events.scrollHeight
+}
 function screen(m, html = '', cl = '') {
   if (m !== 'play') stopWalking()
+  if(m==='play')cloverSpeaker=null
   mode = m
   overlay.className = cl
   overlay.innerHTML = html
   hud.hidden = m !== 'play'
+  events.classList.toggle('paused', hud.hidden)
   if (m !== 'play') $('#toast').className = ''
   if (m === 'play') refresh()
 }
@@ -274,12 +376,13 @@ const btn = (label, action, cls = '') =>
   `<button class="${cls}" onclick="${action}">${label}</button>`
 const panel = (name, html) => `<div class="panel"><h2>${name}</h2>${html}</div>`
 function home() {
+  Adventure.leave()
   s = p = null
   fx = []
   aim = null
   screen(
     'title',
-    '<nav>' +
+    '<canvas id="morning" width="1152" height="648" aria-hidden="true"></canvas><nav>' +
       btn('Continue', 'files(false)') +
       btn('New Game', 'files(true)') +
       btn('Settings', 'prefs()') +
@@ -298,7 +401,7 @@ function credits() {
     'credits',
     panel(
       'Fragments of Memory',
-      `A non-commercial fan game<br>Sprites and portraits • PMDCollab and contributors<p><a href="story/credits.txt" target="_blank">Artist credits</a><a href="story/license.md" target="_blank">License</a><a href="story/OFL.txt" target="_blank">Pixelify Sans</a></p><p><a href="arena.html">Original arena</a><a href="tinkaton_prologue.html">Earlier prologue</a></p>` +
+      `A non-commercial fan game<br>Sprites and portraits • PMDCollab and contributors<p><a href="story/credits.txt" target="_blank">Artist credits</a><a href="story/license.md" target="_blank">License</a><a href="story/Jersey10-OFL.txt" target="_blank">Jersey 10</a><a href="story/Jersey15-OFL.txt" target="_blank">Jersey 15</a></p>` +
         btn('Back', 'home()'),
     ),
   )
@@ -318,7 +421,7 @@ function prefs() {
           ),
         )
         .join('') +
-        '<p>WASD Move • F Talk • Space Attack • Q Wait<br>1–4 Aim • Click Cast • Right click Cancel<br>E Hammercraft • Esc Menu</p>' +
+        '<p>WASD Move • Combine keys for diagonals • F Talk • Space Attack • Q Wait<br>1–4 Aim • Click Cast • Right click Cancel<br>I Inventory • E Hammercraft • Esc Menu</p>' +
         btn('Back', 'back()'),
     ),
   )
@@ -330,35 +433,126 @@ function togglePref(k) {
   } catch {}
   prefs()
 }
-function journal() {
-  const list = [
-    'Speak to Carbink',
-    'Clear the mine',
-    'Reach Cloverbridge',
-    'Visit Audino',
-    'Show Torkoal the hammer',
+const moveInfo = [
+  null,
+  { name: 'Rock Smash', mp: 3, desc: 'Strike two tiles ahead.' },
+  { name: 'Brutal Swing', mp: 5, desc: 'Strike the eight surrounding tiles.' },
+]
+const learned = () => (s.level >= 5 ? [1, 2] : [1])
+function moves() {
+  const available = learned()
+  const loadout = [0, 1, 2, 3].map((i) =>
+    available.includes(s.moves?.[i]) && s.moves.indexOf(s.moves[i]) === i
+      ? s.moves[i]
+      : 0,
+  )
+  for (const id of available)
+    if (!loadout.includes(id)) loadout[loadout.indexOf(0)] = id
+  return loadout
+}
+function journal(category = 0) {
+  const tasks = [
+    ['Speak to Carbink', s.rescue],
+    ['Clear the mine', s.rescued],
+    ['Reach Cloverbridge', s.visited],
+    ['Visit Audino', s.doctor],
+    ['Show Torkoal the hammer', s.finish],
   ]
-  const flags = [s.rescue, s.rescued, s.map === 3, s.doctor, s.finish]
+  const pages = [
+    [
+      'Journey',
+      tasks
+        .filter(([, done], i) => done || i === tasks.findIndex((t) => !t[1]))
+        .map(([label, done]) => (done ? '✓  ' : '◆  ') + label),
+    ],
+    [
+      'Exploration',
+      [
+        'Hold WASD to walk. Combine two directions for a diagonal step.',
+        'Approach a resident and press F to talk. Press Space or Enter to advance dialogue.',
+        ...(s.visited
+          ? [
+              'Press F at the gold arrows to enter the inn or clinic. Leave through the south doorway.',
+              'Walk south across the bridge to revisit Clover Road. Head east to return to town.',
+            ]
+          : []),
+      ],
+    ],
+    [
+      'Combat',
+      [
+        'Moving, swinging and casting each spend one turn. Aim with the mouse and press Space to strike the adjacent tile.',
+        'Red tiles mark the next attack. Step clear before it lands. Diagonal attacks cannot pass through a blocked corner.',
+        ...(s.rescue
+          ? [
+              'Q waits for one turn. Each turn restores 1 MP.',
+              'A wide attack may progress from yellow to orange to red. Only red resolves on the next turn.',
+            ]
+          : []),
+      ],
+    ],
+    [
+      'Moves',
+      [
+        'Select a move with its number or click its icon. Left click to cast, right click to cancel. Change slots under I → Tinkaton → Moves.',
+        ...learned().map(
+          (id) =>
+            moveInfo[id].name +
+            ' · ' +
+            moveInfo[id].mp +
+            ' MP — ' +
+            moveInfo[id].desc,
+        ),
+      ],
+    ],
+    [
+      'Hammercraft',
+      [
+        'Press E to examine the hammer. Fit Fragments into its open cells to gain their bonuses.',
+        'Drag a Fragment or select it and click the top left of its new position. Click a fitted piece to lift it. Shapes cannot rotate.',
+        'The black splinter holds the hammer together.',
+      ],
+    ],
+    [
+      'Inventory',
+      [
+        'Press I to view coins, Fragments and party status. Select a party member to manage their equipment.',
+        'Defeated foes leave coins. Walk over a pickup to collect it. Hover over the event log to read older messages.',
+      ],
+    ],
+    [
+      'Recovery',
+      [
+        'Fainting restores the last safe checkpoint. Use Esc to save outside combat or export a backup.',
+        ...(s.rescued
+          ? [
+              'Carbink restored your HP and MP at the cave exit. This is a safe checkpoint.',
+            ]
+          : []),
+        ...(s.visited
+          ? [
+              'Cloverbridge is now your recovery point. Audino restores HP and MP at the clinic.',
+            ]
+          : []),
+      ],
+    ],
+  ]
+  const [name, lines] = pages[category]
   screen(
     'journal',
     panel(
       'Journal',
-      list
-        .map((v, i) =>
-          flags[i]
-            ? '<p>✓ ' + v + '</p>'
-            : i === flags.findIndex((a) => !a)
-              ? '<p><b>◆ ' + v + '</b></p>'
-              : '',
-        )
-        .join('') +
-        '<hr>Rock Smash • 3 MP • Two tiles ahead' +
-        (s.level >= 5
-          ? '<br>Brutal Swing • 5 MP • All eight surrounding tiles'
-          : '') +
-        (s.splinter
-          ? '<p>Black splinter • Lodged in the broken hammer</p>'
-          : '<br>') +
+      '<div class="book"><div class="chapters">' +
+        pages
+          .map(([n], i) =>
+            btn(n, 'journal(' + i + ')', category === i ? 'active' : ''),
+          )
+          .join('') +
+        '</div><div class="page"><h2>' +
+        name +
+        '</h2>' +
+        lines.map((v) => '<p>' + v + '</p>').join('') +
+        '</div></div>' +
         btn('Back', 'pause()'),
     ),
   )
@@ -366,22 +560,177 @@ function journal() {
 function back() {
   s ? pause() : home()
 }
+const gear = ['None', 'Muscle Band', 'Wise Glasses']
+function inventory(tab = 'party', slot = -1) {
+  aim = null
+  const rows = s.bag
+    .map(
+      (b) =>
+        `<div class="itemRow"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div><span>${labels(b)}</span><small>${b.at ? 'Fitted' : 'Loose'}</small></div>`,
+    )
+    .join('')
+  const kit = !!s.kit
+  const bag = `<div class="pack"><h2>Inventory</h2><div class="balance">Coins <b>${s.coins}</b></div>${s.splinter ? '<p>◆　Black splinter</p>' : ''}<strong>Fragments</strong><div class="items">${rows || 'No Fragments'}</div>${
+    kit
+      ? '<small>Oran Berry × ' +
+        s.kit.stock +
+        '　·　' +
+        gear
+          .slice(1)
+          .filter((_, i) => i + 1 !== s.kit.held)
+          .join(' · ') +
+        '</small>'
+      : ''
+  }</div>`
+  const bar = (name, v, max, color) =>
+    `<div class="bar"><i style="width:${(100 * v) / max}%;background:${color}"></i><span>${name}<span>${v} / ${max}</span></span></div>`
+  const portrait = btn(
+    `<img src="story/Tinkatonface.png"><div><b>Tinkaton</b>　Lv. ${s.level}${bar('HP', p.h, p.max, '#b84060')}${bar('MP', s.mp, s.maxMP, '#3877bb')}</div>›`,
+    "inventory('member')",
+    'member',
+  )
+  let detail = ''
+  if (tab === 'party')
+    detail = `<div class="attributes">ATK ${s.atk}　 DEF ${bonus(0)}　 XP ${s.xp}<br>Crit ${5 + bonus(5)}%　 Crit damage ${150 + bonus(4)}%</div><p class="vacancy">◇　Open party slot</p><p class="vacancy">◇　Open party slot</p><small>Select Tinkaton to manage moves and gear.</small>`
+  else if (tab === 'member') {
+    detail =
+      btn('Moves', "inventory('moves')") +
+      btn(
+        'Held item　·　' + (kit ? gear[s.kit.held] : 'Locked'),
+        "inventory('held')",
+      ) +
+      btn(
+        'Berry pouch　·　' + (kit ? s.kit.pouch + ' / 3' : 'Locked'),
+        "inventory('berry')",
+      )
+  
+  } else if (tab === 'moves') {
+    if (slot < 0)
+      detail =
+        '<small>Choose a hotkey to assign or swap a move.</small>' +
+        moves()
+          .map((id, i) =>
+            btn(
+              i +
+                1 +
+                '　' +
+                (id
+                  ? moveInfo[id].name + '　·　' + moveInfo[id].mp + ' MP'
+                  : 'Empty'),
+              "inventory('moves'," + i + ')',
+            ),
+          )
+          .join('')
+    else
+      detail =
+        '<p>Assign to key ' +
+        (slot + 1) +
+        '</p>' +
+        learned()
+          .map((id) =>
+            btn(
+              moveInfo[id].name + '　·　' + moveInfo[id].mp + ' MP',
+              'assignMove(' + slot + ',' + id + ')',
+            ),
+          )
+          .join('')
+  } else if (tab === 'held') {
+    detail = kit
+      ? gear
+          .map((name, i) =>
+            btn(
+              name + ['', '　+3 ATK', '　+5 Max MP'][i],
+              'equipItem(' + i + ')',
+              s.kit.held === i ? 'active' : '',
+            ),
+          )
+          .join('')
+      : '<p>Held items unlock after the sluice.</p>'
+  } else if (tab === 'berry') {
+    detail = kit
+      ? '<p>Oran Berry　' +
+        s.kit.pouch +
+        ' / 3</p><small>Restore 10 HP without using a turn.</small>' +
+        (s.kit.stock && s.kit.pouch < 3 ? btn('Pack one', 'berry(1)') : '') +
+        (s.kit.pouch
+          ? btn('Return one', 'berry(-1)') + btn('Eat one', 'berry(0)')
+          : '')
+      : '<p>The orchard quest unlocks a pouch for three berries.</p>'
+  }
+  if (!kit && ['berry', 'held'].includes(tab))
+    detail += '<small>Open Party on an Act I route to manage gear.</small>'
+  if (tab !== 'party')
+    detail += btn(
+      '‹ Back',
+      tab === 'member'
+        ? 'inventory()'
+        : slot >= 0
+          ? "inventory('moves')"
+          : "inventory('member')",
+    )
+  screen(
+    'inventory',
+    `<div class="panel satchel"><div class="columns">${bag}<div class="roster"><h2>Party　<small>1 / 3</small></h2>${portrait}${detail}</div></div>${btn('I　Close', 'resume()')}</div>`,
+  )
+}
+function assignMove(slot, id) {
+  const list = moves()
+  if (!learned().includes(id)) return
+  list[list.indexOf(id)] = list[slot]
+  list[slot] = id
+  s.moves = list
+  inventory('moves')
+}
+function trialKit() {
+  if (!s.finish || s.kit) return
+  s.kit = { stock: 3, pouch: 0, held: 0 }
+  inventory('member')
+}
+function equipItem(id) {
+  if (!s.kit || !gear[id]) return
+  s.kit.held = id
+  totals()
+  inventory('held')
+}
+function berry(amount) {
+  const k = s.kit
+  if (!k) return
+  if (amount === 0) {
+    if (!k.pouch || p.h === p.max) return toast('No healing needed')
+    p.h = Math.min(p.max, p.h + 10)
+    k.pouch--
+    tone(690)
+  } else if (
+    k.pouch + amount >= 0 &&
+    k.pouch + amount <= 3 &&
+    k.stock >= amount
+  ) {
+    k.pouch += amount
+    k.stock -= amount
+  }
+  inventory('berry')
+}
 function pause() {
   aim = null
   screen(
     'pause',
     panel(
       'Adventure',
-      goal() +
-        '<p>' +
-        btn('Resume', 'resume()') +
-        btn('Journal', 'journal()') +
-        btn('Hammercraft', 'forge()') +
-        btn('Settings', 'prefs()') +
-        '</p>' +
-        btn('Save game', 'manual()') +
-        btn('Export .sav', 'download()') +
-        btn('Return to title', 'quit()'),
+      '<div class="pauseList">' +
+        [
+          ['Resume', 'resume'],
+          ...Adventure.pauseEntries(),
+          ['Journal', 'journal'],
+          ['Inventory', 'inventory'],
+          ['Hammercraft', 'forge'],
+          ['Settings', 'prefs'],
+          ['Save game', 'manual'],
+          ['Export .sav', 'download'],
+          ['Return to title', 'quit'],
+        ]
+          .map(([n, f]) => btn(n, f + '()'))
+          .join('') +
+        '</div>',
     ),
   )
 }
@@ -397,9 +746,10 @@ function quit() {
     ),
   )
 }
-const resume = () => screen('play')
+const resume = () => Adventure.mounted ? Adventure.exitForge() : screen('play')
 const data = () => structuredClone({ version: 1, s, checkpoint })
 function persist(i, v) {
+  if (Adventure.testing) return Adventure.storeTest(v)
   slots[i] = v
   if (!db) {
     toast('Session only • export a .sav backup')
@@ -448,7 +798,7 @@ function files(fresh) {
               'File ' +
                 (i + 1) +
                 '　' +
-                (v ? names[v.map] + '　Lv. ' + v.level : 'Empty'),
+                (v ? (Adventure.location(v)||names[v.map]) + '　Lv. ' + v.level : 'Empty'),
               fresh
                 ? 'begin(' + i + ')'
                 : v
@@ -486,11 +836,19 @@ function importFile(i) {
             q.p.d,
           ].every(Number.isSafeInteger) ||
           q.level < 1 ||
-          q.level > 5 ||
+          q.level > (q.act ? 22 : 5) ||
           q.p.h < 1 ||
           q.dir < 0 ||
-          q.dir > 3 ||
-          !Array.isArray(q.drops)
+          q.dir > 7 ||
+          (q.coins !== undefined &&
+            (!Number.isSafeInteger(q.coins) || q.coins < 0)) ||
+          !Array.isArray(q.drops) ||
+          q.drops.some(
+            (z) =>
+              !Number.isInteger(z.x) ||
+              !Number.isInteger(z.y) ||
+              (z.coin === true && z.b !== undefined),
+          )
         )
           throw Error()
         for (let e of q.foes)
@@ -502,13 +860,18 @@ function importFile(i) {
             throw Error()
         if (
           !names[q.map] ||
+          (q.room !== undefined &&
+            (q.map !== 3 || !Object.hasOwn(houses, q.room))) ||
           q.p.n !== 'Tinkaton' ||
           !Number.isInteger(q.level) ||
           !Array.isArray(q.foes) ||
           !Array.isArray(q.bag)
         )
           throw Error()
-        for (let b of [...q.bag, ...q.drops.map((z) => z.b)])
+        for (let b of [
+          ...q.bag,
+          ...q.drops.filter((z) => z.coin !== true).map((z) => z.b),
+        ])
           if (
             !b.cells?.length ||
             b.cells.length > 5 ||
@@ -534,12 +897,16 @@ function importFile(i) {
   input.click()
 }
 function bind(state) {
+  if (state.map === 3 && state.villageVersion === 2) {
+    if (state.p.y >= 31) state.p.y++
+    state.villageVersion = 3
+  }
   // Old saves use the northbound road and compact town coordinates.
   if (
     outdoors[state.map] &&
-    (!state.wide || (state.map === 3 && state.villageVersion !== 2))
+    (!state.wide || (state.map === 3 && state.villageVersion !== 3))
   ) {
-    state.villageVersion = 2
+    state.villageVersion = 3
     state.dir = state.map === 3 ? 2 : 3
     Object.assign(state.p, outdoors[state.map].start, { d: state.dir })
     for (const foe of state.foes) {
@@ -550,9 +917,87 @@ function bind(state) {
     state.wide = true
   }
   stopWalking()
+  events.replaceChildren()
   lastMap = -1
+  for (const e of state.foes) {
+    const max = mobs[state.map].find(([n]) => n === e.n)[3]
+    if (e.max !== max) {
+      e.h = Math.max(1, Math.round((max * e.h) / e.max))
+      e.max = max
+    }
+  }
+  // Earlier saves received the first pair from Carbink in the awakening room.
+  if (state.map === 0 && !state.splinter) {
+    state.splinter = true
+    state.bag.push(block(2, 'domino'), { ...block(0, 'V'), starter: true })
+  }
+  const starter = state.bag[1]
+  if (starter?.stat === 0 && starter.cells.length === 3) starter.starter = true
+  if (state.map === 4) {
+    state.drops = state.drops.filter(
+      (z) => !z.b || !((z.x === 6 && z.y === 9) || (z.x === 16 && z.y === 8)),
+    )
+    if (state.p.x === 10 && state.p.y === 12) state.p.x = 11
+  }
+  if (state.map === 1 && state.foes.some((e) => e.n === 'Onix')) {
+    state.drops = state.drops.filter((z) => !z.b || z.x !== 8 || z.y !== 10)
+  }
+  state.coins ??= 0
+  state.visited ||= state.map === 3
+  if (state.trail) {
+    const { foes, drops } = state.trail
+    const cell = (e) =>
+      Number.isInteger(e?.x) &&
+      Number.isInteger(e.y) &&
+      e.x > 0 &&
+      e.x < 59 &&
+      e.y >= 9 &&
+      e.y <= 12
+    if (
+      !Array.isArray(foes) ||
+      !Array.isArray(drops) ||
+      foes.length + drops.length > mobs[2].length ||
+      !foes.every(
+        (e) =>
+          cell(e) &&
+          Number.isInteger(e.h) &&
+          e.h > 0 &&
+          mobs[2].some((m) => e.n === m[0] && e.h <= m[3]),
+      ) ||
+      !drops.every((d) => cell(d) && d.coin === true)
+    )
+      delete state.trail
+  }
+  if (!Array.isArray(state.moves)) state.moves = []
+  if (
+    state.kit &&
+    (!state.finish ||
+      ![0, 1, 2].includes(state.kit.held) ||
+      ![state.kit.pouch, state.kit.stock].every(
+        (v) => Number.isInteger(v) && v >= 0,
+      ) ||
+      state.kit.stock + state.kit.pouch > 3)
+  )
+    delete state.kit
   s = state
   p = s.p
+  // Preserve the fraction of HP left in saves from before the HP rebalance.
+  const oldMax = p.max,
+    oldHP = p.h
+  totals()
+  if (oldMax > p.max) p.h = Math.max(1, Math.round((oldHP * p.max) / oldMax))
+  // Older saves could be standing directly on a newly solid post.
+  if (
+    s.map === 3 &&
+    (!floor(p.x, p.y) || residents().some((n) => same(n, p)))
+  ) {
+    const open = []
+    for (let y = 2; y <= 44; y++)
+      for (let x = 2; x <= 36; x++)
+        if (floor(x, y) && !residents().some((u) => u.x === x && u.y === y))
+          open.push(pos(x, y))
+    Object.assign(p, open.sort((a, b) => dist(a, p) - dist(b, p))[0])
+  }
   fx = []
   aim = null
   selected = -1
@@ -562,14 +1007,16 @@ function restore(i) {
   const v = structuredClone(slots[i])
   checkpoint = v.checkpoint
   bind(v.s)
+  if(s.act?.area) return Adventure.load()
   resume()
 }
 function begin(i) {
+  Adventure.leave()
   if (slots[i] && !confirm('Replace this adventure?')) return
   slot = i
   bind({
     map: 0,
-    p: unit('Tinkaton', 11, 10, 120),
+    p: unit('Tinkaton', 11, 10, startingHP),
     mp: 20,
     level: 1,
     xp: 0,
@@ -584,29 +1031,50 @@ function begin(i) {
   canvas.className = ''
   void canvas.offsetWidth
   canvas.className = 'fade'
-  say([
-    ['Diancie', '…Tinkaton.'],
-    ['Diancie', 'If you can hear me, tap the crystal twice.'],
-    ['Tinkaton', '…Where am I?'],
+  say(
     [
-      'Diancie',
-      'The mine. I sent you down alone to check the seam. You told me the stone was ringing.',
+      ['Diancie', '…Tinkaton.'],
+      ['Diancie', 'If you can hear me, tap the crystal twice.'],
+      ['Tinkaton', '…Where am I?'],
+      [
+        'Diancie',
+        'The mine. I sent you down alone to check the seam. You told me the stone was ringing.',
+      ],
+      [
+        'Tinkaton',
+        'I remember the roof coming down. I wedged my hammer under a beam and then…',
+      ],
+      [
+        'Diancie',
+        'Listen. There’s another voice on the line. If it sounds like me, don’t—',
+      ],
+      [
+        '',
+        'A second voice repeats the last word. Then every crystal falls silent.',
+      ],
+      [
+        'Tinkaton',
+        'The head’s split right through. What’s holding it together?',
+      ],
+      [
+        '',
+        'A black splinter holds the halves together. Two small Fragments come loose in your palm.',
+      ],
+      ['Tinkaton', 'These edges… They fit the dents in the hammer.'],
+      ['', 'Fit Fragments into the hammer in Hammercraft [E].'],
+      [
+        '',
+        'Move with WASD. Aim with the mouse. Space swings the hammer. For Rock Smash, press 1 and click.',
+      ],
+      ['', 'A red tile marks the next strike. Step clear before it lands.'],
     ],
-    [
-      'Tinkaton',
-      'I remember the roof coming down. I wedged my hammer under a beam and then…',
-    ],
-    [
-      'Diancie',
-      'Listen. There’s another voice on the line. If it sounds like me, don’t—',
-    ],
-    [
-      '',
-      'A second voice repeats the last word. Then every crystal falls silent.',
-    ],
-    ['Tinkaton', 'The head’s split right through. What’s holding it together?'],
-    ['Carbink', 'Over here! Can you stand?   [WASD] Move   [F] Talk'],
-  ])
+    () => {
+      logEvent('Found the black splinter')
+      for (const b of s.bag) logEvent('Found Fragment · ' + labels(b))
+      selected = 0
+      forge()
+    },
+  )
 }
 function say(lines, done = resume) {
   scene = lines
@@ -616,15 +1084,23 @@ function say(lines, done = resume) {
 function next() {
   if (!scene.length) return after()
   const [n, t] = scene.shift()
+  const portrait =
+    n === 'Diancie'
+      ? '<div class="transmission" role="img" aria-label="Diancie’s broken crystal signal"><i></i></div>'
+      : cast[n]
+        ? `<img src="${expression(n,t)}">`
+        : ''
+  const speaker = n ? `<b>${n}</b><br>` : ''
   screen(
     'dialog',
-    `<div class="panel dialog">${cast[n] ? `<img src="story/${n}face.png">` : ''}<div><b>${n}</b><br>${t}</div></div>`,
+    `<div class="panel dialog${portrait ? '' : ' narration'}">${portrait}<div>${speaker}${t}</div></div>`,
     'story',
   )
   tone(520, 0.07)
 }
 function enter(m) {
   motion.delete(p)
+  delete s.room
   s.map = m
   s.foes = mobs[m].map((a) => unit(...a))
   s.drops = []
@@ -634,22 +1110,57 @@ function enter(m) {
   fx = []
   s.wide = !!outdoors[m]
   if (m === 2) s.dir = 3
-  s.villageVersion = 2
+  s.villageVersion = 3
   Object.assign(p, outdoors[m]?.start ?? pos(11, m === 0 ? 10 : 12), {
     d: s.dir,
   })
   stopWalking()
-  if (m === 4)
-    s.drops = [
-      { x: 6, y: 9, b: block(1, 'V') },
-      { x: 16, y: 8, b: block(0, 'H') },
-    ]
-  if (m === 1) s.drops = [{ x: 8, y: 10, b: block(2, 'H') }]
+}
+function onixRoar() {
+  if (!settings.sound || !audio) return
+  const start = audio.currentTime
+  const envelope = audio.createGain(),
+    filter = audio.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(240, start)
+  filter.frequency.linearRampToValueAtTime(940, start + 0.26)
+  filter.frequency.exponentialRampToValueAtTime(95, start + 1.4)
+  filter.connect(envelope)
+  envelope.connect(audio.destination)
+  envelope.gain.setValueAtTime(0.001, start)
+  envelope.gain.linearRampToValueAtTime(0.074, start + 0.07)
+  envelope.gain.exponentialRampToValueAtTime(0.001, start + 1.45)
+  for (const freq of [46, 63, 95, 141]) {
+    const voice = audio.createOscillator()
+    voice.type = 'sawtooth'
+    voice.frequency.setValueAtTime(freq, start)
+    voice.frequency.exponentialRampToValueAtTime(freq * 1.58, start + 0.24)
+    voice.frequency.exponentialRampToValueAtTime(freq * 0.45, start + 1.4)
+    voice.connect(filter)
+    voice.start(start)
+    voice.stop(start + 1.46)
+  }
+}
+function returnToRoad() {
+  const trail = s.trail
+  enter(2)
+  s.sent = true
+  s.foes = (trail?.foes || [])
+    .filter((e) => mobs[2].some((m) => m[0] === e.n))
+    .map((e) => unit(e.n, e.x, e.y, e.h))
+  for (const e of s.foes) e.max = mobs[2].find((m) => m[0] === e.n)[3]
+  s.drops = (trail?.drops || []).filter((d) => d.coin === true)
+  Object.assign(p, pos(58, 10), { d: 1 })
+  s.dir = 1
+  for (const e of s.foes)
+    if (same(p, e))
+      while (same(p, e) || s.foes.some((a) => a !== e && same(a, e))) e.x--
+  delete s.trail
+  resume()
 }
 function advance() {
-  if (s.map === 0 && !s.rescue) return toast('Speak to Carbink first')
-  if (s.foes.length && s.map !== 2)
-    return toast('Clear the passage for the Carbink')
+  if (s.foes.length && s.map !== 2) return toast('Clear the passage first')
+  if(s.map===3 && s.finish)return Adventure.roads()
   if (s.map === 3)
     return say([
       [
@@ -661,20 +1172,37 @@ function advance() {
     ])
   if (s.map === 0) {
     enter(4)
+    s.rescue = true
     return say([
-      ['Tinkaton', 'The rail line’s buried. I’ll have to cut straight across.'],
+      [
+        'Carbink',
+        'Shh! Cover that stone on your hammer. It catches the light.',
+      ],
+      ['Tinkaton', 'Who’s there?'],
+      [
+        'Carbink',
+        'There’s a Sableye up ahead. It followed the glint of my little brother’s ears all the way down here.',
+      ],
+      [
+        'Carbink',
+        'The three of us have been hiding under this cart since the roof fell.',
+      ],
+      [
+        'Tinkaton',
+        'Stay low. When you hear three taps, follow the rails. I’ll make sure the way’s clear.',
+      ],
       [
         '',
-        'Step onto loose Fragments to collect them. Q waits one turn. Each turn restores 1 MP.',
+        'Red tiles mark an incoming skill. Waiting [Q] spends a turn. Each turn restores 1 MP.',
       ],
     ])
   }
   if (s.map === 4) {
     enter(1)
-    return say([
-      ['Tinkaton', 'Daylight. Just beyond those rocks.'],
-      ['', 'The ground shifts. Two eyes open in the rubble.'],
-    ])
+    s.foes[0].active = true
+    animate(s.foes[0], 'Attack')
+    onixRoar()
+    return resume()
   }
   if (s.map === 1) {
     enter(2)
@@ -696,7 +1224,20 @@ function advance() {
       },
     )
   }
+  const learnedOnRoad = s.level >= 5
+  s.trail = {
+    foes: s.foes.map(({ n, x, y, h }) => ({ n, x, y, h })),
+    drops: s.drops.filter((d) => d.coin === true),
+  }
   enter(3)
+  if (s.visited) {
+    resume()
+    save(true)
+    return
+  }
+  s.visited = true
+  if (s.xp < 400)
+    logEvent('Reached Cloverbridge · +' + (400 - s.xp) + ' XP', 'xp')
   s.xp = Math.max(s.xp, 400)
   levelUp()
   save(true)
@@ -707,38 +1248,27 @@ function advance() {
     ],
     [
       '',
-      'Cloverbridge Village • Town recovery unlocked. You learned Brutal Swing.',
+      'Cloverbridge Village • Town recovery unlocked.' +
+        (learnedOnRoad ? '' : ' You learned Brutal Swing.'),
     ],
   ])
 }
 const stats = ['DEF', 'HP', 'ATK', 'MP', 'Crit damage', 'Crit chance'],
-  values = [3, 20, 10, 4, 2, 1],
+  values = [3, 5, 4, 4, 2, 1],
   colors = ['#83829a', '#839f73', '#c25f54', '#5585bb', '#ad62ae', '#dda04c']
 function block(stat, shape) {
   const b = { stat, cells: SHP[shape].split(',').map((v) => [+v[0], +v[1]]) }
-  for (let n = Math.floor(Math.random() * 4); n; n--) rotate(b)
   return b
 }
-function rotate(b) {
-  const h = Math.max(...b.cells.map((c) => c[1]))
-  b.cells = b.cells.map(([x, y]) => [h - y, x])
-}
-function loot() {
-  let r = Math.random() * 100
-  return block(
-    [30, 25, 20, 16, 6, 3].findIndex((w) => (r -= w) < 0),
-    Object.keys(SHP)[Math.floor(Math.random() * 16)],
-  )
+function fragmentValue(b) {
+  return b.starter && b.stat === 0 ? 2 : values[b.stat] * b.cells.length
 }
 const bonus = (k) =>
-  s.bag.reduce(
-    (v, b) => v + (b.at && b.stat === k ? values[k] * b.cells.length : 0),
-    0,
-  )
+  s.bag.reduce((v, b) => v + (b.at && b.stat === k ? fragmentValue(b) : 0), 0)
 function totals() {
-  p.max = 120 + 10 * (s.level - 1) + bonus(1)
-  s.maxMP = 20 + bonus(3)
-  s.atk = 24 + (s.level - 1) * 4 + bonus(2)
+  p.max = startingHP + 10 * (s.level - 1) + bonus(1)
+  s.maxMP = 20 + bonus(3) + (s.kit?.held === 2 ? 5 : 0)
+  s.atk = 24 + (s.level - 1) * 4 + bonus(2) + (s.kit?.held === 1 ? 3 : 0)
   p.h = Math.min(p.h, p.max)
   s.mp = Math.min(s.mp, s.maxMP)
 }
@@ -748,20 +1278,21 @@ function heal() {
   s.mp = s.maxMP
 }
 function levelUp() {
-  while (s.level < 5 && s.xp >= s.level * 100) {
+  while (s.level < (s.act?22:5) && s.xp >= s.level * 100) {
     s.level++
     p.h += 10
-    toast('Level ' + s.level + ' • ATK +4   HP +10')
+    toast(
+      'Level ' +
+        s.level +
+        ' • ATK +4   HP +10' +
+        (s.level === 5 ? ' • Learned Brutal Swing' : ''),
+    )
     tone(880, 0.6)
   }
   totals()
 }
 const labels = (b) =>
-  'T1 ' +
-  stats[b.stat] +
-  ' +' +
-  values[b.stat] * b.cells.length +
-  (b.stat > 3 ? '%' : '')
+  stats[b.stat] + ' +' + fragmentValue(b) + (b.stat > 3 ? '%' : '')
 const valid = (x, y) => x >= 0 && x < 5 && y >= 0 && y < 5 && (y < 2 || x === 2)
 const owner = (x, y) =>
   s.bag.findIndex(
@@ -778,7 +1309,7 @@ function fits(b, x, y) {
 function place(x, y) {
   let b = s.bag[selected]
   if (!b) return
-  if (!fits(b, x, y)) return toast('Choose an open space or rotate with R')
+  if (!fits(b, x, y)) return toast('Choose a space that fits the Fragment')
   b.at = pos(x, y)
   selected = -1
   tone(680)
@@ -803,56 +1334,97 @@ function forge() {
       }
       let i = owner(x, y),
         b = s.bag[i]
-      board += `<button draggable="${!!b}" ondragstart="selected=${i};event.dataTransfer.setData('text/plain','piece')" data-x="${x}" data-y="${y}" class="${b ? 'stone' : ''}" style="--c:${colors[b?.stat]}" title="${b ? labels(b) : 'Place here'}" onclick="${b ? 'lift(' + i + ')' : 'place(' + x + ',' + y + ')'}"></button>`
+      board += `<button data-index="${i}" data-x="${x}" data-y="${y}" class="${b ? 'stone' : ''}" style="--c:${colors[b?.stat]}" aria-label="${b ? labels(b) : 'Place here'}" onclick="${b ? 'lift(' + i + ')' : 'place(' + x + ',' + y + ')'}"></button>`
     }
   s.bag.forEach((b, i) => {
     if (b.at) return
-    bag += `<button draggable="true" ondragstart="selected=${i};event.dataTransfer.setData('text/plain','piece')" onclick="selected=${i};forge()" class="${selected === i ? 'active' : ''}"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div>${labels(b)}</button>`
+    bag += `<button data-index="${i}" onclick="selected=${i};forge()" class="${selected === i ? 'active' : ''}"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div>${labels(b)}</button>`
   })
   screen(
     'forge',
     panel(
       'Hammercraft',
-      `<div class="work"><div><p>Starter • 13 slots</p><div class="board">${board}</div></div><div>Fragments<div class="bag">${bag || '<p>No loose Fragments</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${150 + bonus(4)}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
-        btn('R  Rotate', 'turnPiece()') +
+      `<div class="work"><div><p>Hammer • 13 slots</p><div class="board">${board}</div></div><div>Fragments<div class="bag">${bag || '<p>No loose Fragments</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${150 + bonus(4)}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
         btn('E  Done', 'resume()'),
     ),
   )
-  overlay.ondragend = () => {
-    if (mode === 'forge') forge()
-  }
-  $('.bag').ondragover = (e) => e.preventDefault()
-  $('.bag').ondrop = (e) => {
-    e.preventDefault()
-    if (s.bag[selected]) lift(selected)
-  }
-  for (let el of overlay.querySelectorAll('[data-x]')) {
-    const x = +el.dataset.x,
-      y = +el.dataset.y
-    el.ondragover = (e) => {
-      e.preventDefault()
-      let b = s.bag[selected]
-      if (!b) return
-      for (let a of overlay.querySelectorAll('[data-x]')) {
-        a.classList.remove('valid', 'invalid')
-        if (
-          b.cells.some(
-            ([u, v]) => u + x === +a.dataset.x && v + y === +a.dataset.y,
-          )
-        )
-          a.classList.add(fits(b, x, y) ? 'valid' : 'invalid')
-      }
-    }
-    el.ondrop = (e) => {
-      e.preventDefault()
-      place(x, y)
-    }
-  }
+  $('.work').onpointerdown = startDrag
 }
-function turnPiece() {
-  if (s.bag[selected] && !s.bag[selected].at) {
-    rotate(s.bag[selected])
-    forge()
+// Keep the stat card in the bag. Only the occupied cells follow the pointer.
+function startDrag(e) {
+  const source = e.target.closest('[data-index]')
+  if (!source || e.button !== 0 || !e.isPrimary) return
+  const index = +source.dataset.index,
+    piece = s.bag[index]
+  if (!piece) return
+  const grid = $('.board'),
+    cells = [...grid.querySelectorAll('button')]
+  const size =
+    cells[1].getBoundingClientRect().left -
+    cells[0].getBoundingClientRect().left
+  const grabbed = e.target.closest('i')
+  const [dx, dy] = piece.at
+    ? [+source.dataset.x - piece.at.x, +source.dataset.y - piece.at.y]
+    : piece.cells[[...source.querySelectorAll('i')].indexOf(grabbed)] ||
+      piece.cells[0]
+  let ghost
+  source.setPointerCapture(e.pointerId)
+  const reset = () =>
+    cells.forEach((c) => c.classList.remove('valid', 'invalid'))
+  function hover(ev) {
+    const target = document.elementFromPoint(ev.clientX, ev.clientY)
+    const tile = target?.closest('[data-x]')
+    reset()
+    if (!tile) return { bag: target?.closest('.bag') }
+    const x = +tile.dataset.x - dx,
+      y = +tile.dataset.y - dy
+    const ok = fits(piece, x, y)
+    for (const cell of cells)
+      if (
+        piece.cells.some(
+          ([a, b]) => x + a === +cell.dataset.x && y + b === +cell.dataset.y,
+        )
+      )
+        cell.classList.add(ok ? 'valid' : 'invalid')
+    return { x, y, ok }
+  }
+  source.onpointermove = (ev) => {
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 5) return
+      ghost = document.createElement('div')
+      ghost.className = 'piece ghost'
+      ghost.style.setProperty('--c', colors[piece.stat])
+      ghost.innerHTML = piece.cells
+        .map(
+          ([x, y]) =>
+            `<i class="stone" style="grid-area:${y + 1}/${x + 1}"></i>`,
+        )
+        .join('')
+      overlay.append(ghost)
+      source.addEventListener('click', (ev) => ev.stopImmediatePropagation(), {
+        once: true,
+        capture: true,
+      })
+    }
+    ghost.style.left = ev.clientX - size * (dx + 0.5) + 'px'
+    ghost.style.top = ev.clientY - size * (dy + 0.5) + 'px'
+    hover(ev)
+  }
+  source.onpointerup = source.onlostpointercapture = (ev) => {
+    source.onpointermove =
+      source.onpointerup =
+      source.onlostpointercapture =
+        null
+    if (!ghost) return
+    ghost.remove()
+    const drop = ev.type === 'pointerup' ? hover(ev) : {}
+    reset()
+    if (mode !== 'forge') return
+    if (drop.ok) {
+      selected = index
+      place(drop.x, drop.y)
+    } else if (drop.bag && piece.at) lift(index)
+    else forge()
   }
 }
 function nearby() {
@@ -861,41 +1433,23 @@ function nearby() {
     .find((a) => far(p, a) <= 1)
 }
 function talk(u = nearby()) {
+  if(u&&s.map===3)cloverSpeaker=u.n
+  if(u && s.finish && s.map===3 && Adventure.cloverTalk(u.n))return
   if (!u) return toast('Move beside a resident first')
-  if (s.map === 0 && !s.rescue) {
-    s.rescue = true
-    s.splinter = true
-    s.bag.push(block(2, 'H'), block(0, 'V'))
-    selected = 0
-    return say(
-      [
-        [
-          'Carbink',
-          'Three of us are trapped here. Clear the passage and we can follow once it’s safe.',
-        ],
-        [
-          'Tinkaton',
-          'There’s a black splinter in the break. The stone around it fits like a puzzle.',
-        ],
-        [
-          'Carbink',
-          'Try these Fragments. Fit the red one for a stronger swing. E opens Hammercraft.',
-        ],
-        [
-          'Carbink',
-          'Watch for red tiles. Step clear before your next turn ends. Press 1 to aim Rock Smash, then click to strike.',
-        ],
-      ],
-      forge,
-    )
-  }
-  if (s.map !== 3)
+  if (s.map === 4)
     return say([
       [
         'Carbink',
-        s.map === 0
-          ? 'We’ll meet you outside. The passage is north.'
-          : 'Follow the road east to the bridge.',
+        s.foes.some((e) => e.n === 'Sableye')
+          ? 'Hear that little clink? That’s its teeth. It makes that sound when it smells a gem.'
+          : 'Three taps. I remember. We’ll be listening.',
+      ],
+    ])
+  if (s.map === 2)
+    return say([
+      [
+        'Carbink',
+        'See the bridge through the trees? Audino lives just across it. She’ll know what to do about that cut.',
       ],
     ])
   if (u.n === 'Audino') {
@@ -906,15 +1460,15 @@ function talk(u = nearby()) {
         [
           [
             'Audino',
-            'Follow my finger. Good. What’s the last thing you remember before the mine?',
+            'Hold still a moment… Your heart’s racing. Can you tell me where you live?',
           ],
           [
             'Tinkaton',
-            'I can tell you how to temper steel. I can’t tell you where my workshop is.',
+            'I know the sound my workshop door makes. The bottom hinge squeaks. I… can’t picture the street.',
           ],
           [
             'Audino',
-            'Give it time. While you’re here, let Torkoal look at that hammer. His furnace is just north of the clinic.',
+            'A squeaky hinge is a start. Let’s leave it there for today. Will you take that hammer to Torkoal? His furnace is just north of here.',
           ],
         ],
         () => {
@@ -928,17 +1482,20 @@ function talk(u = nearby()) {
     s.finish = true
     return say(
       [
-        ['Torkoal', 'There’s no weld here. See? Light passes right through.'],
+        [
+          'Torkoal',
+          'Pffhoo… See that line of daylight? You ought to be holding two pieces of a hammer.',
+        ],
         ['Tinkaton', 'Can you get the splinter out?'],
         [
           'Torkoal',
-          'I could. Though I think it’s the only thing holding this together.',
+          'Aye. But when I touched it with the tongs, the whole head came loose. Feel how tight it grips when you hold it?',
         ],
         [
           '',
           'From somewhere beyond the orchard comes the sound of metal dragging across stone.',
         ],
-        ['', 'End of the prologue • Cloverbridge Village is yours to explore.'],
+        ['', 'Press R outside to travel west to Orchard Road or east to Old King’s Road.'],
       ],
       () => {
         resume()
@@ -946,17 +1503,34 @@ function talk(u = nearby()) {
       },
     )
   }
-  say([[u.n, people.find((a) => a[0] === u.n)[3]]])
+  if (s.room === 'inn')
+    return say([
+      [
+        'Eldegoss',
+        'Come in, come in. Sit by the fire. I’ve saved the end of the bench for your hammer.',
+      ],
+      ['Tinkaton', 'Do I usually sit there?'],
+      [
+        'Eldegoss',
+        'I’ve never seen you before, dear. But that dent in the floor’s been there for years.',
+      ],
+    ])
+  const lines = people.find((a) => a[0] === u.n).slice(3)
+  say(lines.map((line, i) => [u.n === 'Swablu' && i === 1 ? '' : u.n, line]))
 }
-const awake = (e) =>
-  e.active || ((s.map !== 0 || s.rescue) && dist(e, p) <= (s.map === 2 ? 3 : 6))
+const awake = (e) => e.active || dist(e, p) <= (s.map === 2 ? 3 : 6)
 const battle = () => s.foes.some((e) => e.active)
 function goal() {
-  if (!s.rescue) return 'Speak to Carbink'
+  if (s.room) return 'Speak to ' + houses[s.room].host + ' • Exit south'
+  if (s.map === 0)
+    return s.foes.length
+      ? 'Find a way through the rubble'
+      : 'Take the north passage'
   if (s.map === 2) return 'Follow the road east to the bridge'
+  if (s.map === 3 && p.y >= 42) return 'Walk south to Clover Road'
   if (s.map === 3)
     return s.finish
-      ? 'Explore Cloverbridge Village'
+      ? 'R • Travel west or east'
       : s.doctor
         ? 'Find Torkoal north of the clinic'
         : 'Visit the clinic west of the bridge'
@@ -965,21 +1539,49 @@ function goal() {
     : 'Take the north passage'
 }
 function refresh() {
+  events.classList.toggle('aiming', !!aim)
+  hud.classList.toggle('quiet', s.map === 3)
+  hud.classList.toggle('inside', !!s.room)
   totals()
   let bar = (n, a, b, c) =>
     `<div class="bar"><i style="width:${(100 * a) / b}%;background-color:${c}"></i><span>${n}<span>${a} / ${b}</span></span></div>`
   const key = (k, t, a, m) =>
     btn('<kbd>' + k + '</kbd>' + t, a, aim === m ? 'active' : '')
-  let note = nearby()
-    ? 'F　Talk to ' + nearby().n
-    : aim
-      ? 'Left click to cast • Right click to cancel'
-      : !s.rescue
-        ? 'WASD　Move   •   F　Talk'
+  const passage = door()
+  let note = passage
+    ? 'F　' + (s.room ? 'Leave' : 'Enter ' + houses[passage].name)
+    : nearby()
+      ? 'F　Talk to ' + nearby().n
+      : aim
+        ? 'Left click to cast • Right click to cancel'
         : s.foes.some((e) => e.warn)
-          ? 'Move clear of red tiles this turn'
+          ? warningHint()
           : ''
-  const markup = `<div class="status"><img src="story/Tinkatonface.png"><div>Tinkaton　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', p.h, p.max, '#cb4960')}${bar('MP', s.mp, s.maxMP, '#377ebb')}</div></div><div class="goal"><b>${names[s.map]}</b><br>${goal()}</div><div class="skills">${key('Esc', 'Menu', 'pause()') + key('E', 'Hammer', 'forge()') + (s.map !== 3 ? key('Space', 'Attack', 'strike(0)') + key('1', 'Rock Smash · 3', 'target(1)', 1) + (s.level >= 5 ? key('2', 'Brutal Swing · 5', 'target(2)', 2) : '') + key('Q', 'Wait', 'waitTurn()') : '') + (nearby() ? key('F', 'Talk', 'talk()') : '')}</div>${note ? '<div class="action">' + note + '</div>' : ''}`
+  const markup = `<div class="status"><img src="story/Tinkatonface.png"><div>Tinkaton　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', p.h, p.max, '#cb4960')}${bar('MP', s.mp, s.maxMP, '#377ebb')}</div></div><div class="goal"><b>${houses[s.room]?.name ?? names[s.map]}</b><br>${goal()}</div><div class="skills">${
+    key('I', 'Inventory', 'inventory()') +
+    key('E', 'Hammer', 'forge()') +
+    (s.map !== 3
+      ? key('Space', 'Attack', 'strike(0)') +
+        moves()
+          .map((id, i) =>
+            id
+              ? key(
+                  i + 1,
+                  moveInfo[id].name + ' · ' + moveInfo[id].mp,
+                  'target(' + id + ')',
+                  id,
+                )
+              : '',
+          )
+          .join('') +
+        key('Q', 'Wait', 'waitTurn()')
+      : '') +
+    (passage
+      ? key('F', s.room ? 'Leave' : 'Enter', 'crossDoor()')
+      : nearby()
+        ? key('F', 'Talk', 'talk()')
+        : '')
+  }</div>${note ? '<div class="action">' + note + '</div>' : ''}`
   if (hud.lastMarkup !== markup) {
     hud.innerHTML = markup
     hud.lastMarkup = markup
@@ -996,8 +1598,12 @@ function move(d) {
     x = p.x + a,
     y = p.y + b,
     z = pos(x, y)
-  if (same(z, gate())) return advance()
-  if (s.map === 3 ? y > 43 : s.map === 2 ? x === 0 : y > 13 && x === 11)
+  if (door() && d === (s.room ? 0 : 2)) return crossDoor()
+  if (a && b && !clear(p, z)) return refresh()
+  if(s.map===3&&!s.room&&s.finish&&y===2&&(x===16||x===22))return Adventure.branch(x===22)
+  if (same(z, gate())&&!(s.map===3&&s.finish)) return advance()
+  if (s.map === 3 && !s.room && y > 44) return returnToRoad()
+  if (s.map === 2 ? x === 0 : s.map !== 3 && y > 13 && x === 11)
     return say([['Tinkaton', 'I shouldn’t go back.']])
   if (
     !floor(x, y) ||
@@ -1014,8 +1620,15 @@ function move(d) {
 function collect() {
   s.drops = s.drops.filter((v) => {
     if (!same(v, p)) return true
+    if (v.coin === true) {
+      s.coins++
+      logEvent('+1 coin', 'coin')
+      effect(p, '#ffda68', '+1 coin')
+      tone(960, 0.13)
+      return false
+    }
     s.bag.push(v.b)
-    toast(labels(v.b) + ' • E Hammercraft')
+    logEvent('Found Fragment · ' + labels(v.b))
     tone(760, 0.35)
     return false
   })
@@ -1048,7 +1661,7 @@ function animate(u, a) {
 function effect(z, c, t = '') {
   fx.push({ ...pos(z.x, z.y), c, t, time: performance.now() })
 }
-function strike(m) {
+function strike(m, sweep=false) {
   stopWalking()
   if (s.map === 3) return
   let cost = [0, 3, 5][m]
@@ -1060,19 +1673,34 @@ function strike(m) {
   let cells = targets(m)
   cells.forEach((z) => effect(z, m === 2 ? '#de93ff' : '#ffe1a0'))
   for (let e of s.foes)
-    if (cells.some((z) => same(z, e))) {
+    if (sweep ? e.active : cells.some((z) => same(z, e))) {
       let crit = Math.random() * 100 < 5 + bonus(5)
       let hit = Math.round(
         s.atk * [1, 1.2, 1][m] * (crit ? (150 + bonus(4)) / 100 : 1),
       )
-      e.h -= hit
+      e.h -= sweep ? e.h : hit
       e.active = true
       animate(e, 'Hurt')
       effect(e, '#fff3a7', (crit ? '★ ' : '') + hit)
       if (e.h <= 0) {
-        s.xp += { Zubat: 50, Geodude: 50, Sableye: 100, Onix: 100 }[e.n] || 20
+        const xp =
+          { Zubat: 50, Geodude: 50, Sableye: 100, Onix: 100 }[e.n] || 20
+        s.xp += xp
+        logEvent(e.n + ' defeated · +' + xp + ' XP', 'xp')
         levelUp()
-        if (e.max >= 40) s.drops.push({ ...pos(e.x, e.y), b: loot() })
+        if (
+          e.n === 'Onix' &&
+          !s.bag.some(
+            (b) =>
+              b.stat === 1 &&
+              b.cells.length === 3 &&
+              b.cells.every(([x]) => x === 0),
+          )
+        ) {
+          s.drops.push({ ...pos(e.x, e.y), b: block(1, 'straight') })
+          logEvent('Onix dropped an HP Fragment')
+        }
+        s.drops.push({ ...pos(e.x, e.y), coin: true })
       }
     }
   let cleared = s.foes.length > 0 && s.foes.every((e) => e.h <= 0)
@@ -1082,17 +1710,20 @@ function strike(m) {
     say([
       [
         '',
-        'Onix slips back beneath the rock. From the passage behind you, three clear notes ring out.',
+        s.drops.some((drop) => drop.b)
+          ? 'Onix slips beneath the rock, leaving a green Fragment in the dust.'
+          : 'Onix slips beneath the rock. The rails fall still.',
       ],
+      ['', 'You tap the rail three times. Three faint notes answer.'],
       ['Tinkaton', 'I hear you. Come on through.'],
     ])
-  else if (cleared && s.map !== 2) toast('Passage clear • E to fit Fragments')
+  else if (cleared && s.map !== 2) logEvent('The passage is clear.')
 }
 function chase(e) {
   let q = [e],
     seen = new Set([e.x + ',' + e.y])
   for (let v of q)
-    for (let [dx, dy] of dirs) {
+    for (let [dx, dy] of dirs.slice(0, 4)) {
       let z = pos(v.x + dx, v.y + dy),
         key = z.x + ',' + z.y
       if (
@@ -1113,56 +1744,97 @@ function chase(e) {
       q.push({ ...z, first: v.first || pos(z.x, z.y) })
     }
 }
+// Each value is raw damage, before subtracting fitted DEF.
+const enemyAttacks = {
+  Rattata: { normal: 4 },
+  Poochyena: { normal: 4 },
+  Zubat: { normal: 7 },
+  Geodude: { normal: 7 },
+  Sableye: { normal: 10, skill: 21, name: 'Shadow Sneak' },
+  Onix: { normal: 14, skill: 15, name: 'Rock Slide' },
+}
+const inMine = () => [0, 4, 1].includes(s.map)
+function warningHint() {
+  const warnings = s.foes
+    .filter((e) => e.warn)
+    .sort((a, b) => a.remaining - b.remaining)
+  const first = warnings[0]
+  if (first.remaining > 1)
+    return 'Large attack in ' + first.remaining + ' turns'
+  if (warnings.some((e) => e.remaining === 1 && e.melee))
+    return 'Dodge the marked tiles this turn'
+  return 'Move clear of red tiles this turn'
+}
+function primeSkill(e) {
+  const horizontal = e.d === 1 || e.d === 3
+  const sideStep = (e.casts || 0) % 2 === 0
+  e.casts = (e.casts || 0) + 1
+  // Only bosses explicitly tagged majorBoss beyond the mine get a long cast.
+  const large = !inMine() && e.majorBoss === true
+  e.remaining = large ? 3 : 1
+  e.warn = area(p, large || e.n === 'Onix' ? 2 : 1).filter((z) => {
+    if (!clear(e, z) || same(z, e)) return false
+    if (large) return true
+    if (e.n === 'Sableye' && sideStep)
+      return Math.abs(z.x - p.x) === Math.abs(z.y - p.y)
+    return horizontal === sideStep ? z.y === p.y : z.x === p.x
+  })
+  if (large) return
+  const escapes = dirs
+    .map(([dx, dy]) => pos(p.x + dx, p.y + dy))
+    .filter(
+      (z) =>
+        clear(p, z) && ![...s.foes, ...residents()].some((u) => same(z, u)),
+    )
+  if (escapes.length && escapes.every((z) => e.warn.some((w) => same(w, z))))
+    e.warn = e.warn.filter((z) => !same(z, escapes[0]))
+}
+function enemyTurn(e) {
+  const attacks = enemyAttacks[e.n] ?? { normal: 10, skill: 21, name: 'Slam' }
+  const canCast = !!attacks.skill
+  if (canCast && e.cd > 0) e.cd--
+  // Wind-up and release both consume a turn. Never retarget after committing.
+  if (e.warn) {
+    if (--e.remaining > 0) return 0
+    animate(e, 'Attack')
+    tone(e.melee ? 122 : 78, 0.2)
+    const hit = e.warn.some((z) => same(z, p))
+    const damage = e.melee ? attacks.normal : attacks.skill
+    for (const z of e.warn) effect(z, e.melee ? '#ffbf52' : '#ff765c')
+    if (!e.melee) {
+      e.cd = 3 + (s.turn % 4)
+      logEvent(e.n + ' used ' + attacks.name + (hit ? '' : ' · missed'), 'cast')
+    }
+    delete e.warn
+    delete e.remaining
+    delete e.melee
+    return hit ? damage : 0
+  }
+  e.d = cardinalFacing(p.x - e.x, p.y - e.y)
+  if (canCast && e.cd <= 0 && dist(e, p) <= 5 && clear(e, p)) {
+    primeSkill(e)
+    logEvent(e.n + ' readies ' + attacks.name, 'cast')
+  } else if (dist(e, p) === 1) {
+    e.melee = true
+    e.remaining = 1
+    e.warn = [pos(p.x, p.y)]
+  } else if (!inMine() || s.turn % 2 === 0) chase(e)
+  return 0
+}
 function endTurn() {
   s.turn++
   s.mp = Math.min(s.maxMP, s.mp + 1)
   for (let e of s.foes) {
     if (!awake(e)) continue
     e.active = true
-    e.d = facing(p.x - e.x, p.y - e.y)
-    let big = e.max >= 200,
-      damage = 0
-    if (e.warn) {
-      animate(e, 'Attack')
-      tone(78, 0.25)
-      e.warn.forEach((z) => effect(z, '#ff765c'))
-      if (e.warn.some((z) => same(z, p)))
-        damage = e.n === 'Onix' ? 26 : big ? 18 : e.max < 40 ? 6 : 12
-      delete e.warn
-      e.cd = 3 + (s.turn % 4)
-    } else if (--e.cd <= 0 && dist(e, p) <= 5 && clear(e, p)) {
-      // Leave a cardinal escape even when the attack is centred on Tinkaton.
-      const horizontal = e.d === 1 || e.d === 3
-      const sideStep = (e.casts || 0) % 2 === 0
-      e.casts = (e.casts || 0) + 1
-      const candidates = area(p, e.n === 'Onix' ? 2 : big ? 1 : 0)
-      e.warn = candidates.filter((z) => {
-        if (!clear(e, z) || same(z, e)) return false
-        if (e.n === 'Sableye' && sideStep)
-          return Math.abs(z.x - p.x) === Math.abs(z.y - p.y)
-        return horizontal === sideStep ? z.y === p.y : z.x === p.x
-      })
-      const escapes = dirs
-        .map(([dx, dy]) => pos(p.x + dx, p.y + dy))
-        .filter(
-          (z) =>
-            floor(z.x, z.y) &&
-            ![...s.foes, ...residents()].some((u) => same(z, u)),
-        )
-      if (
-        escapes.length &&
-        escapes.every((z) => e.warn.some((w) => same(w, z)))
-      )
-        e.warn = e.warn.filter((z) => !same(z, escapes[0]))
-    } else if (dist(e, p) === 1) {
-      animate(e, 'Attack')
-      damage = e.n === 'Onix' ? 12 : big ? 9 : e.max < 40 ? 3 : 6
-    } else if (s.turn % 2 === 0) chase(e)
+    const damage = enemyTurn(e)
     if (damage) {
-      let hit = Math.max(Math.ceil(damage * 0.25), damage - bonus(0))
-      p.h -= hit
-      effect(p, '#ff9393', '−' + hit)
-      animate(p, 'Hurt')
+      const hit = Math.max(0, damage - bonus(0))
+      if(!Adventure.immune)p.h -= hit
+      if (hit) {
+        effect(p, '#ff9393', '−' + hit)
+        animate(p, 'Hurt')
+      } else effect(p, '#b6e5ff', 'Blocked')
     }
   }
   if (p.h <= 0)
@@ -1173,6 +1845,11 @@ function endTurn() {
   refresh()
 }
 function facing(x, y) {
+  return [3, 7, 0, 4, 1, 5, 2, 6][
+    (Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8
+  ]
+}
+function cardinalFacing(x, y) {
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 3 : 1) : y > 0 ? 0 : 2
 }
 canvas.onpointermove = (e) => {
@@ -1180,7 +1857,12 @@ canvas.onpointermove = (e) => {
   let r = canvas.getBoundingClientRect(),
     x = ((e.clientX - r.left) * 1152) / r.width + cam.x - X(p),
     y = ((e.clientY - r.top) * 648) / r.height + cam.y - Y(p)
-  if (Math.hypot(x, y) > 10) p.d = s.dir = facing(x, y)
+  if (view3d) {
+    const point = view3d.unproject(x + X(p) - cam.x, y + Y(p) - cam.y)
+    x = point.x - X(p)
+    y = point.y - Y(p)
+  }
+  if (Math.hypot(x, y) > 10) p.d = s.dir = facing(x / 64, y / 55)
 }
 canvas.oncontextmenu = (e) => {
   e.preventDefault()
@@ -1194,11 +1876,15 @@ canvas.onclick = (e) => {
     canvas.onpointermove(e)
     if (aim) return strike(aim)
     let r = canvas.getBoundingClientRect()
-    const u = residents().find(
-      (a) =>
-        Math.abs(X(a) - ((e.clientX - r.left) * 1152) / r.width - cam.x) < 32 &&
-        Math.abs(Y(a) - 12 - ((e.clientY - r.top) * 648) / r.height - cam.y) <
-          36,
+    const u = residents().find((a) =>
+      view3d
+        ? Math.abs(onMap(a).x - ((e.clientX - r.left) * 1152) / r.width) < 32 &&
+          Math.abs(onMap(a).y - 16 - ((e.clientY - r.top) * 648) / r.height) <
+            36
+        : Math.abs(X(a) - ((e.clientX - r.left) * 1152) / r.width - cam.x) <
+            32 &&
+          Math.abs(Y(a) - 12 - ((e.clientY - r.top) * 648) / r.height - cam.y) <
+            36,
     )
     if (u && far(p, u) <= 1) talk(u)
     else if (u) toast('Move closer to ' + u.n)
@@ -1212,16 +1898,31 @@ overlay.addEventListener('click', (e) => {
 // encounter triggers once per crossed tile, independent of OS key repeat.
 const held = new Set()
 const stride = 135
-let walk = null
+let walk = null,
+  pending
+function heading() {
+  const x = Number(held.has(3)) - Number(held.has(1))
+  const y = Number(held.has(0)) - Number(held.has(2))
+  return x || y ? facing(x, y) : null
+}
+function step() {
+  clearTimeout(pending)
+  pending = null
+  const d = heading()
+  if (d !== null && mode === 'play') travel(d, performance.now())
+}
 function stopWalking() {
+  clearTimeout(pending)
+  pending = null
   held.clear()
   walk = null
 }
 function travel(d, time) {
   const from = pos(X(p), Y(p)),
+    room = s.room,
     map = s.map
   move(d)
-  if (mode !== 'play' || map !== s.map || battle()) {
+  if (mode !== 'play' || room !== s.room || map !== s.map || battle()) {
     stopWalking()
     return
   }
@@ -1238,12 +1939,12 @@ function walkingFrame(t) {
     return
   }
   if (t >= walk.time + stride) {
-    if (!held.size) {
+    if (heading() === null) {
       motion.set(p, pos(X(p), Y(p)))
       walk = null
       return
     }
-    travel([...held].at(-1), Math.max(walk.time + stride, t - stride + 1))
+    travel(heading(), Math.max(walk.time + stride, t - stride + 1))
   }
   if (walk) {
     const k = Math.max(0, (t - walk.time) / stride)
@@ -1256,7 +1957,12 @@ function walkingFrame(t) {
     )
   }
 }
-window.onkeyup = (e) => held.delete('sawd'.indexOf(e.key.toLowerCase()))
+window.onkeyup = (e) => {
+  const d = 'sawd'.indexOf(e.key.toLowerCase())
+  if (!held.has(d)) return
+  if (pending) step()
+  held.delete(d)
+}
 window.onblur = stopWalking
 document.addEventListener('visibilitychange', stopWalking)
 window.onkeydown = (e) => {
@@ -1280,28 +1986,44 @@ window.onkeydown = (e) => {
     if (ok || k === 'f') next()
     return
   }
-  if (mode === 'forge' && k === 'r') return turnPiece()
+
   if (mode !== 'play') {
-    if (k === 'escape' || (mode === 'forge' && k === 'e')) s ? resume() : home()
+    if (mode === 'pause' && ['arrowup', 'arrowdown', 'w', 's'].includes(k)) {
+      const set = [...overlay.querySelectorAll('button')]
+      const d = k === 'w' || k === 'arrowup' ? -1 : 1
+      set[
+        (set.indexOf(document.activeElement) + d + set.length) % set.length
+      ].focus()
+      return
+    }
+    if (
+      k === 'escape' ||
+      (mode === 'forge' && k === 'e') ||
+      (mode === 'inventory' && k === 'i')
+    )
+      s ? resume() : home()
     else if (ok && e.target.tagName === 'BUTTON') e.target.click()
     return
   }
+  if(k==='r' && s.map===3 && s.finish && !s.room)return Adventure.roads()
   if (k === 'escape') {
-    if (aim) {
-      aim = null
-      refresh()
-    } else pause()
-  } else if (k === 'e') forge()
+    pause()
+  } else if (k === 'i') inventory()
+  else if (k === 'e') forge()
+  else if ((k === 'f' || k === 'enter') && door()) crossDoor()
   else if (k === 'f' || (k === 'enter' && nearby() && !aim)) talk()
   else if (k === 'q') waitTurn()
   else if (k === ' ') strike(0)
-  else if (k === '1' || k === '2') target(+k)
+  else if (/^[1-4]$/.test(k) && moves()[+k - 1]) target(moves()[+k - 1])
   else if (k === 'enter' && aim) strike(aim)
   else if (k.length === 1 && 'sawd'.includes(k)) {
     const d = 'sawd'.indexOf(k)
-    if (battle()) return move(d)
+    const continuing = walk && held.size
     held.add(d)
-    travel(d, performance.now())
+    if (continuing) return
+    // A short chord window resolves two perpendicular presses as one turn.
+    if (held.size > 1) step()
+    else pending = setTimeout(step, 55)
   }
 }
 function init() {
@@ -1317,8 +2039,6 @@ function init() {
   }
   request.onerror = home
 }
-try {
-  init()
-} catch {
-  home()
-}
+window.addEventListener('DOMContentLoaded',()=>{
+ try {init()} catch {home()}
+})

@@ -1,0 +1,16 @@
+{
+  "name": "Orangrove Village",
+  "profile": "town",
+  "id": "market",
+  "tile": "dirt",
+  "variants": [
+    "base"
+  ],
+  "pitch": 0.69,
+  "distance": 615,
+  "path": "assets/environment/act1/market/map.json",
+  "width": 55,
+  "height": 55,
+  "east": "orchard",
+  "west": "pine"
+}

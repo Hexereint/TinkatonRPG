@@ -1,7 +1,19 @@
-const g = canvas.getContext('2d', { alpha: false, willReadFrequently: true }),
+const g = canvas.getContext('2d', { alpha: true }),
   cam = { x: 0, y: 0 },
   X = (u) => 64 * u.x + 32,
-  Y = (u) => 55 * u.y + 20
+  Y = (u) => rowY(u.y)
+// Keep the extra pedestrian row without stretching the painted waterfront.
+// Three shorter steps cover the two original rows between shopfront and quay.
+function rowY(y) {
+  const offset =
+    s?.map === 3 && !s.room ? Math.min(1, Math.max(0, (y - 29) / 3)) : 0
+  return 55 * (y - offset) + 20
+}
+function tileRow(y) {
+  let row = (y - 20) / 55
+  if (s.map === 3 && !s.room) row += Math.max(0, Math.min(1, (row - 29) / 2))
+  return Math.round(row)
+}
 const image = (file) => {
   let im = new Image()
   im.src = 'story/' + file
@@ -29,7 +41,7 @@ function glow(x, y, r, color) {
   g.fillRect(x - r, y - r, r * 2, r * 2)
 }
 function text(t, x, y, c = '#fff0ce', size = 19) {
-  g.font = size + 'px Pixel,monospace'
+  g.font = Math.round(size * 1.28) + 'px Jersey15,monospace'
   g.textAlign = 'center'
   g.lineWidth = 4
   g.strokeStyle = '#150e20'
@@ -37,14 +49,43 @@ function text(t, x, y, c = '#fff0ce', size = 19) {
   g.fillStyle = c
   g.fillText(t, x, y)
 }
+let view3d
+function onMap(z) {
+  return view3d ? view3d.project(X(z), Y(z)) : pos(X(z), Y(z))
+}
 function tile(z, c, edge) {
+  if (view3d) {
+    g.save()
+    g.globalAlpha = 0.76
+    const upper = (Y(z) + rowY(z.y - 1)) / 2 + 1,
+      lower = (Y(z) + rowY(z.y + 1)) / 2 - 1
+    g.beginPath()
+    for (const [x, y] of [
+      [-31, upper],
+      [31, upper],
+      [31, lower],
+      [-31, lower],
+    ]) {
+      const pt = view3d.project(X(z) + x, y)
+      g.lineTo(pt.x, pt.y)
+    }
+    g.closePath()
+    g.fillStyle = c
+    g.fill()
+    g.strokeStyle = edge
+    g.lineWidth = 1.5
+    g.stroke()
+    g.restore()
+    return
+  }
   let x = X(z) - 31,
-    y = Y(z) - 26
+    y = (Y(z) + rowY(z.y - 1)) / 2 + 1.5,
+    h = (rowY(z.y + 1) - rowY(z.y - 1)) / 2 - 3
   g.fillStyle = c
-  g.fillRect(x, y, 62, 52)
+  g.fillRect(x, y, 62, h)
   g.strokeStyle = edge
   g.lineWidth = 2
-  g.strokeRect(x, y, 62, 52)
+  g.strokeRect(x, y, 62, h)
 }
 // March rays through the collision grid, clipping the moving light to solid tiles.
 function illuminate(q, t) {
@@ -71,7 +112,7 @@ function illuminate(q, t) {
   glow(q.x, q.y, 200 + 6 * Math.sin(t * 0.003), '#ffba6d46')
   g.restore()
 }
-function actor(u, t, delta) {
+function actor(u, t, delta, collect = false) {
   let a = u.a || 'Idle',
     dt = (t - u.start) * 0.06
   if (!u.start || dt < 0 || dt > ({ Walk: 10, Attack: 19, Hurt: 9 }[a] || 0))
@@ -96,7 +137,9 @@ function actor(u, t, delta) {
     x = Math.round(q.x),
     y = Math.round(q.y),
     scale = 2
-  let row = im.height >= 8 * h ? u.d * 2 : 0
+  // Sprite sheets start at south and advance toward southeast.
+  const row = im.height >= 8 * h ? [0, 6, 4, 2, 7, 5, 3, 1][u.d] : 0
+  if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt' }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
   const blit = (src = im) =>
@@ -112,15 +155,12 @@ function actor(u, t, delta) {
       h * scale,
     )
   // Trace the projected silhouette away from the key light until it hits terrain.
-  const sun = s.map === 3 ? sunlightAt(x, y) : 0
+  const sun = outdoors[s.map] ? sunlightAt(x, y) : 0
   let side = s.map === 4 ? -1 : 1
   let length = 1
   for (let step = 1; step <= 5; step++) {
     if (
-      !floor(
-        Math.floor((x - side * step * 10) / 64),
-        Math.round((y + step * 6 - 20) / 55),
-      )
+      !floor(Math.floor((x - side * step * 10) / 64), tileRow(y + step * 6))
     ) {
       length = step / 5
       break
@@ -129,7 +169,7 @@ function actor(u, t, delta) {
   g.save()
   g.translate(x, y + 14)
   g.transform(1, 0, side * 0.76 * length, -0.52 * length, 0, 0)
-  g.globalAlpha = s.map === 3 ? 0.23 + 0.34 * sun : 0.43
+  g.globalAlpha = outdoors[s.map] ? 0.23 + 0.34 * sun : 0.43
   if (!im.shade) {
     const mask = document.createElement('canvas')
     mask.width = im.width
@@ -152,7 +192,7 @@ function actor(u, t, delta) {
   g.translate(x, y - 2)
   g.imageSmoothingEnabled = false
   // Reuse lit frames across walks through similar pools of sunlight.
-  if (s.map === 3) {
+  if (outdoors[s.map]) {
     const band = Math.round(sun * 4)
     const key = ((row * im.width) / w + f) * 5 + band
     im.lit ??= new Map()
@@ -171,16 +211,31 @@ function actor(u, t, delta) {
       b.drawImage(im, f * w, row * h, w, h, 8, 8, w * 2, h * 2)
       im.lit.set(key, sprite)
     }
+    if (u === p && s.map === 3) {
+      // Keep just the occluded portion visible as a pale locator silhouette.
+      townDepth.locator = () => {
+        g.save()
+        g.scale(1254 / outdoors[3].width, 1254 / outdoors[3].height)
+        g.translate(x, y - 2)
+        g.globalAlpha = 0.48
+        g.filter = 'brightness(0) invert(1) sepia(.5)'
+        blit()
+        g.restore()
+      }
+    }
     g.drawImage(im.lit.get(key), -w - 8, -h - 8)
   } else {
     if (a === 'Hurt') g.filter = 'brightness(1.7)'
     blit()
   }
   g.restore()
+  actorLabel(u, x, y)
+}
+function actorLabel(u, x, y) {
   if (u === p) {
     const [dx, dy] = dirs[s.dir]
     g.save()
-    g.translate(x + dx * 33, y + dy * 29)
+    g.translate(x + dx * 34, y + dy * (view3d && dy < 0 ? 51 : 29))
     g.rotate(Math.atan2(dy, dx))
     g.beginPath()
     g.moveTo(8, 0)
@@ -205,7 +260,7 @@ function actor(u, t, delta) {
 }
 // Cache the lens blur and a small irradiance map once. Only the blend
 // between the soft and sharp planes follows the camera.
-function townLight(im, t, W, H) {
+function outdoorLight(im, t, W, H) {
   if (!im.lens) {
     const soft = document.createElement('canvas')
     soft.width = im.width
@@ -238,6 +293,13 @@ function townLight(im, t, W, H) {
     }
   }
   g.globalAlpha = 1
+  if (s.map === 2) {
+    g.globalCompositeOperation = 'screen'
+    for (const x of [67, 287])
+      glow(x, 422, 72 + Math.sin(t / 260) * 4, '#ffad4850')
+    g.restore()
+    return
+  }
   g.scale(W / 1254, H / 1254)
   g.globalCompositeOperation = 'screen'
   // Lights anchored to the lamp glass, windows, forge and water.
@@ -277,9 +339,15 @@ function townLight(im, t, W, H) {
   g.restore()
 }
 function sunlightAt(x, y) {
-  const light = maps[3].pixel?.light
+  if (s.room)
+    return s.room === 'inn'
+      ? Math.max(0.28, 1 - Math.hypot(x - 576, y - 255) / 520)
+      : 0.68
+  const light = maps[s.map].pixel?.light
   if (!light) return 0.5
-  const j = (Math.floor(y / 27.6) * 78 + Math.floor(x / 32)) * 4
+  const { width, height } = outdoors[s.map]
+  const j =
+    (Math.floor((y * 90) / height) * 78 + Math.floor((x * 78) / width)) * 4
   return Math.min(1, (light[j] + light[j + 1]) / 310)
 }
 
@@ -294,7 +362,6 @@ function landscape(im, q, t, W, H) {
       const b = layer.getContext('2d')
       b.imageSmoothingQuality = 'high'
       if (s.map === 3) b.imageSmoothingEnabled = false
-      if (s.map === 2) b.filter = 'saturate(0.56) contrast(0.88)'
       b.drawImage(im, 0, 0, layer.width, layer.height)
       im.pixel = layer
     }
@@ -304,7 +371,7 @@ function landscape(im, q, t, W, H) {
   g.imageSmoothingEnabled = false
   g.drawImage(im, 0, 0, W, H)
   g.restore()
-  if (s.map === 3) return townLight(im, t, W, H)
+  if (outdoors[s.map]) return outdoorLight(im, t, W, H)
   // Cache soft focus once per scene; feather it over the distant edge.
   if (!im.soft) {
     let layer = document.createElement('canvas')
@@ -408,13 +475,286 @@ foliage.height = 230
     }
   }
 }
+// Outlines in the village painting's 1254px coordinate system. The last
+// solid row determines when the player passes in front of the object.
+const scenery = [
+  [
+    12,
+    'M101 346V129L166 72V44H199V68H356V43H387V67L416 68L461 123V183H495L506 206L500 260H459L452 293H506V347H460V365H108Z',
+  ],
+  [
+    20,
+    'M89 577V464L108 449L113 421L164 394H207V386H231V394H338V375H372V393L399 414L398 475V564L331 572L327 577Z',
+  ],
+  [
+    20,
+    'M864 572L857 532L867 523V425L898 397L961 413L1050 413L1078 395L1156 425V522L1086 531L1094 544L1087 572L1059 579H1031L1026 563H978V575H932V566H891V572Z',
+  ],
+  [
+    29,
+    'M97 835V710L111 646L161 604H243V593H267V605H350L395 642V674L434 690L428 756H392V832Z',
+  ],
+  [29, 'M816 832V684L860 666V607H889V617H1107L1146 655L1150 837Z'],
+  [
+    20,
+    'M530 564L530 472L550 455L576 471L611 464L619 426L636 425L642 465L680 473L701 454L724 465V567L696 586H555Z',
+    true,
+  ],
+].map(([row, path, post]) => ({ row, path: new Path2D(path), post }))
+
+// Silhouettes in the painting's 1254-unit coordinate space. Each origin
+// is the foot of the prop, so depth changes continuously between tiles.
+const bollard = new Path2D('M-6 0V-4L-4 -6V-24A6 6 0 1 1 4 -24V-6L6 -4V0Z')
+const bridgeLamp = new Path2D(
+  'M-18 0V-26H-4V-27L-9 -29L-10 -46L-12 -48V-51L-4 -56L-3 -59Q0 -66 3 -59L4 -56L12 -51V-48L10 -46L9 -29L4 -27V-26H18V0Z',
+)
+const streetLamp = new Path2D(
+  'M-9 0V-7L-6 -11V-27L-4 -32L-3 -72L-8 -77L-9 -92L-11 -95L-3 -101L-2 -107H2L3 -101L11 -95L9 -92L8 -77L3 -72L4 -32L6 -27V-11L9 -7V0Z',
+)
+const gateLamp = new Path2D(
+  'M-12 0V-8L-8 -12V-33L-5 -40L-3 -144Q-2 -166 14 -165L17 -170L20 -165L28 -155L24 -141L18 -135V-129H15V-135L8 -141L6 -155L12 -162Q3 -162 3 -145V-123H37V-120H30V-78L20 -62L10 -78V-120H3L5 -40L8 -33V-12L12 -8V0Z',
+)
+const villageProps = [
+  ...[82, 181, 288, 385, 488, 785, 876, 980, 1078, 1176].map((x) => [
+    x,
+    886,
+    bollard,
+  ]),
+  ...[531, 723].flatMap((x) => [
+    [x, 381, bollard],
+    [x, 724, bollard],
+  ]),
+  ...[477, 780].flatMap((x) => [
+    [x, 414, bollard],
+    [x, 667, bollard],
+  ]),
+  [412, 578, bollard],
+  [848, 578, bollard],
+  [530, 886, bridgeLamp],
+  [722, 886, bridgeLamp],
+  [526, 1089, bridgeLamp],
+  [728, 1089, bridgeLamp],
+  [143, 593, streetLamp],
+  [1118, 582, streetLamp],
+  [529, 235, gateLamp],
+  [726, 235, gateLamp, -1],
+]
+function drawVillageProps(q) {
+  const sx = outdoors[3].width / 1254,
+    sy = outdoors[3].height / 1254
+  const feet = (q.y + 14) / sy
+  const mask = new Path2D()
+  let overlap = false
+  for (const [x, y, path, flip = 1] of villageProps) {
+    if (feet > y || y - feet > 210 || Math.abs(q.x / sx - x) > 95) continue
+    mask.addPath(path, new DOMMatrix([flip, 0, 0, 1, x, y]))
+    overlap = true
+  }
+  if (!overlap) return
+  g.save()
+  g.scale(sx, sy)
+  g.clip(mask)
+  g.imageSmoothingEnabled = false
+  g.drawImage(maps[3].pixel, 0, 0, 1254, 1254)
+  g.restore()
+}
+
+// A second plane of cobblestones runs beneath the lifted buildings.
+// Only reveal the part around the player, with a feathered edge.
+function townDepth(q, foreground) {
+  const im = maps[3].pixel
+  const { width, height } = outdoors[3]
+  const sx = width / 1254,
+    sy = height / 1254
+  const x = q.x / sx,
+    y = q.y / sy
+  g.save()
+  g.scale(sx, sy)
+  g.imageSmoothingEnabled = false
+  for (const { row, path, post } of scenery) {
+    // The two storefronts end behind the walkable posts on row 20.
+    if (!post && row === 20 && q.y >= rowY(row) - 1) continue
+    if (q.y > Y({ y: row }) + 19 || (!foreground && post)) continue
+    // Ignore layers that don't intersect the player's sprite or hammer.
+    if (
+      ![-35, 0, 35].some((a) =>
+        [-55, -22, 6].some((b) =>
+          g.isPointInPath(
+            path,
+            (x + a) * sx - Math.round(cam.x),
+            (y + b) * sy - Math.round(cam.y),
+          ),
+        ),
+      )
+    )
+      continue
+    g.save()
+    g.clip(path)
+    if (post) {
+      g.drawImage(im, 0, 0, 1254, 1254)
+    } else {
+      const layer = (townDepth.layer ??= Object.assign(
+        document.createElement('canvas'),
+        { width: 192, height: 192 },
+      ))
+      const c = layer.getContext('2d')
+      c.clearRect(0, 0, 192, 192)
+      c.imageSmoothingEnabled = false
+      const left = Math.round(x) - 96,
+        top = Math.round(y) - 106
+      if (foreground) {
+        c.drawImage(im, -left, -top, 1254, 1254)
+      } else {
+        // Repeat a clear patch of the square in world space.
+        for (let a = -(left % 64); a < 192; a += 64)
+          for (let b = -(top % 64); b < 192; b += 64)
+            c.drawImage(im, 586, 320, 64, 64, a, b, 64, 64)
+        c.fillStyle = '#13112882'
+        c.fillRect(0, 0, 192, 192)
+      }
+      c.globalCompositeOperation = 'destination-in'
+      const mask = c.createRadialGradient(96, 96, 44, 96, 96, 92)
+      mask.addColorStop(0, foreground ? '#000a' : '#000')
+      mask.addColorStop(1, foreground ? '#000' : '#0000')
+      c.fillStyle = mask
+      c.fillRect(0, 0, 192, 192)
+      c.globalCompositeOperation = 'source-over'
+      g.drawImage(layer, left, top)
+      if (foreground) townDepth.locator?.()
+    }
+    g.restore()
+  }
+  g.restore()
+}
+
+const rooms = image('rooms.webp')
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+function morning(t) {
+  const layer = $('#morning')
+  if (!layer || still.matches) return
+  const b = layer.getContext('2d')
+  b.clearRect(0, 0, 1152, 648)
+  b.save()
+  b.scale(1152 / 680, 648 / 383)
+  b.globalCompositeOperation = 'screen'
+  const sun = b.createRadialGradient(378, 151, 2, 378, 151, 102)
+  sun.addColorStop(0, '#ffefb9ba')
+  sun.addColorStop(1, '#ffc97a00')
+  b.fillStyle = sun
+  b.globalAlpha = 0.53 + 0.23 * Math.sin(t / 1740)
+  b.fillRect(270, 45, 220, 212)
+  for (let i = 0; i < 7; i++) {
+    const dx = (i - 3) * 22 + 12 * Math.sin(t / 3900 + i)
+    const beam = b.createLinearGradient(378, 151, 378 + dx, 251)
+    beam.addColorStop(0, '#ffe6a260')
+    beam.addColorStop(1, '#ffefb000')
+    b.fillStyle = beam
+    b.beginPath()
+    b.moveTo(377, 150)
+    b.lineTo(368 + dx, 259)
+    b.lineTo(390 + dx, 259)
+    b.fill()
+  }
+  // Moving reflections stay inside the river banks.
+  for (let i = 0; i < 56; i++) {
+    const y = 277 + i * 0.88
+    const x =
+      349 + Math.sin(i * 23.2) * (6 + i * 0.42) + Math.sin(t / 900 + i) * 2
+    b.globalAlpha = Math.max(0, Math.sin(t / 440 + i * 1.43)) * 0.8
+    b.fillStyle = '#fff6be'
+    b.fillRect(x, y, 1 + (i % 6), 0.8)
+  }
+  for (const [x, y] of [
+    [169, 208],
+    [230, 203],
+    [265, 219],
+  ]) {
+    for (let i = 0; i < 10; i++) {
+      const k = (t / 5600 + i / 10) % 1
+      b.globalAlpha = 0.19 * Math.sin(k * Math.PI)
+      b.fillStyle = '#ebecf4'
+      b.beginPath()
+      b.arc(
+        x + 14 * k + 2 * Math.sin(i + t / 820),
+        y - 31 * k,
+        1 + 5 * k,
+        0,
+        Math.PI * 2,
+      )
+      b.fill()
+    }
+  }
+  for (let i = 0; i < 41; i++) {
+    const k = (t / (9200 + i * 144) + i * 0.23) % 1
+    b.globalAlpha = 0.84 * Math.sin(k * Math.PI)
+    b.fillStyle = i % 3 ? '#fff6bf' : '#ffb4cd'
+    b.fillRect(
+      Math.floor(258 + ((i * 113) % 410) - 50 * k + 7 * Math.sin(i + t / 1700)),
+      Math.floor(388 - (100 + (i % 7) * 15) * k),
+      (i % 3) + 1,
+      1 + (i % 2),
+    )
+  }
+  // Light travels across the small gemstone beside the title.
+  b.translate(316, 60)
+  b.globalAlpha = Math.max(0, Math.cos(t / 780)) ** 14
+  b.fillStyle = '#fff'
+  b.fillRect(-8, 0, 17, 1)
+  b.fillRect(0, -8, 1, 17)
+  b.restore()
+}
+function interior(t) {
+  if (!rooms.naturalWidth) return
+  const inn = s.room === 'inn'
+  const scene = inn ? 'inn' : 'clinic'
+  if (!rooms[scene]) {
+    const bg = document.createElement('canvas')
+    bg.width = 576
+    bg.height = 324
+    const context = bg.getContext('2d')
+    context.imageSmoothingQuality = 'high'
+    context.drawImage(rooms, 0, inn ? 629 : 0, 1254, 624, 0, 0, 576, 324)
+    rooms[scene] = bg
+  }
+  g.save()
+  g.imageSmoothingEnabled = false
+  g.drawImage(rooms[scene], 0, 0, 1152, 648)
+  g.globalCompositeOperation = 'screen'
+  if (inn) {
+    glow(575, 235, 188 + Math.sin(t / 143) * 18, '#ff803160')
+    for (let i = 0; i < 17; i++) {
+      let k = (t / 1650 + i / 17) % 1
+      g.globalAlpha = 1 - k
+      g.fillStyle = '#ffbd52'
+      g.fillRect(
+        530 + ((i * 53) % 94) + 7 * Math.sin(t / 480 + i),
+        258 - k * 103,
+        2,
+        4,
+      )
+    }
+  } else {
+    for (let x of [377, 820]) glow(x, 129, 162, '#ffe1a044')
+    glow(1110, 270, 56 + 4 * Math.sin(t / 230), '#ffae5070')
+  }
+  g.restore()
+  if (!door()) text('▼  Village', 576, 626, '#ffe5af', 16)
+}
+
+const castColors = {
+  3: ['#eac91b87', '#fff67a'],
+  2: ['#ff791998', '#ffb05a'],
+  1: ['#dc173b99', '#ff9580'],
+}
 function draw(t) {
   requestAnimationFrame(draw)
-  if (!s || !maps[s.map]?.naturalWidth) return
+  if (mode === 'title') return morning(t)
+  if (mode==='act' || !s || !maps[s.map]?.naturalWidth) return
   walkingFrame(t)
-  const W = outdoors[s.map]?.width ?? 1472,
-    H = outdoors[s.map]?.height ?? 828
+  const W = s.room ? 1152 : (outdoors[s.map]?.width ?? 1472),
+    H = s.room ? 648 : (outdoors[s.map]?.height ?? 828)
   let delta = 1 - Math.exp(-Math.min(t - previous, 120) / 43)
+  const dt = Math.min(0.12, (t - previous) / 1000)
   previous = t
   let q = coords(p, delta),
     snap = lastMap !== s.map
@@ -426,49 +766,147 @@ function draw(t) {
     (Math.max(0, Math.min(H - 648, q.y - (s.map === 3 ? 376 : 324))) - cam.y) *
     (snap ? 1 : delta * 0.54)
   g.save()
-  g.translate(-Math.round(cam.x), -Math.round(cam.y))
-  landscape(maps[s.map], q, t, W, H)
+  // Overlapping casts show the earliest hit.
+  const marked = new Map()
+  for (const e of s.foes) {
+    for (const z of e.warn || []) {
+      const key = z.x + ',' + z.y
+      const prev = marked.get(key)
+      if (
+        !prev ||
+        e.remaining < prev.e.remaining ||
+        (e.remaining === prev.e.remaining && prev.e.melee)
+      )
+        marked.set(key, { e, z })
+    }
+  }
+  view3d = window.gameWorld
+  let actors
+  if (view3d) {
+    if (s.room && !rooms.naturalWidth) {
+      g.restore()
+      return
+    }
+    actors = [p, ...s.foes, ...residents()]
+      .map((u) => actor(u, t, delta, true))
+      .filter(Boolean)
+    view3d.renderGame(
+      t,
+      dt,
+      s.room || s.map,
+      s.room ? rooms : maps[s.map],
+      q,
+      actors,
+      battle(),
+      marked.values(),
+    )
+    g.clearRect(0, 0, 1152, 648)
+    if (s.room && !door()) {
+      const exit = onMap(pos(9, 10))
+      text('▼ Village', exit.x, exit.y + 22, '#ffe5af', 16)
+    }
+  } else {
+    g.translate(-Math.round(cam.x), -Math.round(cam.y))
+    if (s.room) interior(still.matches ? 0 : t)
+    else landscape(maps[s.map], q, t, W, H)
+    if (s.map === 3 && !s.room) townDepth(q, false)
+  }
   if (settings.grid || aim || battle())
-    for (let y = 2; y <= (s.map === 3 ? 43 : 13); y++)
-      for (let x = Math.floor(cam.x / 64); x < (cam.x + 1152) / 64; x++)
+    for (let y = 2; y <= (s.map === 3 ? 44 : 13); y++)
+      for (
+        let x = view3d ? 0 : Math.floor(cam.x / 64);
+        x < (view3d ? 60 : (cam.x + 1152) / 64);
+        x++
+      )
         if (floor(x, y)) tile(pos(x, y), '#0d10230c', '#f7eedd30')
   if (aim) targets(aim).forEach((z) => tile(z, '#6afaff70', '#b6ffff'))
-  for (let e of s.foes)
-    if (e.warn)
-      for (let z of e.warn) {
-        tile(z, '#dc173b99', '#ff9580')
-        text('!', X(z), Y(z) + 7)
-      }
+  if (!view3d)
+    for (const { e, z } of marked.values())
+      tile(z, ...castColors[e.melee ? 1 : e.remaining])
   for (let z of s.drops) {
-    let x = X(z),
-      y = Y(z) + 3 * Math.sin(t / 300)
+    let x = onMap(z).x,
+      y = onMap(z).y + 3 * Math.sin(t / 300)
+    if (z.coin === true) {
+      if (s.drops.some((other) => other.b && same(z, other))) x += 21
+      glow(x, y, 25, '#ffbc3380')
+      // Stepped gold rim, inset face and a glint on the top edge.
+      for (const [color, left, top, width, height] of [
+        ['#512a24', -7, -10, 14, 20],
+        ['#512a24', -10, -7, 20, 14],
+        ['#d77c20', -5, -8, 10, 16],
+        ['#ffda58', -8, -5, 16, 10],
+        ['#ffda58', -5, -8, 10, 13],
+        ['#b5631d', -3, -5, 6, 10],
+        ['#fff5b8', -5, -8, 6, 3],
+        ['#fff5b8', -8, -5, 3, 4],
+      ]) {
+        g.fillStyle = color
+        g.fillRect(x + left, Math.round(y) + top, width, height)
+      }
+      continue
+    }
     glow(x, y, 35, colors[z.b.stat] + 'aa')
-    g.fillStyle = '#211533'
-    g.fillRect(x - 12, y - 12, 24, 24)
-    g.fillStyle = colors[z.b.stat]
-    g.fillRect(x - 10, y - 10, 20, 20)
-    g.fillStyle = '#fff8'
-    g.fillRect(x - 10, y - 10, 20, 4)
-    text('✦', x + 11, y - 8)
+    const width = Math.max(...z.b.cells.map((c) => c[0])) + 1
+    const height = Math.max(...z.b.cells.map((c) => c[1])) + 1
+    const size = Math.floor(36 / Math.max(width, height))
+    for (const [col, row] of z.b.cells) {
+      const left = Math.round(x + (col - width / 2) * size)
+      const top = Math.round(y + (row - height / 2) * size)
+      g.fillStyle = '#211533'
+      g.fillRect(left, top, size, size)
+      g.fillStyle = colors[z.b.stat]
+      g.fillRect(left + 1, top + 1, size - 2, size - 2)
+      g.fillStyle = '#fff9'
+      g.fillRect(left + 2, top + 1, size - 4, 2)
+      g.fillStyle = '#160e2866'
+      g.fillRect(left + 1, top + size - 4, size - 2, 3)
+    }
+    text('✦', x + (width * size) / 2, y - (height * size) / 2 + 5)
   }
   const exit = gate()
-  if ((!s.foes.length || s.map === 2) && (s.map === 2 || cam.y < 130))
+  if (
+    !s.room &&
+    (!s.foes.length || s.map === 2) &&
+    (s.map === 2 || cam.y < 130)
+  )
     text(
       s.map === 3 ? 'Castle road' : s.map === 2 ? '▶' : '▲',
-      X(exit),
-      Y(exit) + 7 * Math.sin(t / 400),
+      onMap(exit).x,
+      onMap(exit).y + 7 * Math.sin(t / 400),
       '#ffe097',
     )
-  if (s.map !== 3 && (battle() || aim || settings.grid))
+  if (
+    s.map !== 3 &&
+    !marked.has(p.x + ',' + p.y) &&
+    (battle() || aim || settings.grid)
+  )
     tile(p, '#fff0a21c', '#ffe89586')
-  ;[p, ...s.foes, ...residents()]
-    .sort((a, b) => a.y - b.y)
-    .forEach((u) => actor(u, t, delta))
+  if (view3d) {
+    for (const a of actors) {
+      const pt = view3d.project(a.x, a.y)
+      actorLabel(a.u, pt.x, pt.y - (a.u === p ? 10 : 18))
+    }
+  } else
+    [p, ...s.foes, ...residents()]
+      .sort((a, b) => a.y - b.y)
+      .forEach((u) => actor(u, t, delta))
+  if (s.map === 3 && !s.room) {
+    if (!view3d) {
+      townDepth(q, true)
+      drawVillageProps(q)
+    }
+    for (const house of Object.values(houses)) {
+      const x = onMap(house).x,
+        y = onMap(house).y - 78
+      if (far(p, house) < 9)
+        text('▼', x, y + 3 * Math.sin(t / 440), '#ffdf90', 17)
+    }
+  }
   fx = fx.filter((f) => t - f.time < (f.t ? 750 : 300))
   for (let f of fx) {
     let k = Math.max(0, (t - f.time) / (f.t ? 750 : 300)),
-      x = X(f),
-      y = Y(f)
+      x = onMap(f).x,
+      y = onMap(f).y
     g.globalAlpha = 1 - k
     if (f.t) text(f.t, x, y - 38 - k * 48, f.c, 27)
     else {
@@ -491,7 +929,7 @@ function draw(t) {
   }
   g.restore()
   // Near silhouettes and motes move faster than the floor.
-  if (s.map === 2) {
+  if (!view3d && s.map === 2) {
     g.save()
     for (let i = 0; i < 7; i++) {
       g.save()
