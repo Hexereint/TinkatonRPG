@@ -1,0 +1,18 @@
+{
+  "name": "Swampert Arena",
+  "profile": "core",
+  "id": "pool",
+  "tile": "mud",
+  "variants": [
+    "base"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/pool/map.json",
+  "size": [
+    23,
+    23
+  ],
+  "collision": "collision.json",
+  "freeCells": 486
+}

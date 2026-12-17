@@ -1,0 +1,13 @@
+{
+  "name": "Muddy Excavation",
+  "profile": "core",
+  "id": "dig",
+  "tile": "mud",
+  "variants": [
+    "blocked",
+    "cleared"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/dig/map.json"
+}

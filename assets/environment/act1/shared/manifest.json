@@ -1,0 +1,222 @@
+[
+  {
+    "name": "Orchard Road",
+    "profile": "road",
+    "id": "orchard",
+    "tile": "dirt",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 635,
+    "path": "assets/environment/act1/orchard/map.json"
+  },
+  {
+    "name": "Orangrove Village",
+    "profile": "town",
+    "id": "market",
+    "tile": "dirt",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 615,
+    "path": "assets/environment/act1/market/map.json"
+  },
+  {
+    "name": "Frostwood Trail",
+    "profile": "core",
+    "id": "pine",
+    "tile": "frost",
+    "variants": [
+      "17",
+      "83"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/pine/map.json"
+  },
+  {
+    "name": "Upper Hillside",
+    "profile": "town",
+    "id": "hill",
+    "tile": "frost",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 615,
+    "path": "assets/environment/act1/hill/map.json"
+  },
+  {
+    "name": "Muddy Excavation",
+    "profile": "core",
+    "id": "dig",
+    "tile": "mud",
+    "variants": [
+      "blocked",
+      "cleared"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/dig/map.json"
+  },
+  {
+    "name": "Swampert Arena",
+    "profile": "core",
+    "id": "pool",
+    "tile": "mud",
+    "variants": [
+      "base"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/pool/map.json",
+    "size": [
+      23,
+      23
+    ]
+  },
+  {
+    "name": "Old King's Road",
+    "profile": "road",
+    "id": "king",
+    "tile": "earth",
+    "variants": [
+      "17",
+      "83"
+    ],
+    "pitch": 0.69,
+    "distance": 635,
+    "path": "assets/environment/act1/king/map.json"
+  },
+  {
+    "name": "Bramblewood",
+    "profile": "road",
+    "id": "bramble",
+    "tile": "dirt",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 635,
+    "path": "assets/environment/act1/bramble/map.json"
+  },
+  {
+    "name": "Castle Outskirts",
+    "profile": "core",
+    "id": "walls",
+    "tile": "paving",
+    "variants": [
+      "base"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/walls/map.json"
+  },
+  {
+    "name": "Castle Ruins",
+    "profile": "town",
+    "id": "ruin",
+    "tile": "paving",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 615,
+    "path": "assets/environment/act1/ruin/map.json"
+  },
+  {
+    "name": "Inner Keep",
+    "profile": "core",
+    "id": "keep",
+    "tile": "paving",
+    "variants": [
+      "17",
+      "83"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/keep/map.json"
+  },
+  {
+    "name": "Bisharp Arena",
+    "profile": "core",
+    "id": "court",
+    "tile": "paving",
+    "variants": [
+      "base"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/court/map.json"
+  },
+  {
+    "name": "Willowbank Road",
+    "profile": "road",
+    "id": "willow",
+    "tile": "dirt",
+    "variants": [
+      "base"
+    ],
+    "pitch": 0.69,
+    "distance": 635,
+    "path": "assets/environment/act1/willow/map.json"
+  },
+  {
+    "name": "Willowbank Town",
+    "profile": "town",
+    "id": "mill",
+    "tile": "wood",
+    "variants": [
+      "still",
+      "flowing"
+    ],
+    "pitch": 0.69,
+    "distance": 615,
+    "path": "assets/environment/act1/mill/map.json"
+  },
+  {
+    "name": "Floodplain Marsh",
+    "profile": "core",
+    "id": "marsh",
+    "tile": "grass",
+    "variants": [
+      "17",
+      "83"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/marsh/map.json"
+  },
+  {
+    "name": "Ancient Sluice",
+    "profile": "core",
+    "id": "sluice",
+    "tile": "paving",
+    "variants": [
+      "still",
+      "flowing"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/sluice/map.json"
+  },
+  {
+    "name": "Dhelmise Arena",
+    "profile": "core",
+    "id": "gate",
+    "tile": "paving",
+    "variants": [
+      "still",
+      "flowing"
+    ],
+    "pitch": 1.26,
+    "distance": 685,
+    "path": "assets/environment/act1/gate/map.json",
+    "size": [
+      25,
+      17
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "Bisharp Arena",
+  "profile": "core",
+  "id": "court",
+  "tile": "paving",
+  "variants": [
+    "base"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/court/map.json"
+}

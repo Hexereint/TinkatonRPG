@@ -1,0 +1,13 @@
+{
+  "name": "Frostwood Trail",
+  "profile": "core",
+  "id": "pine",
+  "tile": "frost",
+  "variants": [
+    "17",
+    "83"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/pine/map.json"
+}

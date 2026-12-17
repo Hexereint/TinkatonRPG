@@ -1,0 +1,10 @@
+{
+  "id": "bisharp-throne-hall",
+  "boss": {"species": "Bisharp", "tile": [0, -3]},
+  "guards": [
+    {"id": "pawniard-west-front", "species": "Pawniard", "side": "west", "waiting": [-8, -2], "entry": [-6, -2]},
+    {"id": "pawniard-west-rear", "species": "Pawniard", "side": "west", "waiting": [-8, 2], "entry": [-6, 2]},
+    {"id": "pawniard-east-front", "species": "Pawniard", "side": "east", "waiting": [8, -2], "entry": [6, -2]},
+    {"id": "pawniard-east-rear", "species": "Pawniard", "side": "east", "waiting": [8, 2], "entry": [6, 2]}
+  ]
+}

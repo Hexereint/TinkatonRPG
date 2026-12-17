@@ -14,7 +14,17 @@
     <div id="toast"></div>
     <section id="overlay"></section>
   </main>
-  <script src="story/cast.js"></script>
-  <script src="story/game.js"></script>
-  <script src="story/render.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('review') === 'act1') {
+      document.querySelector('main').innerHTML = '<canvas hidden></canvas>'
+      import('./assets/environment/act1/shared/scene.mjs').catch(error => {
+        document.querySelector('main').textContent = error.message
+        console.error(error)
+      })
+    } else {
+      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/adventure.js"><\/script>')
+    }
+  </script>
+
+  <script type="module" src="village/scene.js"></script>
 </html>

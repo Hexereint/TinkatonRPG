@@ -1,0 +1,13 @@
+{
+  "name": "Old King's Road",
+  "profile": "road",
+  "id": "king",
+  "tile": "earth",
+  "variants": [
+    "17",
+    "83"
+  ],
+  "pitch": 0.69,
+  "distance": 635,
+  "path": "assets/environment/act1/king/map.json"
+}

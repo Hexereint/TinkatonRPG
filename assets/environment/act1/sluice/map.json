@@ -1,0 +1,13 @@
+{
+  "name": "Ancient Sluice",
+  "profile": "core",
+  "id": "sluice",
+  "tile": "paving",
+  "variants": [
+    "still",
+    "flowing"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/sluice/map.json"
+}

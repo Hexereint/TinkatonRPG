@@ -1,0 +1,13 @@
+{
+  "name": "Inner Keep",
+  "profile": "core",
+  "id": "keep",
+  "tile": "paving",
+  "variants": [
+    "17",
+    "83"
+  ],
+  "pitch": 1.26,
+  "distance": 685,
+  "path": "assets/environment/act1/keep/map.json"
+}

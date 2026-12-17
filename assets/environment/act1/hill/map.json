@@ -1,0 +1,12 @@
+{
+  "name": "Upper Hillside",
+  "profile": "town",
+  "id": "hill",
+  "tile": "frost",
+  "variants": [
+    "base"
+  ],
+  "pitch": 0.69,
+  "distance": 615,
+  "path": "assets/environment/act1/hill/map.json"
+}

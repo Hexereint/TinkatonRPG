@@ -1,0 +1,12 @@
+{
+  "name": "Willowbank Town",
+  "profile": "town",
+  "id": "mill",
+  "tile": "wood",
+  "variants": [
+    "base"
+  ],
+  "pitch": 0.69,
+  "distance": 615,
+  "path": "assets/environment/act1/mill/map.json"
+}
