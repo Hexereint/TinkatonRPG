@@ -1,8 +1,8 @@
 // A turn is the warning displayed before one committed player action.
 export const moves={
- Bisharp:{'Psycho Cut':[4,22],Slash:[3,27],'Crosscut Command':[7,12],Guillotine:[9,45]},
- Swampert:{'Muddy Water':[6,12],'Mud Bomb':[3,0],'Rock Slide':[4,15], // provisional CD
- 'Hammer Arm':[4,24],'Reckless Charge':[9,29]},
+ Bisharp:{'Psycho Cut':[6,22],Slash:[5,27],'Crosscut Command':[9,12],Guillotine:[11,45]},
+ Swampert:{'Muddy Water':[8,12],'Mud Bomb':[5,0],'Rock Slide':[6,15],
+ 'Hammer Arm':[6,24],'Reckless Charge':[11,29]},
  Dhelmise:{'Anchor Shot':[7,15],'Iron Head':[5,20],'Power Whip':[3,18],'Brutal Swing':[7,28]}
 }
 const add=([x,y],[a,b],i=1)=>[x+a*i,y+b*i]
