@@ -9,5 +9,9 @@
   ],
   "pitch": 0.69,
   "distance": 635,
-  "path": "assets/environment/act1/king/map.json"
+  "path": "assets/environment/act1/king/map.json",
+  "size": [
+    83,
+    35
+  ]
 }

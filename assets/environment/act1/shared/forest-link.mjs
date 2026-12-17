@@ -1,7 +1,7 @@
 import * as T from '../../../../village/three.module.min.js'
 // Scenery only. Both walkable maps and their boundary cells remain authoritative.
-export function forestLink(id,prop,floor,thaw,detailedFir=null){
- const west=id==='market',sign=west?-1:1,edge=west?660:300
+export function forestLink(id,prop,floor,thaw,detailedFir=null,halfWidth=12){
+ const west=id==='market',sign=west?-1:1,edge=west?660:halfWidth*24+12
  let seed=1357
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const X=t=>sign*(edge+t),center=t=>-Math.max(0,t)*.32+Math.sin(t*.027)*11

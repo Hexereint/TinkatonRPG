@@ -1,3 +1,4 @@
+import {hammerGlow} from './hammer-glow.mjs'
 import {lightMap} from './act-light.mjs'
 import * as T from './three.module.min.js'
 const clamp = T.MathUtils.clamp
@@ -937,9 +938,10 @@ const finish = new T.ShaderMaterial({
     ...uniforms,
     depth: { value: buffer.depthTexture },
     mapStyle:{value:false},battleOptics:{value:false},mapLight:{value:new T.Vector4()},shadeTint:{value:new T.Color()},sunTint:{value:new T.Color()},
-    actorDepth:{value:new Float32Array(24)},solar:{value:new T.Vector3()},fxQuality:{value:0},flowClock:{value:0},riverFx:{value:false},
+    dockFocus:{value:false},actorDepth:{value:new Float32Array(24)},solar:{value:new T.Vector3()},fxQuality:{value:0},flowClock:{value:0},riverFx:{value:false},
     inverseVP:{value:new T.Matrix4()},forwardVP:{value:new T.Matrix4()},
     lightVP:{value:new T.Matrix4()},sunDepth:{value:null},eyePos:{value:new T.Vector3()},
+    dungeonFog:{value:false},seenTiles:{value:null},sightBounds:{value:new T.Vector4()},sightActors:{value:Array.from({length:4},()=>new T.Vector4())},
     light: { value: bloom.texture },
     planes: { value: new T.Vector2(camera.near, camera.far) },
     focus: { value: dist - 54 },
@@ -948,13 +950,14 @@ const finish = new T.ShaderMaterial({
  varying vec2 v;uniform sampler2D frame,depth,light;
  uniform vec2 px,planes;uniform float focus;uniform vec3 lens;
  uniform float flowClock;
- uniform bool mapStyle,battleOptics;
+ uniform bool mapStyle,battleOptics,dockFocus;
  uniform vec4 mapLight;
  uniform vec3 shadeTint,sunTint;
  uniform int fxQuality;uniform vec3 solar;uniform float actorDepth[24];
  uniform bool riverFx;
  uniform mat4 inverseVP,forwardVP,lightVP;
- uniform sampler2D sunDepth;
+ uniform sampler2D sunDepth,seenTiles;
+ uniform vec4 sightBounds,sightActors[4];uniform bool dungeonFog;
  uniform vec3 eyePos;
  #include <packing>
  vec3 unprojectPoint(vec2 uv,float d){
@@ -1028,7 +1031,7 @@ const finish = new T.ShaderMaterial({
   if(abs(texture2D(depth,v+vec2(0.,px.y)).x-z)<.00000018||abs(texture2D(depth,v-vec2(0.,px.y)).x-z)<.00000018)for(int j=0;j<24;j++)if(abs(distanceZ-actorDepth[j])<.023){subject=true;break;}
   float off=distanceZ-focus;
   if(battleOptics)off*=.57;
-  blur=subject?0.:(fxQuality==2?10.:5.)*smoothstep(42.,147.,abs(off)*(off<0.?1.3:1.));
+  blur=subject?0.:(fxQuality==2?(dockFocus?8.5:10.):5.)*smoothstep(dockFocus?34.:42.,dockFocus?146.:147.,abs(off)*(off<0.?1.3:1.));
  }
  float dofWeight=1.;
  vec3 c=texture2D(frame,v).rgb;
@@ -1040,7 +1043,7 @@ const finish = new T.ShaderMaterial({
  if(blur>.1){
   vec2 tap=v+delta*blur;
   float tapZ=planes.x*planes.y/mix(planes.y,planes.x,texture2D(depth,tap).x);
-  float w=fxQuality>0?1.-smoothstep(14.,66.,abs(distanceZ-tapZ)):1.;
+  float w=fxQuality>0?1.-smoothstep(dockFocus?25.:14.,dockFocus?86.:66.,abs(distanceZ-tapZ)):1.;
   c+=texture2D(frame,tap).rgb*w;dofWeight+=w;
  }
  glow+=texture2D(light,v+delta*18.).rgb;
@@ -1054,7 +1057,7 @@ const finish = new T.ShaderMaterial({
    float f=float(j),phi=f*2.4+1.03;
    vec2 tap=v+px*vec2(cos(phi),sin(phi))*sqrt(f/12.)*blur;
    float tapZ=planes.x*planes.y/mix(planes.y,planes.x,texture2D(depth,tap).x);
-   float w=1.-smoothstep(14.,66.,abs(distanceZ-tapZ));
+   float w=1.-smoothstep(dockFocus?25.:14.,dockFocus?86.:66.,abs(distanceZ-tapZ));
    c+=texture2D(frame,tap).rgb*w;dofWeight+=w;
   }
  }
@@ -1164,6 +1167,20 @@ const finish = new T.ShaderMaterial({
   c*=1.0-lens.z*dot(p,p);
   c+=vec3(.006,.004,.013);
  }
+ // Visibility must apply after bloom and DOF, so neither can reveal a
+ // distant sprite or floor cell hidden by darkness or a solid corner.
+ if(dungeonFog&&z<.99999){
+  vec2 q=(unprojectPoint(v,z).xz/24.+sightBounds.xy+.5)/sightBounds.zw;
+  float visibility=0.;
+  if(all(greaterThanEqual(q,vec2(0.)))&&all(lessThanEqual(q,vec2(1.))))visibility=texture2D(seenTiles,q).r;
+  // Only the visible party cel at its actual camera depth bypasses the mask.
+  // This preserves a hammer overhanging a wall without exposing the floor there.
+  for(int j=0;j<4;j++){
+   vec4 a=sightActors[j];
+   if(a.w>.5&&abs(distanceZ-a.z)<.14&&all(lessThan(abs(v-a.xy),vec2(.085,.14))))visibility=1.;
+  }
+  c=mix(vec3(.00045,.00037,.00088),c,smoothstep(.05,.81,visibility));
+ }
  // Filmic shoulder, followed by the display transfer function.
  c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
  gl_FragColor=vec4(c,1.);
@@ -1272,6 +1289,24 @@ function composite(world = scene, view = camera) {
   u.fxQuality.value=0
   u.mapStyle.value=lightRig?.id!=null
   u.battleOptics.value=!!lightRig?.combat
+  u.dockFocus.value=!!lightRig?.dockFocus
+  const fog=world.userData.dungeonVisibility
+  u.dungeonFog.value=!!fog
+  u.seenTiles.value=fog?.texture??null
+  if(fog){
+   u.sightBounds.value.set(fog.w,fog.d,2*fog.w+1,2*fog.d+1)
+   const actorPoint=new T.Vector3()
+   u.sightActors.value.forEach((out,i)=>{
+    const o=fog.subjects?.[i]
+    if(!o){out.set(0,0,0,0);return}
+    o.getWorldPosition(actorPoint)
+    const depth=-actorPoint.clone().applyMatrix4(view.matrixWorldInverse).z
+    const uv=actorPoint.project(view)
+    out.set((uv.x+1)*.5,(uv.y+1)*.5,depth,1)
+   })
+   u.forwardVP.value.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)
+   u.inverseVP.value.copy(u.forwardVP.value).invert()
+  }
   if(lightRig?.quality && lightRig.sun.shadow.map && renderer.capabilities.isWebGL2){
    u.fxQuality.value=lightRig.quality
    u.solar.value.copy(lightRig.sun.position).normalize()
@@ -1286,8 +1321,10 @@ function composite(world = scene, view = camera) {
     u.focus.value=planeDepth(lightRig.subject)
     u.actorDepth.value[0]=u.focus.value
     let j=1
-    for(const o of lightRig.protected||[])if(o.visible&&o!==lightRig.subject&&j<24)u.actorDepth.value[j++]=planeDepth(o)
-    for(const o of world.children)if(o.isSprite&&o.visible&&j<24)u.actorDepth.value[j++]=planeDepth(o)
+    if(!lightRig.dockFocus){
+     for(const o of lightRig.protected||[])if(o.visible&&o!==lightRig.subject&&j<24)u.actorDepth.value[j++]=planeDepth(o)
+     for(const o of world.children)if(o.isSprite&&o.visible&&j<24)u.actorDepth.value[j++]=planeDepth(o)
+    }
    }
    u.flowClock.value=lightRig.seconds||0
    u.riverFx.value=lightRig.river
@@ -1591,7 +1628,7 @@ function earlyLighting(world,key){
   source.shadow.normalBias=.45
   world.traverse(o=>{if(o.isMesh&&o.material?.isMeshStandardMaterial)o.receiveShadow=true})
  }
- if(world.userData.lamp)world.userData.lamp.intensity=key===4?3680:4240
+ hammerGlow(world,key,world.userData.lamp)
  return rig
 }
 function buildArea(key, image) {
@@ -1868,7 +1905,8 @@ function spriteSlot() {
   )
   contact.rotation.x = -Math.PI / 2
   party.add(o, contact)
-  return { o, contact, textures: new Map() }
+  return { o, contact, textures: new Map(), flat:o.material,
+    lit:new T.MeshLambertMaterial({alphaTest:.45,emissive:0x20192d,emissiveIntensity:.21}) }
 }
 // Ground decals depth-test against actors, including the hammer.
 const marks = [],
@@ -1982,12 +2020,14 @@ function renderGame(
     ripple.map.rotation = t * 0.00008
     river.map.offset.x = t * 0.000027
     spray(t)
-  } else if (scene.userData.lamp)
-    scene.userData.lamp.position.set(footPos.x, 47, footPos.z + 6)
+  }
   up.set(0, 1, 0).applyQuaternion(camera.quaternion)
-  actors.forEach(({ x, y, w, h, im, f, row, hurt }, i) => {
-    const { o, contact, textures } = (slots[i] ??= spriteSlot())
-    o.castShadow = road
+  actors.forEach(({ x, y, w, h, im, f, row, hurt, hostile }, i) => {
+    const { o, contact, textures,flat,lit } = (slots[i] ??= spriteSlot())
+    o.castShadow = road || hostile
+    o.receiveShadow = !!hostile
+    o.userData.fieldEnemy=!!hostile
+    o.material=hostile?lit:flat
     o.visible = contact.visible = !!im.naturalWidth
     if (!o.visible) return
     let map = textures.get(im)
@@ -2019,8 +2059,20 @@ function renderGame(
   })
   for (let i = actors.length; i < slots.length; i++)
     slots[i].o.visible = slots[i].contact.visible = false
-  rig.protected=slots.slice(0,actors.length).map(item=>item.o)
-  rig.subject=rig.protected[0]
+  const sprites=slots.slice(0,actors.length).map(item=>item.o)
+  rig.protected=sprites.filter(o=>!o.userData.fieldEnemy)
+  rig.subject=sprites[0]
+  hammerGlow(scene,key,scene.userData.lamp).update(rig.subject)
+  // Repaint the existing key shadow as enemies move or change native cels.
+  // Share the key map and bound refresh cadence; never allocate one per enemy.
+  if(t-(scene.userData.enemyShadowTick??-Infinity)>82){
+   const signature=actors.filter(a=>a.hostile).map(a=>[a.x,a.y,a.f,a.row,a.w,a.h].join(',')).join(';')
+   if(signature!==scene.userData.enemyShadowSignature){
+    scene.userData.enemyShadowSignature=signature
+    scene.userData.enemyShadowTick=t
+    renderer.shadowMap.needsUpdate=true
+   }
+  }
   composite()
   return renderer.domElement
 }

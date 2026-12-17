@@ -722,3 +722,39 @@ kbd {
 .roster p {
   margin: 0.4cqw 0;
 }
+
+/* Top-right map, above the scene but hidden with the ordinary gameplay HUD. */
+#minimap {
+  position: absolute;
+  z-index: 43;
+  pointer-events: none;
+  top: 2.5%;
+  right: 1.5%;
+  width: 13.6cqw;
+  margin: 0;
+  padding: .42cqw .48cqw .34cqw;
+  background: #101326f5;
+  border: 1px solid #c09a63;
+  box-shadow: 0 .25cqw .6cqw #07071599, inset 0 0 0 1px #342c3c;
+  font: 1.08cqw/1 Jersey10, monospace;
+  color: #fff2ce;
+}
+#hud[hidden] ~ #minimap { display: none; }
+#minimap header, #minimap footer { display: flex; justify-content: space-between; gap: .28cqw; }
+#minimap header { letter-spacing: .035em; margin-bottom: .25cqw; }
+#minimap footer { margin-top: .28cqw; }
+#minimap canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #455269;
+  image-rendering: pixelated;
+}
+#minimap .map-player { color: #ffda88; }
+#minimap .map-exit { color: #8be8c2; }
+#hud .goal { right: 15.7%; max-width: 18.8cqw; }
+@media (max-width: 680px) {
+  #minimap { width: 16cqw; font-size: 1.48cqw; }
+  #hud .goal { right: 18.1%; max-width: 17cqw; }
+}

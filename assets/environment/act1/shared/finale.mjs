@@ -1,4 +1,5 @@
 import * as T from '../../../../village/three.module.min.js'
+import {hammerGlow} from '../../../../village/hammer-glow.mjs'
 import {lightMap} from '../../../../village/act-light.mjs'
 import {renderer,reviewFrame} from '../../../../village/scene.js'
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -92,6 +93,7 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
     for(const {contact,actor} of scene.userData.daylight.extras||[]){
      contact.position.set(actor.position.x,.49,actor.position.z);contact.visible=actor.visible&&!sink
     }
+    scene.userData.hammerGlow?.update(player)
     reviewFrame(scene,camera,distance)
     document.body.dataset.cut=flow?'flowing':sink?'sink':k?'retreat':cel===0?'collapsed':'recover'
     if(flow&&!flowing){flowing=true;done()}
@@ -105,6 +107,7 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
   const sun=new T.DirectionalLight(0xffdc9d,2);sun.position.set(-160,210,80);river.add(sun)
   const rig=lightMap(river,'ferry',sun,river.children.find(o=>o.isHemisphereLight))
   rig.quality=scene.userData.daylight.quality
+  const boatHammer=hammerGlow(river,'ferry')
   sun.castShadow=true;river.add(sun.target)
   Object.assign(sun.shadow.camera,{left:-395,right:395,top:320,bottom:-320,near:2,far:950})
   sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.4
@@ -169,6 +172,7 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
    sun.target.position.x=boat.position.x;sun.position.set(boat.position.x-275,255,-102)
    rig.seconds=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t
    renderer.shadowMap.needsUpdate=true
+   boatHammer.update(riders[1].rider,14)
    reviewFrame(river,cam,480)
    if(progress>.8&&!started){started=true;done()}
   })

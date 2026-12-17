@@ -11,6 +11,9 @@ After Torkoal, walk through the north fork in Cloverbridge. Take the west path t
 
 ## Controls
 
+- In Act 1 with recruited companions, press Tab to control the next living member. The camera, mouse aim, HUD and skills follow that member. Tab costs no turn. Press Shift to switch between Follow and Team movement. Tab still navigates menus.
+- In Muddy Excavation, clear all three groups to reach the western boss exit. You can go back east to Upper Hillside between encounters.
+
 - Hold WASD to walk smoothly outside combat. When a foe engages, movement stops. Press once per tile in combat. Combine two movement keys (such as W + D) for one diagonal step. Aim in eight directions with the mouse.
 - F talks to a nearby resident. Click or press Enter or Space to advance text.
 - Look for gold arrows at the clinic and The Copper Cup. Walk north through a marked door or press F on the threshold. Return through the south center of the room.
@@ -34,3 +37,21 @@ The orchard and Act 2 unlocks are beyond this chapter. After completing the prol
 ## Rendering
 
 Edit roadLook in village/scene.js to tune Clover Road. Motion-reduction preferences freeze the wind, cloud lighting and waterfall animation. Three.js and its license ship in village/ and the game requires no external asset service.
+
+## Act 1 expeditions
+
+Old King's Road, Frostwood, Muddy Excavation, Inner Keep and Floodplain Marsh are repeatable sources of XP and loot. Walk over a pixel-art chest to open it. The chest stays open for the rest of the run. Chests are tucked into side passages and roll consumables, berries, Plate Fragments, and eligible held items. No encounter or chest pays twice in the same run. The quest exit only checks its story patrols, so you do not need to sweep every room to advance. You can leave an unfinished expedition and return to the same seed and remaining patrols. Clearing all patrols and leaving readies a new layout on your next entry.
+
+The walking grid is always on in procedural dungeons. In very dark passages you can only see the floor within sight of the hammer or a visible torch. Watch the next tile at blind corners: a wild Bisharp can mark it red for a normal strike on your next action. You can wait for the strike to pass or step clear. The Bisharp boss encounter is unchanged.
+
+Dungeon chests now contain seeded random loot. Their colors indicate roll counts: bronze two, silver three, gold four or five. Open Inventory (I) to aim and use consumables; invalid targets do not spend them. One held item per Pokémon can be equipped outside battle after Dhelmise. See [Dungeon loot](DUNGEON-LOOT.md) for rates and rules.
+
+### Minimap
+
+The top-right minimap shows walkable ground, the controlled Pokémon in gold, living followers in lavender, and crossings in mint (amber when locked). In procedural areas it charts only floor seen on this expedition, using the same light-limited visibility as gameplay in dark areas. Explored tiles persist with that run. A Revealing Lens uncovers the full layout, never enemies or loot. The minimap stays hidden during menus and cutscenes.
+
+### Fragment Remolding
+
+All remolding blacksmiths use the same Fragment Remolding screen. Visit Drednaw in Willowbank or Torkoal in Cloverbridge to open it. Choose 5 → 3 or 10 → 6, select a tier, then pick the exact batch size from the loose Fragment tray. Click a piece on the anvil to remove it before committing. Arrows or Tab move focus; Enter or Space activates the focused control. On touch, tap the cards and buttons.
+
+Only the selected loose pieces are consumed. Fitted pieces stay in the hammer, no coins are charged, and the new pieces keep the input tier. Shapes and stats are rolled, with fed shapes less likely to reappear. The finished pieces are shown on the results panel and go straight to the inventory.

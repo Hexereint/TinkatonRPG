@@ -1,0 +1,69 @@
+import {cornerPosts} from './dungeon-sight.mjs'
+export const expeditionIds=['king','pine','dig','keep','marsh']
+export const isExpedition=id=>expeditionIds.includes(id)
+const tables={
+ king:[[['Nuzleaf'],['Beedrill']],[['Nuzleaf'],['Beedrill']],[['Nuzleaf'],['Beedrill']]],
+ pine:[[['Marshtomp']],[['Mudkip']]],
+ keep:[[['Pawniard','Durant'],['Pawniard','Ariados']],[['Durant'],['Pawniard']],[['Pawniard','Durant'],['Pawniard','Beedrill']],[['Durant'],['Ariados']],[['Pawniard'],['Durant','Ariados']]],
+ marsh:[[['Poliwhirl','Wooper'],['Poliwhirl','Poliwag']],[['Barboach'],['Wooper']],[['Wooper','Whiscash'],['Poliwag','Mudkip']],[['Poliwhirl'],['Marshtomp']]]
+}
+const layoutNumber=seed=>Math.max(1,Math.min(999999,Math.trunc(Number(seed))||17))
+export function openRun(act,id,randomSeed){
+ const flags=act.flags,layouts=act.layouts??={},runs=act.runs??={}
+ let r=runs[id]
+ if(r?.departed&&r.complete){
+  const candidate=layoutNumber(randomSeed())
+  r=runs[id]={number:r.number+1,seed:candidate===r.seed?candidate%999999+1:candidate,won:[],loot:[],complete:false,departed:false}
+ }else if(!r){
+  const seed=layoutNumber(layouts[id]??((id==='pine'&&act.at)?17:randomSeed()))
+  // Saves from before repeatable runs keep permanent quest status.
+  const won=flags[id]?[]:id==='dig'?[0,1,2].filter(i=>flags['excavation'+i]):id==='pine'?[0,1].filter(i=>flags['frostwood'+i]):[]
+  r=runs[id]={number:flags[id]?2:1,seed,won,loot:[],complete:false,departed:false}
+ }
+ layouts[id]=String(r.seed)
+ return r
+}
+export function applyVictory(act,id,run,index,count){
+ if(run.won.includes(index))return null
+ run.won.push(index)
+ run.complete=run.won.length>=count
+ const f=act.flags,first=run.number===1
+ // Keep original story rewards and quest flags separate from run rewards.
+ if(id==='dig'&&first&&!f['excavation'+index]){
+  f['excavation'+index]=true
+  if(run.complete)f.dig=true
+  return {xp:100,story:true,label:'Gallery clear'}
+ }
+ if(id==='pine'&&first){
+  f['frostwood'+index]=true
+  if(run.complete&&!f.pine){f.pine=true;return {xp:100,story:true,label:'Route clear'}}
+  return {xp:0,story:true,label:'Patrol clear'}
+ }
+ if(first&&index===0&&!f[id]){
+  f[id]=true
+  return {xp:100,story:true,label:'Route clear'}
+ }
+ const xp={king:16,pine:24,dig:32,keep:34,marsh:40}[id]
+ return {xp,story:false,label:run.complete?'Expedition cleared':'Patrol clear'}
+}
+function randomIndex(seed,index,max){
+ let n=Math.imul(seed^(index+1),0x45d9f3b)
+ n=Math.imul(n^(n>>>16),0x45d9f3b)
+ return ((n^(n>>>16))>>>0)%max
+}
+export function campsFor(id,d,run,legacy){
+ if(id==='dig')return d.groups
+ const positions=id==='pine'?[d.centers[0],d.centers[2]]:
+  id==='king'?[d.centers[1],d.centers[0],d.centers[2]]:d.centers
+ const ambush=id==='keep'?cornerPosts(d,positions[2],[
+  ...positions.filter((_,i)=>i!==2),...d.caches
+  ])[0]:null
+ return positions.map(([x,z],i)=>{
+  // One optional wild Bisharp, never the story boss or the gate patrol.
+  if(i===2&&ambush)return {x:ambush.den[0],z:ambush.den[1],names:['Bisharp'],ambush}
+  const choices=tables[id][i]
+  const names=run.number===1&&i===0&&id==='king'&&choices.some(x=>x.includes(legacy))?[legacy]:
+   choices[randomIndex(run.seed,i,choices.length)]
+  return {x,z,names}
+ })
+}

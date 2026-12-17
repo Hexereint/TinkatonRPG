@@ -13,8 +13,12 @@ import * as T from '../../../../village/three.module.min.js'
 import { palaceArchitecture, palaceStone, palaceLight, palaceGround } from '../palace/architecture.mjs'
 import { bakePalaceIrradiance, updatePracticalFlicker } from '../palace/indirect-light.mjs'
 import { hammerRoad } from '../palace/hammer-road.mjs'
+import {hammerGlow} from '../../../../village/hammer-glow.mjs'
+import {chestStage} from './treasure-chest.mjs'
+import {darkVisible,isAmbush,lineOfSight} from './dungeon-sight.mjs'
 import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
 import { willowbankLight, willowbankBoard, setupWillowbank } from '../willowbank/willowbank.mjs'
+import { environmentSpriteShadows } from './sprite-shadows.mjs'
 import { installReveal, renderer, reviewFrame, qualityLevel } from '../../../../village/scene.js'
 const asset = path => new URL(path, import.meta.url)
 const main = document.querySelector('main')
@@ -166,14 +170,23 @@ function rail(x,z){
  box(x,11,z,48,4,4,wood)
  box(x-23,0,z,5,21,6,wood)
 }
-import {generate} from './layout.mjs'
-const network=variants[0]==='17'?generate(seed,id):null
+import {buildDungeon} from './layout.mjs'
+import {excavation} from './excavation.mjs'
+const mine=id==='dig'?excavation(+params.get('layout')||17,state==='cleared'):null
+const dungeon=mine||(procedural?buildDungeon(seed,id):null)
+const network=dungeon?.cells
+const edgeX=dungeon?.w??12,edgeZ=dungeon?.d??6
+if(dungeon){
+ Object.assign(sun.shadow.camera,{left:-1490,right:1490,top:1140,bottom:-1140,far:2280})
+ sun.shadow.camera.updateProjectionMatrix()
+}
 // Non-walkable road scenery. Keep the collision field and procedural RNG intact.
 function continuation(x,z){
  if(id==='orchard')return z>6&&Math.abs(x-7-Math.round((z-6)*.35))<=1
- if(id!=='king'||Math.abs(x)<=12)return false
- const i=Math.abs(x)-12
- return Math.abs(z-Math.round(Math.sign(x)*Math.sin(i*.23)*1.5))<=1
+ if(!dungeon)return false
+ if(mine&&state==='cleared'&&z< -edgeZ)return Math.abs(x)<=1&&z> -edgeZ-8
+ const i=Math.abs(x)-edgeX
+ return i>0&&i<(id==='marsh'?7:14)&&Math.abs(z-(id==='king'?Math.round(Math.sign(x)*Math.sin(i*.23)*1.5):0))<=1
 }
 const village=id==='market'
 const compareShop=village&&params.has('shop')
@@ -237,7 +250,7 @@ if(compareShop){
   }
  }
 }
-const extent=village?27:12
+const extent=village?27:edgeX
 const farms=[[-16,-17],[9,-19],[19,12],[-11,18]]
 const groves=[]
 for(const row of [-23,-18,-13,-8,-4,5,10,15,21,25]){
@@ -315,7 +328,32 @@ function surface(index){
  return new T.MeshStandardMaterial({map:tex})
 }
 const ground=new T.MeshStandardMaterial({map:road,color:id==='marsh'?0x88b878:id==='king'?0x9aa96e:tile==='mud'?0xa38369:0xf0e7da})
+// Chunk geometry by material so larger levels don't add a draw call per tile.
+const groundBatches=new Map()
+function addGround(x,z,mat,terrain){
+ const k=[Math.floor(x/240),Math.floor(z/240),mat.id].join()
+ let batch=groundBatches.get(k)
+ if(!batch){batch={mat,xyz:[],uv:[],normal:[],indices:[]};groundBatches.set(k,batch)}
+ const base=batch.xyz.length/3
+ for(const [dx,dz] of [[-12,-12],[12,-12],[-12,12],[12,12]]){
+  batch.xyz.push(x+dx,0,z+dz);batch.normal.push(0,1,0)
+  batch.uv.push(terrain ? .5+(x+dx)/2740 : (dx+12)/24,terrain ? .62+.285*Math.sin((z+dz)/246*1.9) : (12-dz)/24)
+ }
+ batch.indices.push(base,base+2,base+1,base+2,base+3,base+1)
+}
+function flushGround(){
+ for(const {mat,xyz,normal,uv,indices} of groundBatches.values()){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  geo.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setIndex(indices)
+  const mesh=new T.Mesh(geo,mat);mesh.receiveShadow=true;mesh.name='Dungeon floor batch';scene.add(mesh)
+ }
+ groundBatches.clear()
+}
 function earth(x,z){
+ if(dungeon)return addGround(x,z,ground,true)
  const mesh=floor(x,z,0,ground)
  mesh.geometry=plane.clone()
  const uv=mesh.geometry.attributes.uv
@@ -353,9 +391,10 @@ surfaceMap.colorSpace=T.SRGBColorSpace
 surfaceMap.wrapS=surfaceMap.wrapT=T.RepeatWrapping
 surfaceMap.repeat.set(5,5)
 const water=new T.MeshStandardMaterial({map:surfaceMap,color:id==='pool'?0x60432e:0x235363,roughness:.28})
-if(id!=='mill')floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}),1600,1200)
+if(id!=='mill')floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}),dungeon?4200:1600,dungeon?2250:1200)
 const horizon=new T.Mesh(new T.PlaneGeometry(1600,310),new T.MeshBasicMaterial({map:back}))
-horizon.position.set(0,134,village?-1050:-335)
+horizon.position.set(0,134,village?-1050:dungeon?-edgeZ*24-230:-335)
+if(dungeon)horizon.scale.x=2.6
 if(village){
  horizon.scale.x=2
  // One ground draw call. Tint the painted road to separate planting beds and lanes.
@@ -473,19 +512,20 @@ if(village){
   rail(i*24,side*663)
  }
  for(const side of [-1,1])for(const z of [-46,46]){
-  const postX=side<0?-605:644,postZ=side<0?z*1.46:z
+  const postX=side<0?-605:644,postZ=z*1.65
   box(postX,0,postZ,7,56,7,wood)
   lantern(postX,54,postZ)
  }
 }
-if(village||id==='pine')forestLink(id,prop,floor,params.get('irrigation')==='restored',id==='pine'?(x,z,s)=>trailFirs.push([x,z,s]):null)
+if(village||id==='pine')forestLink(id,prop,floor,params.get('irrigation')==='restored',id==='pine'?(x,z,s)=>trailFirs.push([x,z,s]):null,edgeX)
 if(!village&&!palace) scene.add(horizon)
 let palaceTerrain=null
 if(palace){
  const surface=palaceGround(id,path)
  palaceTerrain={surface,mesh:floor(0,surface.z,-.12,surface.material,surface.w,surface.d)}
 }
-if(!village) for(let z=-(id==='mill'?WILLOW_HALF_DEPTH:14);z<=(id==='mill'?WILLOW_HALF_DEPTH:14);z++)for(let x=-24;x<=24;x++){
+const paintX=dungeon?edgeX+12:24,paintZ=dungeon?edgeZ+8:id==='mill'?WILLOW_HALF_DEPTH:14
+if(!village)for(let z=-paintZ;z<=paintZ;z++)for(let x=-paintX;x<=paintX;x++){
  const u=x*24,v=z*24
  if(continuation(x,z)){
   earth(u,v)
@@ -493,26 +533,31 @@ if(!village) for(let z=-(id==='mill'?WILLOW_HALF_DEPTH:14);z<=(id==='mill'?WILLO
  }
  if(path(x,z)){
   if(palace)continue
-  if(tile==='wood'||tile==='paving')floor(u,v,0,materials[Math.floor(random()*4)])
+  if(tile==='wood'||tile==='paving'){
+   const mat=materials[Math.floor(random()*4)]
+   if(dungeon)addGround(u,v,mat,false)
+   else floor(u,v,0,mat)
+  }
   else earth(u,v)
   if(id!=='mill')for(const [dx,dz] of [[0,1],[0,-1],[-1,0],[1,0]])if(!path(x+dx,z+dz)&&!continuation(x+dx,z+dz)){
-   if(id==="pine"&&x===12&&dx===1&&Math.abs(z)<=1)continue
+   if(id==="pine"&&x===edgeX&&dx===1&&Math.abs(z)<=1)continue
    if(!(id==="pine"&&x>=9&&dz&&Math.abs(z)===1))box(u+dx*11,-4,v+dz*11,dx?3:24,5,dz?3:24,tile==='wood'?wood:stone)
    if(!castle&&!wet)for(let j=0;j<6;j++)prop('rock',u+dx*12+dz*(random()-.5)*24,0,v+dz*12+dx*(random()-.5)*24,4,random()*6,4,cold?0x929f9e:0x87702e)
   }
   continue
  }
- if(Math.abs(x)>19||Math.abs(z)>10)continue
+ if(Math.abs(x)>(dungeon?edgeX+5:19)||Math.abs(z)>(dungeon?edgeZ+5:10))continue
  if(castle){
   if(palace)continue
   if(random()<.31)box(u,-2,v,15+random()*14,random()*11+4,22,stone,random()*1.4)
  }else if(wet){
-  if(id==='marsh'&&random()<.34)for(let j=0;j<12;j++)box(u+random()*13,-2,v+random()*11,1,8+random()*21,1,j%2?0x788341:0xb8a56a,0,random()-.5)
- }else if(tile==='mud'){
+  if(id==='marsh'&&random()<.24)for(let j=0;j<12;j++)box(u+random()*13,-2,v+random()*11,1,8+random()*21,1,j%2?0x788341:0xb8a56a,0,random()-.5)
+ }else if(tile==='mud'&&(!mine||random()<.61)){
   prop('rock',u,-5,v,33,10+random()*28,35,random()<.35?0x996e4c:0x684c40,random())
- }else if(random()<.14&&(Math.abs(z)>5||z< -3)&&!(id==="market"&&Math.abs(x)<10&&z<0)&&Math.abs(x)>2)tree(u,v,.65+random()*.55)
+ }else if(tile!=='mud'&&random()<(dungeon?.085:.14)&&(dungeon||Math.abs(z)>5||z< -3)&&!(id==="market"&&Math.abs(x)<10&&z<0)&&Math.abs(x)>2)tree(u,v,.65+random()*.55)
 }
 
+if(dungeon)flushGround()
 if(id==='market'){
  if(!orchardShop) house(-149,-142,0x923e28)
  house(145,-140,id==='mill'?0x345563:0x826535)
@@ -540,7 +585,7 @@ if(id==='willow')for(let i=-4;i<=4;i++){
  prop('rock',i*70,-8,-143,93,15,64,0x536638)
 }
 if(id==="hill")for(let j=0;j<10;j++)prop("pine",-41+random()*82,0,-115+random()*21,19,25+random()*49,17,0xceeaff)
-if(id==='dig'&&state==='blocked')for(let j=0;j<30;j++)prop('rock',random()*62-31,0,-120+random()*12,22,14+random()*28,22,j%3?stone:0x99cdda)
+if(id==='dig'&&state==='blocked')for(let j=0;j<30;j++)prop('rock',random()*62-31,0,(mine?(-edgeZ+2)*24:-120)+random()*12,22,14+random()*28,22,j%3?stone:0x99cdda)
 if(id==='pool')for(const side of [-1,1])for(let i=-12;i<=12;i++){
  for(const [u,v] of [[side*294,i*24],[i*24,side*294]])prop('rock',u,-6,v,35,random()*35+12,35,0x755448)
 }
@@ -559,7 +604,7 @@ if(castle&&!palace){
 if(id==='king'){
  const savedRandom=n
  for(const side of [-1,1])for(let i=1;i<=11;i++){
-  const x=side*24*(12+i),z=24*Math.round(side*Math.sin(i*.23)*1.5)
+  const x=side*24*(edgeX+i),z=24*Math.round(side*Math.sin(i*.23)*1.5)
   for(const bank of [-1,1]){
    prop('rock',x,-4,z+bank*48,21,9+random()*10,19,0x494b46)
    if(i%3===1)tree(x,z+bank*(91+random()*31),.84)
@@ -569,7 +614,7 @@ if(id==='king'){
  n=savedRandom
  for(const [q,b,sz] of [[-5,0,1.27],[5,-2,1.24],[-5,-4,1.19],[6,3,1.38],[-6,4,1.27],[2,-7,1.12],[-3,-7,1.24],[7,-5,1.19],[-7,-6,1.18]]){
   let a=q
-  while(path(a,b)&&Math.abs(a)<11)a+=Math.sign(a)
+  while(path(a,b)&&Math.abs(a)<edgeX-1)a+=Math.sign(a)
   if(!path(a,b)){
    const x=a*24-5*Math.sign(a),z=b*24
    prop('pole',x,-.5,z,10*sz,63*sz,10*sz,0x4a4135)
@@ -624,9 +669,9 @@ if(castle&&!palace||id==='gate'||id==='sluice'){
     prop('rock',x,31,z,9,13,9,0xffbb45)
    }
   }
-  if(['court','ruin','walls','keep'].includes(id)){
-   const z=id==='keep'?-63:-111
-   const x=side*(id==='keep'?62:129)
+  if(['court','ruin','walls'].includes(id)){
+   const z=-111
+   const x=side*129
    if(!path(Math.round(x/24),Math.round(z/24))){
     pier(x,z,4)
     box(x,55,z,35,3,34,0xb79b62)
@@ -657,7 +702,7 @@ if(id==='sluice'||id==='gate'){
 }
 if(wet){
  for(let i=0;i<490;i++){
-  const x=Math.floor(random()*32)-16,z=Math.floor(random()*20)-10
+  const x=Math.floor(random()*(dungeon?2*edgeX+10:32))-(dungeon?edgeX+5:16),z=Math.floor(random()*(dungeon?2*edgeZ+10:20))-(dungeon?edgeZ+5:10)
   if(path(x,z))continue
   const u=x*24+random()*18-9,v=z*24+random()*18-9
   if(['willow','marsh','mill'].includes(id)&&i%4===0){
@@ -669,16 +714,16 @@ if(wet){
 if(id==='dig'||id==='pool'){
  for(let j=0;j<75;j++){
   const side=j%2?1:-1
-  prop('rock',random()*382-191,0,side*((id==="pool"?280:81)+random()*26),random()*11+4,random()*10,13,j%3?0x644436:0x9c704e,random())
+  prop('rock',(random()-.5)*(mine?edgeX*48:382),0,side*((mine?edgeZ*24+29:id==="pool"?280:81)+random()*26),random()*11+4,random()*10,13,j%3?0x644436:0x9c704e,random())
  }
- if(id==='dig')for(let side of [-1,1]){
+ if(id==='dig'&&!mine)for(let side of [-1,1]){
   for(let j=0;j<4;j++)box(side*(82+j*18),0,-81,9,42,9,wood,0,.14)
   box(side*108,21,-73,77,9,4,0xb07c48)
  }
 }
 if(id==='hill'||id==='pine'){
  for(let i=0;i<190;i++){
-  const x=Math.floor(random()*24)-12,z=Math.floor(random()*14)-7
+  const x=Math.floor(random()*(2*edgeX))-edgeX,z=Math.floor(random()*(2*edgeZ+2))-edgeZ-1
   if(!path(x,z))prop('rock',24*x+random()*19,0,z*24,random()*22,random()*9,18,i%3?0x839493:0xcadce5,random())
  }
 }
@@ -780,7 +825,7 @@ if(id==='hill'||id==='pine'){
 }
 if(id==='dig'||id==='pool'){
  for(const s of [-1,1]){
-  const x=s*142,z=id==='pool'?-302:-101
+  const x=s*(mine?266:142),z=id==='pool'?-302:mine?-edgeZ*24+8:-101
   for(const dx of [-29,29]){
    box(x+dx,0,z,9,57,9,wood)
    box(x+dx,38,z,13,4,13,0xab8547)
@@ -820,7 +865,7 @@ if(castle&&!palace){
     if(path(i,v)||!path(i,v-side))continue
     box(i*24,0,v*24,23,15,20,stone)
     box(i*24,15,v*24,24,4,23,0x989187)
-    if(i%3===0)lantern(i*24,20,v*24)
+    // Unlit stone pedestals.
    }
   }
  }
@@ -853,7 +898,7 @@ if(['gate','sluice'].includes(id)){
  }
 
 }
-if(!palace&&id!=='mill')for(let u=-12;u<=12;u++)for(let v=-6;v<=6;v++){
+if(!palace&&id!=='mill')for(let u=-edgeX;u<=edgeX;u++)for(let v=-edgeZ;v<=edgeZ;v++){
  if(path(u,v))continue
  for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]]){
   if(!path(u+a,v+b))continue
@@ -862,7 +907,7 @@ if(!palace&&id!=='mill')for(let u=-12;u<=12;u++)for(let v=-6;v<=6;v++){
    box(x,0,z,a?3:24,2,b?3:24,0xb28a5a)
    if((u+v)%3===0)prop('pole',x,-3,z,5,11,5,wood)
   }else{
-   for(let k=0;k<14;k++){
+   for(let k=0;k<(dungeon?6:14);k++){
     const along=random()*24-12,across=random()*8
     const px=x+along*b-across*a,pz=z+along*a-across*b
     if(tile==='mud'||castle)prop('rock',px,0,pz,5,random()*5,6,k%3?stone:0xaf946b)
@@ -876,14 +921,34 @@ if(!palace&&id!=='mill')for(let u=-12;u<=12;u++)for(let v=-6;v<=6;v++){
 }
 
 if(id==='keep'){
- for(let i=-10;i<=10;i++)for(let j=-6;j<=6;j++){
+ for(let i=-edgeX+2;i<=edgeX-2;i++)for(let j=-edgeZ;j<=edgeZ;j++){
   if(path(i,j)||!(path(i+1,j)||path(i-1,j)))continue
   box(i*24,0,j*24,19,14,23,stone)
   box(i*24,14,j*24,21,4,24,0x978b7b)
-  if((i+j)%4===0){
-   pier(i*24,j*24,3)
-   lantern(i*24,44,j*24)
-  }
+  if((i+j)%5===0)pier(i*24,j*24,3)
+ }
+ // Four practical lights attached to room walls, with pools of darkness between.
+ const sites=[]
+ for(let x=-edgeX+3;x<=edgeX-3;x++)for(let z=-edgeZ+2;z<=edgeZ-2;z++){
+  if(path(x,z))continue
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])
+   if(path(x+dx,z+dz)&&path(x+2*dx,z+2*dz))sites.push({x,z,dx,dz})
+ }
+ const used=[]
+ for(const [i,[a,b]] of [[-21,-10],[0,-19],[18,-1],[0,19]].entries()){
+  const target=sites.filter(p=>used.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>9))
+   .sort((p,q)=>Math.hypot(p.x-a,p.z-b)-Math.hypot(q.x-a,q.z-b))[0]
+  if(!target)continue
+  used.push(target)
+  const {x,z,dx,dz}=target
+  const wx=x*24,wz=z*24,u=wx+dx*16,v=wz+dz*16
+  box(wx,0,wz,21,40,21,stone)
+  box(u-dx*3,26,v-dz*3,dx?11:5,6,dz?11:5,0x44303a)
+  prop('pole',u,25,v,4,17,4,0x694631,0,dx*.18)
+  prop('lamp',u,41,v,6,10,6,0xffc268)
+  const light=new T.PointLight(0xff9b4f,2230,94,2)
+  light.name='Inner Keep wall torch '+(i+1);light.position.set(u+dx*7,47,v+dz*7)
+  scene.add(light)
  }
 }
 if(id==='gate'||id==='sluice'){
@@ -1144,7 +1209,7 @@ for(const [kind,list] of Object.entries(groups)){
   mesh.material.emissiveIntensity=scene.userData.daylight?3.5:2.45
  }else if(kind==='lamp'||kind==='crystal'){
   mesh.material.emissive.set(kind==='lamp'?0xffb43b:0x376887)
-  mesh.material.emissiveIntensity=kind==='lamp'?(village?6.6:id==='mill'?5.8:.62):.38
+  mesh.material.emissiveIntensity=kind==='lamp'?(village?6.6:id==='mill'?5.8:id==='keep'?2.2:.62):.38
  }else if(kind!=='hoop')mesh.material.color.setRGB(...(village?[1.05,1.13,1.16]:(palace||id==='mill')?[1.07,1.04,1.05]:[2.35,2.55,2.55]))
  mesh.castShadow=mesh.receiveShadow=true
  if(id==='king'&&['pole','foliage','rock','box'].includes(kind)){
@@ -1159,7 +1224,7 @@ walk.repeat.set(.25,.125)
 walk.offset.set(0,.625)
 const player=new T.Mesh(new T.PlaneGeometry(69,82.8),new T.MeshBasicMaterial({map:walk,alphaTest:.4,fog:false}))
 scene.add(player)
-const roadHammer=hammerOnly?hammerRoad(scene,sun,fill,renderer,id,walk,player):null
+const roadHammer=hammerOnly?hammerRoad(scene,sun,fill,renderer,id):null
 const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x1c1323,transparent:true,opacity:.6}))
 shadow.rotation.x=-Math.PI/2
 shadow.scale.set(15,6,1)
@@ -1176,12 +1241,14 @@ if(!village&&id!=='mill'){
   // Only the carried hammer and weak skylight illuminate these paths.
   for(const obj of scene.children)if(obj.isInstancedMesh&&obj.material.emissiveIntensity===2.45)obj.material.emissiveIntensity=0
  }
- if(['sluice','gate','keep'].includes(id))for(const obj of scene.children){
-  if(obj.isInstancedMesh&&obj.material.emissiveIntensity===.62)obj.material.emissiveIntensity=id==='keep'?3.3:4.1
-  if(obj.isPointLight&&obj.intensity===900){obj.intensity=id==='keep'?1420:3150;obj.distance=id==='keep'?76:121}
+ if(['sluice','gate'].includes(id))for(const obj of scene.children){
+  if(obj.isInstancedMesh&&obj.material.emissiveIntensity===.62)obj.material.emissiveIntensity=4.1
+  if(obj.isPointLight&&obj.intensity===900){obj.intensity=3150;obj.distance=121}
  }
  if(id==='pine'||id==='hill')for(const obj of scene.children)if(obj.isInstancedMesh&&obj.material.emissiveIntensity===.38)obj.material.emissiveIntensity=id==='hill'?.79:.62
 }
+const hammer=roadHammer||hammerGlow(scene,id==='sluice'&&state==='flowing'?'running':id==='dig'&&state==='cleared'?'dug':id)
+const treasure=dungeon?chestStage(scene):null
 const sheetMeta={"Froslass": {"Walk": [32, 48, 28, 8], "Idle": [32, 48, 29, 14], "Attack": [72, 80, 43, 11]}, "Aegislash": {"Walk": [32, 56, 33, 8], "Idle": [32, 56, 33, 8], "Attack": [72, 96, 51, 14]}}
 async function standee(name,x,z){
  let local
@@ -1502,8 +1569,8 @@ if(Object.keys(exits).length){
 // Keep a stable light count as the player crosses the village.
 // Separate static instances into local batches so Three can cull them in both
 // shadow and camera passes. Dynamic fine sprays keep their own distance sampler.
-if(village)for(const mesh of [...scene.children]){
- if(!mesh.isInstancedMesh||mesh.count<24||mesh.name.endsWith('fine sprays'))continue
+if(village||dungeon)for(const mesh of [...scene.children]){
+ if(!mesh.isInstancedMesh||mesh.count<24||mesh.name.endsWith('fine sprays')||id==='king'&&sight.trees.includes(mesh))continue
  const bins=new Map(),m=new T.Matrix4(),color=new T.Color()
  for(let i=0;i<mesh.count;i++){
   mesh.getMatrixAt(i,m)
@@ -1525,7 +1592,66 @@ if(village)for(const mesh of [...scene.children]){
  scene.remove(mesh)
 }
 const drizzle=id==='gate'?addDrizzle(scene):null
-const practicals=village?scene.children.filter(o=>o.isPointLight):[]
+const spriteShadows=storyMode?
+ environmentSpriteShadows(scene,renderer,sun,path,{surface:dungeon?id+' dungeon floor':id==='mill'?'Willowbank boards':id+' ground',
+  bounds:dungeon?[dungeon.w,dungeon.d]:village?[27,27]:palace?[19,14]:[id==='mill'?24:12,id==='mill'?20:arena?11:6]}):null
+// Only genuinely dark procedural maps get an exploration visibility mask.
+// Other areas keep their authored lighting and silhouettes without fog-of-war.
+const dungeonDark=!!(storyMode&&dungeon&&sun.intensity<.30&&fill.intensity<.31)
+const fog=dungeonDark?{w:dungeon.w,d:dungeon.d}:null
+let viewTile=[0,0],hammerTile=[0,0],viewKey='',seen=new Set()
+const castTile=light=>[Math.round(light.position.x/24),Math.round(light.position.z/24)]
+const mapTorches=scene.children.filter(o=>o.isPointLight&&!o.userData.hammerGlow&&o.intensity>0)
+if(fog){
+ fog.cells=new Uint8Array((2*fog.w+1)*(2*fog.d+1))
+ fog.texture=new T.DataTexture(fog.cells,2*fog.w+1,2*fog.d+1,T.RedFormat)
+ fog.texture.minFilter=fog.texture.magFilter=T.LinearFilter
+ scene.userData.dungeonVisibility=fog
+}
+const walkFloor=(a,b)=>path(a,b)&&!blocked.has(a+','+b)
+const visibleTile=(a,b)=>!fog||seen.has(a+','+b)
+function updateSight(origin,lanternAt){
+ if(!fog)return
+ viewTile=origin;hammerTile=lanternAt
+ const key=[...origin,...lanternAt].join()
+ if(key===viewKey)return
+ viewKey=key
+ const lights=[{at:hammerTile,range:5.05},...mapTorches.map(l=>({at:castTile(l),range:2.8}))]
+ const {w,d,cells}=fog
+ cells.fill(0);seen=new Set()
+ for(let z=Math.max(-d,origin[1]-12);z<=Math.min(d,origin[1]+12);z++)for(let x=Math.max(-w,origin[0]-12);x<=Math.min(w,origin[0]+12);x++){
+  if(!darkVisible([x,z],viewTile,lights,walkFloor))continue
+  seen.add(x+','+z)
+  cells[(z+d)*(w*2+1)+x+w]=255
+ }
+ fog.texture.needsUpdate=true
+}
+function updateEnemySight(){
+ for(const actor of scene.children){
+  if(!actor.userData.fieldEnemy)continue
+  const at=actor.userData.goal||[Math.round(actor.position.x/24),Math.round(actor.position.z/24)]
+  const hide=actor.userData.ambushHidden&&!lineOfSight([x/24,z/24].map(Math.round),at,walkFloor)
+  actor.material.visible=!hide&&visibleTile(...at)
+ }
+}
+
+const practicals=village?scene.children.filter(o=>o.isPointLight&&!o.userData.hammerGlow):[]
+const keepTorches=id==='keep'?scene.children.filter(o=>o.name.startsWith('Inner Keep wall torch ')):[]
+function dimKeepActors(){
+ if(id!=='keep')return
+ const circle=(p,l,r)=>Math.exp(-(((l.x-p.x)**2+(l.z-p.z)**2)/(r*r)))
+ for(const actor of scene.children){
+  if(!actor.isSprite||actor.userData.hammerGlow||!actor.visible||!actor.material?.color||!actor.material.visible)continue
+  const color=actor.material.color
+  const base=actor.userData.keepUntinted??=color.clone()
+  // Mesh lighting cannot shade a SpriteMaterial. Keep unlit creatures readable
+  // as silhouettes, not neon markers outside the hammer and torch pools.
+  const hammerShare=hammer.light.visible?circle(actor.position,hammer.light.position,88):0
+  const torchShare=Math.max(0,...keepTorches.map(l=>.8*circle(actor.position,l.position,66)))
+  color.copy(base).multiplyScalar(.13+.87*Math.max(hammerShare,torchShare))
+ }
+}
+
 // Ordinary campaign trails render once, at the end of the parent's frame.
 const ownedTrail=storyMode&&['market','king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice','gate'].includes(id)
 let needsFrame=true,lastAmbient=0,lastFlush=-Infinity
@@ -1541,11 +1667,21 @@ function drawScene(){
    actorShadows.get(name)?.position.set(obj.position.x,.58,obj.position.z)
   }
  }
- const follow=storyMode&&player.userData.leading&&player.userData.tile
+ const follow=storyMode&&window.field?.leader?.userData.tile
  focus.set(follow?follow[0]*24:x,0,(follow?follow[1]*24:z)-(core?0:profile==='town'?60:32))
  scene.userData.treeFocus?.(focus)
  camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch,0).add(focus)
  camera.lookAt(focus)
+ if(storyMode&&window.field?.motion){
+  const cameraDirection=camera.getWorldDirection(new T.Vector3())
+  for(const a of window.field.motion.companions){
+   const tile=a.userData.tile
+   if(!tile)continue
+   a.position.set(tile[0]*24,0,tile[1]*24)
+   // Only the party participates in this tie break. Depth testing stays on.
+   a.position.addScaledVector(cameraDirection,a===window.field.leader?-.12:.12)
+  }
+ }
  player.quaternion.copy(camera.quaternion)
  player.position.set(x,0,z).add(new T.Vector3(0,6,0).applyQuaternion(camera.quaternion))
  shadow.position.set(x,.58,z)
@@ -1561,18 +1697,22 @@ function drawScene(){
   practicals.sort((a,b)=>range(a)-range(b))
   practicals.forEach((light,i)=>light.visible=i<6)
  }
- // The hammer locator indexes the original four-column walk atlas.
- if(roadHammer&&window.field?.motion&&player.userData.row!=null){
-  walk.offset.set((player.userData.frame%4)/4,(7-player.userData.row)/8)
- }
  revealKing()
- roadHammer?.update()
+ hammer.update(player)
+ treasure?.align(camera)
+ if(storyMode)updateEnemySight()
+ if(fog)fog.subjects=[player,...window.field?.motion?.companions||[]].filter(a=>a.visible&&visibleTile(...(a.userData.goal||[Math.round(a.position.x/24),Math.round(a.position.z/24)])))
  if(scene.userData.daylight){
-  scene.userData.daylight.subject=player
+  scene.userData.daylight.subject=window.field?.leader||player
   for(const {actor,contact} of scene.userData.daylight.extras||[]){
-   contact.visible=actor.visible;contact.position.set(actor.position.x,.49,actor.position.z)
+   contact.visible=actor.visible&&actor.material.visible;contact.position.set(actor.position.x,.49,actor.position.z)
   }
  }
+ if(spriteShadows&&!document.body.dataset.cut&&(id==='mill'||dungeon||scene.children.some(o=>o.userData.fieldEnemy))){
+  const cast=id==='mill'?[...actors.values(),...scene.children.filter(o=>o.userData.fieldEnemy)]:scene.children.filter(o=>o.userData.fieldEnemy)
+  spriteShadows.step(camera,player,cast,window.field?.motion?.companions||[],scene.userData.daylight.quality,performance.now())
+ }
+ dimKeepActors()
  reviewFrame(scene,camera,distance)
  document.body.dataset.pose=JSON.stringify([camera.rotation.x,...focus.toArray(),camera.position.distanceTo(focus),camera.fov,camera.zoom])
  document.body.dataset.ready=id
@@ -1620,7 +1760,7 @@ onkeydown=e=>{
   location.search='?review=act1&map='+next+'&from='+id
   return
  }
- if(Math.abs(a)<=(id==='walls'||id==='ruin'?19:id==='mill'?WILLOW_HALF_WIDTH:extent)*24&&Math.abs(b)<=(id==='walls'||id==='ruin'?336:id==='mill'?WILLOW_HALF_DEPTH*24:village?648:arena?264:144)&&canStep(a/24,b/24)){x=a;z=b}
+ if(Math.abs(a)<=(id==='walls'||id==='ruin'?19:id==='mill'?WILLOW_HALF_WIDTH:extent)*24&&Math.abs(b)<=(id==='walls'||id==='ruin'?336:id==='mill'?WILLOW_HALF_DEPTH*24:village?648:arena?264:edgeZ*24)&&canStep(a/24,b/24)){x=a;z=b}
  walk.offset.set((++frame%4)/4,(7-dir*2)/8)
  if(village){
   cancelAnimationFrame(movementFrame)
@@ -1652,13 +1792,40 @@ if(storyMode){
  const squares=new T.Group()
  scene.add(squares)
  const paints=new Map()
+ const itemProps=new T.Group()
+ scene.add(itemProps)
+ const rockShape=new T.DodecahedronGeometry(10,0),headShape=new T.BoxGeometry(12,10,11),bodyShape=new T.BoxGeometry(10,10,8)
+ const rockMaterial=new T.MeshStandardMaterial({color:0x706679,roughness:.9})
+ const strawMaterial=new T.MeshStandardMaterial({color:0xbd8d50,roughness:.82})
+ const propPool=[]
+ function drawItemProps(props){
+  let i=0
+  for(const {at,kind} of props||[]){
+   if(!visibleTile(...at))continue
+   if(!propPool[i]){
+    const node=new T.Group(),stone=new T.Mesh(rockShape,rockMaterial),body=new T.Mesh(bodyShape,strawMaterial),head=new T.Mesh(headShape,strawMaterial)
+    stone.position.y=8;stone.scale.set(1.07,.94,1.0);body.position.y=5;head.position.y=14
+    node.add(stone,body,head);for(const m of node.children)m.castShadow=m.receiveShadow=true
+    propPool.push(node);itemProps.add(node)
+   }
+   const node=propPool[i++]
+   node.position.set(at[0]*24,0,at[1]*24);node.visible=true
+   node.children[0].visible=kind==='wall';node.children[1].visible=node.children[2].visible=kind==='decoy'
+  }
+  for(;i<propPool.length;i++)propPool[i].visible=false
+  const signature=props?.map(p=>[p.kind,...p.at].join()).join(';')||''
+  if(itemProps.userData.signature!==signature){itemProps.userData.signature=signature;renderer.shadowMap.needsUpdate=true}
+ }
  function drawState(state){
   x=state.x*24
   z=state.z*24
+  updateSight([state.x,state.z],player.userData.goal||[state.x,state.z])
+  drawItemProps(state.props)
   if(window.field?.motion)window.field.motion.sync(state.dir)
   else walk.offset.set(state.step%4/4,(7-state.dir*2)/8)
   squares.clear()
   for(const [a,b,color] of state.tiles){
+   if(!visibleTile(a,b))continue
    if(!paints.has(color))paints.set(color,new T.MeshBasicMaterial({color,transparent:true,opacity:.66,depthWrite:false}))
    const square=new T.Mesh(plane,paints.get(color))
    square.rotation.x=-Math.PI/2
@@ -1705,16 +1872,18 @@ if(storyMode){
   if(village&&!reduced)irrigation?.update(t*.001)
   needsFrame=false;lastAmbient=t;drawScene()
  }
- const {perform,crosscut}=(await import('./crosscut.mjs')).combatStage(actorShadows,drawScene)
+ const {perform,crosscut,travel}=(await import('./crosscut.mjs')).combatStage(actorShadows,drawScene)
  for(const {actor} of bisharpParty){
   actor.userData.facePost=at=>{
    const im=actor.material.map
    im.offset.y=1-((at[0]<0?2:6)+1)*im.repeat.y
   }
  }
- window.field={bossTurns,perform,crosscut,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ const mapWidth=id==='mill'?24:palace?19:extent
+ const mapDepth=village?27:id==='mill'?20:palace?14:arena?11:edgeZ
+ window.field={mine,dungeon,dungeonDark,mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
-  floor:(a,b)=>Math.abs(a)<=(id==='mill'?24:palace?19:extent)&&Math.abs(b)<=(village?27:id==='mill'?20:palace?14:arena?11:6)&&path(a,b)&&!blocked.has(a+','+b)}
+  floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&path(a,b)&&!blocked.has(a+','+b)}
 }
 if(palaceAssets?.flicker?.length&&!reduced){
  let timer=0
@@ -1731,5 +1900,5 @@ if(palaceAssets?.flicker?.length&&!reduced){
  window.addEventListener('pagehide',stop)
  window.addEventListener('pageshow',play)
 }
-window.review={path,canStep,cast,actors,markers,previews,camera,shop:orchardShop,palaceAssets,bisharp,bisharpParty,roadHammer,willowbank,willowStations:id==='mill'?willowStations:null,localLightNames:()=>scene.children.filter(o=>o.isPointLight||o.isSpotLight).map(o=>o.name),position:()=>[x/24,z/24]}
+window.review={path,canStep,cast,actors,markers,previews,camera,shop:orchardShop,palaceAssets,bisharp,bisharpParty,roadHammer,hammer,willowbank,willowStations:id==='mill'?willowStations:null,localLightNames:()=>scene.children.filter(o=>o.isPointLight||o.isSpotLight).map(o=>o.name),position:()=>[x/24,z/24]}
 loop()

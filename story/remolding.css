@@ -1,0 +1,82 @@
+/* The workshop is a HUD overlay; it does not alter either map renderer. */
+#journey .rem-screen{
+ position:absolute;inset:3% 4%;pointer-events:auto;display:flex;flex-direction:column;gap:1cqw;
+ font:1.37cqw/1.07 Jersey10,monospace;color:#fff1d5;overflow:auto;overscroll-behavior:contain;
+}
+.rem-screen section{position:relative;inset:auto;width:auto;height:auto;display:block;place-items:initial;border:0;background:none}
+.rem-screen h2,.rem-screen h3,.rem-screen p{margin:0;font-weight:normal}
+.rem-screen h2{font:3.7cqw/.9 Jersey10}
+.rem-screen h3{font:2.28cqw/1 Jersey10}
+.rem-screen .rem-cap{color:#e3b181;text-transform:uppercase;letter-spacing:.14em;font-size:1.12cqw;margin-bottom:.32cqw}
+.rem-head,.rem-tray-head,.rem-screen footer{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.rem-head{min-height:5cqw}
+.rem-smith{display:flex;align-items:center;gap:.5cqw;background:#18192a;border:1px solid #967653;padding:.22cqw .7cqw .22cqw .22cqw;font-size:1.62cqw}
+#journey .rem-smith img{float:none;margin:0;width:3.2cqw;height:3.2cqw;border:1px solid #836d63;image-rendering:pixelated}
+.rem-screen .rem-frame{
+ position:relative;background:#1b1a2e;border:1px solid #aa8158;
+ box-shadow:inset 0 0 0 3px #8a665332,0 .45cqw 1cqw #06050dbb;
+ padding:1.25cqw;
+}
+.rem-frame:before,.rem-frame:after{content:"";position:absolute;width:.9cqw;height:.9cqw;pointer-events:none;border:2px solid #f0c088}
+.rem-frame:before{left:0;top:0;border-right:0;border-bottom:0}
+.rem-frame:after{right:0;bottom:0;border-left:0;border-top:0}
+.rem-screen .rem-forge{
+ display:grid;grid-template-columns:21% 1fr 27%;gap:1.5cqw;align-items:center;flex:1;min-height:22.5cqw;
+ background:#292331 url("remolding-hearth.svg") center / cover no-repeat;
+ image-rendering:pixelated;
+}
+.rem-bench{text-align:center;position:relative}
+.rem-screen section.rem-mold,.rem-screen section.rem-result{
+ background:#181624ed;border:1px solid #674b4e;
+ padding:.82cqw .9cqw;box-shadow:0 .25cqw #110c19ad,inset 0 0 0 2px #5444543d
+}
+.rem-bench>h3,.rem-bench>.rem-cap{
+ display:table;margin-left:auto;margin-right:auto;background:#1f1826ed;
+ padding:.1cqw .37cqw
+}
+.rem-anvil{display:block;width:10.1cqw;height:9.35cqw;margin:0 auto;image-rendering:pixelated;filter:drop-shadow(0 .5cqw .4cqw #0e0813b3)}
+.rem-sparks{opacity:.55}.rem-struck .rem-sparks{opacity:1;animation:rem-flare .44s steps(4,end)}
+@keyframes rem-flare{0%{opacity:.1;transform:translateY(1px)}36%{opacity:1;transform:translateY(-2px)}100%{opacity:1;transform:none}}
+.rem-switch,.rem-slots,.rem-outputs{display:flex;justify-content:center;gap:.32cqw;flex-wrap:wrap}
+.rem-mold .rem-switch,.rem-outputs{justify-content:flex-start}
+.rem-mold p,.rem-result p{margin:.62cqw 0}
+.rem-switch{margin:.55cqw 0}
+.rem-muted{color:#c6bacf}.rem-hint{color:#ffce92}
+#journey .rem-screen button{margin:0;padding:.42cqw .66cqw;border:1px solid #7f6e87;border-radius:0;background:#262238;color:#f7e9d2;box-shadow:inset 0 -.26cqw #181625;font:1.40cqw/1.05 Jersey10;text-shadow:none;white-space:normal}
+#journey .rem-screen button[aria-pressed="true"]{border-color:#f1bc80;background-color:#4f363c}
+#journey .rem-screen button:focus-visible{outline:2px solid #ffe2a8;outline-offset:-3px}
+#journey .rem-screen button:disabled{opacity:.55;cursor:default}
+#journey .rem-screen .rem-submit{width:100%;background:#e2b475;border-color:#ffe1a1;color:#25182d;font-size:1.75cqw;box-shadow:inset 0 -.34cqw #a17451;padding:.55cqw}
+.rem-slots{margin:.25cqw auto 0;max-width:30cqw}
+.rem-slot,.rem-question,.rem-output{display:grid;place-items:center;min-height:3.2cqw;border:1px solid #957455;background:#211d31;box-shadow:inset 0 -.23cqw #151323}
+#journey .rem-screen .rem-slot{width:4.5cqw;padding:0}
+.rem-slot svg,.rem-output svg{display:block;width:3.3cqw;height:2.75cqw}
+.rem-empty{opacity:.5}
+.rem-outputs{margin:.63cqw 0;gap:.32cqw}
+.rem-question{color:#ddd8ff;border-color:#777398;background:#2a2944;font:1.85cqw Jersey10;width:2.65cqw;height:3.1cqw}
+.rem-output{width:calc((100% - .64cqw)/3);font-size:1.08cqw;text-align:center;padding:0 .12cqw .28cqw;border-color:#b79465;animation:rem-result .33s steps(4,end)}
+@keyframes rem-result{from{opacity:.2;transform:translateY(.3cqw)}to{opacity:1;transform:none}}
+.rem-tray{padding:.8cqw 1.2cqw;min-height:10.5cqw}
+.rem-tray-head h3{display:inline-block;margin-right:.65cqw}
+.rem-tray-head .rem-switch{margin:0}
+.rem-cards{display:grid;grid-template-columns:repeat(auto-fill,8.25cqw);gap:.48cqw;max-height:6.45cqw;overflow:auto;padding:.32cqw .1cqw .2cqw;margin-top:.48cqw;overscroll-behavior:contain;scrollbar-color:#94775f #171626}
+#journey .rem-screen .rem-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.06cqw;min-height:5.65cqw;padding:.22cqw .3cqw .33cqw;font-size:1.26cqw;line-height:1}
+.rem-card svg{display:block;width:4.4cqw;height:3.86cqw}
+.rem-card b{font-weight:normal;text-align:center;max-width:100%}
+.rem-tier,.rem-mark{position:absolute;top:.34cqw;font-size:.96cqw}
+.rem-tier{left:.34cqw;color:#c8b9d6}.rem-mark{right:.34cqw;color:#ffd58f}
+.rem-screen footer{min-height:2.4cqw;color:#e1cedc}
+@media (max-width:630px) and (orientation:portrait){
+ #journey .rem-screen{font-size:max(8px,1.77cqw);inset:2% 3%;gap:.65cqw}
+ .rem-screen .rem-cap{font-size:max(6px,1.25cqw)} .rem-screen h3{font-size:max(10px,2.36cqw)}
+ .rem-screen .rem-forge{grid-template-columns:24% 1fr 29%;gap:.55cqw;min-height:22cqw;padding:.6cqw}
+ .rem-anvil{width:7.5cqw;height:7cqw}.rem-mold p,.rem-result p{margin:.38cqw 0}
+ .rem-tray{padding:.55cqw .65cqw}.rem-cards{grid-template-columns:repeat(auto-fill,max(48px,13cqw));max-height:max(52px,11.5cqw)}
+ #journey .rem-screen button{font-size:max(8px,1.68cqw);padding:.3cqw .32cqw}
+ #journey .rem-screen .rem-card{min-height:max(46px,9cqw);font-size:max(9px,1.78cqw)}
+ .rem-card svg{width:max(28px,6.7cqw);height:max(24px,5.45cqw)}
+ #journey .rem-screen .rem-submit{font-size:max(9px,1.85cqw)}
+ .rem-screen section.rem-mold,.rem-screen section.rem-result{padding:.35cqw}
+ .rem-help{display:none}.rem-screen footer{justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){.rem-screen *{animation:none!important}}

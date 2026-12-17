@@ -74,6 +74,27 @@ export function combatStage(shadows,draw){
   g.actor.position.set(at[0]*24,2,at[1]*24)
   shadows.get(g.actor.name)?.position.set(at[0]*24,.6,at[1]*24)
  }
+ async function travel(actor,name,start,path,dir,action,overlay){
+  if(!path.length)return
+  const base=actor.position.clone(),slot=snapshot(actor)
+  const movement=await clip(name,action)||await clip(name,'Walk')
+  const at=path.at(-1),contact=shadows.get(actor.name),shadow=contact?.position.clone()
+  const place=(x,z)=>{
+   actor.position.set(base.x+(x-start[0])*24,base.y,base.z+(z-start[1])*24)
+   if(shadow)contact.position.set(shadow.x+(x-start[0])*24,shadow.y,shadow.z+(z-start[1])*24)
+  }
+  try{
+   await animate(path.length*(action==='Walk'?240:100),t=>{
+    if(movement)slot.set(movement,dir,t)
+    place(...lerp(start,at,t))
+   },overlay)
+  }finally{
+   slot.restore()
+   place(...at)
+   const map=actor.material.map
+   if(map.repeat.y<1)map.offset.y=1-(row(dir)+1)*map.repeat.y
+  }
+ }
  async function crosscut(items,overlay,hit){
   const [leap,charge,strike]=await Promise.all(['LeapForth','Charge','Strike'].map(k=>clip('Pawniard',k)))
   const live=items.filter(i=>i.guard.hp)
@@ -115,5 +136,5 @@ export function combatStage(shadows,draw){
    }
   }
  }
- return {perform,crosscut}
+ return {perform,crosscut,travel}
 }
