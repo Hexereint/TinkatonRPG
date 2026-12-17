@@ -259,7 +259,11 @@ function floor(x, y) {
     return x >= 1 && x <= 59 && y >= 9 && y <= 12 && (x < 58 || y === 10)
   if (s.map === 3) {
     if (y >= 33) return y <= 44 && Math.abs(x - 19) <= 2
-    if (y <= 3) return s.finish ? (y===3&&Math.abs(x-19)<=3)||(y===2&&[16,17,18,20,21,22].includes(x)) : y >= 2 && x === 19
+    if (y <= 3) {
+      if(!s.finish)return y>=2&&x===19
+      const center=Math.min(10,4-y)
+      return y>=-7&&Math.abs(Math.abs(x-19)-center)<=2
+    }
     if (x < 2 || x > 36) return false
     return !villageSolids.some(
       ([l, r, top, bottom]) => x >= l && x <= r && y >= top && y <= bottom,
@@ -363,6 +367,8 @@ events.onmouseleave = () => {
 }
 function screen(m, html = '', cl = '') {
   if (m !== 'play') stopWalking()
+  canvas.style.zIndex=m==='act'?'41':''
+  if(m==='act')canvas.getContext('2d').clearRect(0,0,1152,648)
   if(m==='play')cloverSpeaker=null
   mode = m
   overlay.className = cl
@@ -1613,7 +1619,7 @@ function move(d) {
     z = pos(x, y)
   if (door() && d === (s.room ? 0 : 2)) return crossDoor()
   if (a && b && !clear(p, z)) return refresh()
-  if(s.map===3&&!s.room&&s.finish&&y===2&&(x===16||x===22))return Adventure.branch(x===22)
+  if(s.map===3&&!s.room&&s.finish&&y===-7&&floor(x,y))return Adventure.branch(x>19)
   if (same(z, gate())&&!(s.map===3&&s.finish)) return advance()
   if (s.map === 3 && !s.room && y > 44) return returnToRoad()
   if (s.map === 2 ? x === 0 : s.map !== 3 && y > 13 && x === 11)

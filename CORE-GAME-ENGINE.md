@@ -27,7 +27,7 @@ For eight rows the texture V offset is (7 − row) / 8. A single-row action stay
 
 ## Routes, loading and saves
 
-Cloverbridge opens after the prologue. Follow the north fork from (19,6). West (16,2) leads to Orchard Road. East (22,2) leads to Old King’s Road with Pelipper’s letter gate. Return at (17,2) and (21,2) respectively. Preserve the original pre-completion gate. Route labels must coincide with reachable geometry at normal gameplay zoom.
+Cloverbridge opens after the prologue. Walk north from (19,8) to the split at (19,4). The west and east paths fan out by one column per row to x=9 and x=29. Cross row −7 on the west lane for Orchard Road or the east lane for Old King’s Road. Preserve the pre-completion gate and Pelipper’s letter. Return at (9,−5) or (29,−5). Keep old row 2 positions legal. Walkable geometry, collision and the visible continuation beyond each threshold must agree. No permanent yellow exit tiles, hidden picker or route-colored battle meshes. Keep combat warnings, optional debugging and building prompts distinct.
 
 Define adjacency in roadsGraph and threshold coordinates and requirements in routes(). Supply an interior spawn for each incoming edge. Resolve a legal landing using field.floor and occupancy. A completed step onto an open exit triggers travelTo. Do not poll the current tile to trigger travel during load or resume. Block uncleared encounter exits. Keep deliberate boss victory transfers, thaw, workshop, gate, restoration and ferry flags. Check both directions after changing any geometry. R is not a route selector.
 
@@ -38,4 +38,14 @@ Use the existing version 1 envelope and IndexedDB files. bind handles legacy vil
 - Start at the real title in a fresh profile. Compare mine, Cloverbridge and the new map. Test all eight key and pointer headings against actual texture rows, quick taps, held movement, diagonal corners and pointer priority.
 - Check visible Idle, Walk, Attack and Hurt, a miss, a directed hit, preview, cancel, wait, combat warnings and boss HP. Confirm no gameplay input leaks through dialogue, pause or a cinematic.
 - Check the inventory, changed loadout, Esc, companion leader, interaction, exits both ways and locked gates. Reload an interior checkpoint and migrate an older save. Verify seeded geometry and one-time rewards.
-- Test each story state and finale at the existing pose. Compare F8 settings and reduced motion. Preserve the [lighting standard](LIGHTING.md), town framing and 1.26-radian core arenas. Report staged, accelerated and unverified cases separately.
+- Test each story state and finale at the existing pose. Compare F8 settings and reduced motion. Preserve the [lighting standard](dev/hd2d-lighting/SKILL.md), town framing and 1.26-radian core arenas. Report staged, accelerated and unverified cases separately.
+
+## Clover Road conformance test
+
+Compare normal root New Game captures of Clover Road, Orchard Road and Old King’s Road at the same viewport. Check both an active encounter and a cleared trail. A cleared trail still shows Inventory, Hammer, Space Attack, the equipped numbered moves with costs and Q Wait alongside the portrait, stats and objective. Separate trail action availability (armed) from enemy turn and reward resolution (active). Check strike, preview, cancel and wait again after victory without duplicating rewards. Safe towns keep their interaction controls.
+
+Use parent refresh and overlayField with the active camera, tile and actorLabel. Verify the heading, grid toggle, projected target cells, health bars and boss HUD over the actual field. Check I, E, Esc, NPC interaction, pause and resume with the overlay open. A combat screenshot or an assertion that the menu opens cannot establish parity.
+
+Walk the split in both directions from the plaza. Capture the approach, each last step, arrival and return without review mode. Confirm collision on the island, diagonal clearance, a locked gate and saved positions on both sides. Test visual continuation at normal zoom with the grid off.
+
+Keep one frame owner per active trail. Batch pending scenery, pose and camera updates under the parent frame. Retain the F8 preset across arrivals. Trace equal movement sequences at Full and Base on all three roads using the same browser, resolution, seed and motion settings. Record buffer size, completed draw times, extra composites and input stalls. Report software rendering separately from physical GPU measurements. See [checkpoint evidence](CORE-02-QA.md).

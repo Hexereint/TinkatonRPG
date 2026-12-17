@@ -46,6 +46,8 @@ const Adventure = (() => {
  const act=()=>s.act??={area:null,flags:{},friends:[],berries:{},packed:{},health:{},order:['Tinkaton']}
  const flags=()=>act().flags
  const areaId=()=>act().area
+ const trail=()=>Boolean(wild[areaId()])
+ const armed=()=>trail()||active()
  const active=()=>foes.some(e=>e.hp>0)
  const posOf=o=>o.userData.resident?.tile??[Math.round(o.position.x/24),Math.round(o.position.z/24)]
  const entry=()=>party[0].at
@@ -93,7 +95,7 @@ const Adventure = (() => {
  }
  function menu(title,items,exit=close,kind='menu',text='',speaker=''){
   stopWalking()
-  if(field)hud.hidden=true
+  if(field){hud.hidden=true;g.clearRect(0,0,1152,648)}
   ui.style.zIndex='52'
   modal=kind
   back=exit
@@ -125,9 +127,9 @@ const Adventure = (() => {
   box.querySelector('button')?.focus({preventScroll:true})
  }
  function film(kind,done){
-  cancelAnimationFrame(drawing)
+  cancelAnimationFrame(drawing);drawing=0
   const current=field
-  hud.hidden=true;stopWalking();modal='film'
+  hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film'
   views.replaceChildren()
   refreshTest()
   let complete=false
@@ -213,7 +215,7 @@ const Adventure = (() => {
   foes=[]
   act().area=null
   enter(3)
-  if(side){Object.assign(p,{x:19+side*2,y:2,d:0});s.dir=0}
+  if(side){Object.assign(p,{x:19+side*10,y:-5,d:0});s.dir=0}
   resume()
   close()
   if(flags().harvest&&once('summons'))speak(['summons'])
@@ -255,6 +257,8 @@ const Adventure = (() => {
  }
  async function load(){
   hover=null;aim=null;message='';field?.finale.stop()
+  cancelAnimationFrame(drawing);drawing=0
+  pendingTrail=false
   const my=++serial
   stopWalking()
   screen('act')
@@ -672,7 +676,7 @@ const Adventure = (() => {
  }
  function attack(skill){
   aim=null
-  if(!active())return
+  if(!armed())return
   const u=party[0],cost=[0,3,5][skill]
   if(u.mp<cost){message='Low MP • Q waits';return hudAct()}
   const v=dirs[act().dir]
@@ -691,7 +695,14 @@ const Adventure = (() => {
    if(counter&&!immune)u.hp=Math.max(0,u.hp-damage)
    message=e.name+' −'+damage+(counter?' • reflected':'')
   }
-  resolve()
+  if(active())resolve()
+  else freeTurn()
+ }
+ function freeTurn(){
+  turn++
+  for(const member of party)if(member.hp)member.mp=Math.min(member.capacity,member.mp+1)
+  message=''
+  hudAct()
  }
  function victory(){
   const id=areaId()
@@ -767,7 +778,7 @@ const Adventure = (() => {
  function interact(dest){
   if(active())return
   const d=dest||destinations().filter(r=>r.name).sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]
-  if(!d||delta(d.at,entry())>1){message='Stand beside someone to talk. Walk onto a marked exit.';return hudAct()}
+  if(!d||delta(d.at,entry())>1){message='Stand beside someone to talk. Follow the path to the edge.';return hudAct()}
   if(d.name)return talkTo(d.name)
   checkpointAct()
   travelTo(d.to,areaId())
@@ -798,14 +809,16 @@ const Adventure = (() => {
   }
   act().step=(act().step||0)+1
   if(!active()&&walkingTo!==serial){
-   const crossing=routes().find(r=>sameCell(r.at,entry()))
+   const crossing=routes().find(r=>sameCell(r.at,entry())||
+    (['king','orchard'].includes(areaId())&&r.at[0]===entry()[0]&&Math.abs(entry()[1])<=2))
    if(crossing){checkpointAct();travelTo(crossing.to,areaId());return true}
   }
   if(active()){
    const slowed=party.some(u=>mud.some(m=>sameCell(m.at,u.at)))
    if(slowed)message='Mud • movement stopped'
    resolve()
-  }else hudAct()
+  }else if(trail())freeTurn()
+  else hudAct()
   return true
  }
  function guideTo(dest){
@@ -857,7 +870,7 @@ const Adventure = (() => {
   if(f.harvest)return 'Return to Cloverbridge for news'
   return f.pool?'Return to Orangrove':'Follow the frost through Orangrove to the hillside'
  }
- let drawing=0,walkingTo=0
+ let pendingTrail=false,drawing=0,walkingTo=0
  const patrols={Buizel:'aadd',Marill:'ssww',Pelipper:'ddss aaww'.replace(' ',''),Bibarel:'wwss',Wooper:'aadd',Tropius:'aassddww',Lombre:'ddaa'}
  setInterval(()=>{
   if(mode!=='act'||modal||!field||active()||walkingTo===serial||!['mill','market'].includes(areaId()))return
@@ -927,8 +940,7 @@ const Adventure = (() => {
    for(const w of e.warnings)if(w.due===turn||w.name==='Reckless Charge')
     for(const v of w.cells)tiles.push([...v,w.due>turn?0xeeba17:w.damage?0xf22537:0x157bff])
   }
-  if(!active()&&!bosses[areaId()])for(const r of routes())tiles.push([...r.at,0xffc53b])
-  if(aim&&active())for(const at of aimCells(aim))tiles.push([...at,0x6afaff])
+
   if(testing&&collision){
    for(let i=-10;i<=10;i++)for(let j=-7;j<=7;j++){
     const at=plus(entry(),[i,j])
@@ -940,8 +952,8 @@ const Adventure = (() => {
  }
  function hudAct(){
   if(!field||modal||!party.length)return
-  cancelAnimationFrame(drawing)
-  drawing=requestAnimationFrame(paint)
+  if(trail())pendingTrail=true
+  else if(!drawing)drawing=requestAnimationFrame(()=>{drawing=0;paint()})
   if(mode!=='act')return
   events.classList.remove('paused')
   views.replaceChildren()
@@ -959,7 +971,7 @@ const Adventure = (() => {
   const near=destinations().find(r=>r.name&&delta(r.at,entry())<=1)
   refresh({...u,title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
    note:active()?[warning,message].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
-   combat:active(),controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
+   combat:armed(),controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
    (party.length>1?key('Shift',team?'Team':'Follow','Adventure.team()'):'')})
   refreshTest()
  }
@@ -973,6 +985,32 @@ const Adventure = (() => {
    checkpointAct()
   }
   close()
+ }
+ // The root HUD canvas owns the same terrain grid, reticle and actor labels as Clover Road.
+ function overlayField(){
+  g.clearRect(0,0,1152,648)
+  const camera=world.camera
+  const v=field.player.position.clone()
+  const project=(x,z)=>{
+   v.set(24*x,.75,24*z).project(camera)
+   return pos(576*(1+v.x),324*(1-v.y))
+  }
+  const [a,b]=entry()
+  g.save()
+  if(settings.grid||aim||active()){
+   for(let x=a-14;x<=a+14;x++)for(let z=b-12;z<=b+11;z++)
+    if(field.floor(x,z))tile(pos(x,z),'#0d10230c','#f7eedd30',project)
+   tile(pos(a,b),'#fff0a21c','#ffe89586',project)
+  }
+  if(aim&&armed())for(const [x,z] of aimCells(aim))tile(pos(x,z),'#6afaff70','#b6ffff',project)
+  const actor=partyModels[party[0].name]||field.player
+  const pt=project(actor.position.x/24,actor.position.z/24)
+  actorLabel(p,pt.x,pt.y-10,act().dir)
+  for(const e of foes)if(e.hp&&!e.boss){
+   const pt=project(e.actor.position.x/24,e.actor.position.z/24)
+   actorLabel({n:e.name,h:e.hp,max:e.max,active:true},pt.x,pt.y-18)
+  }
+  g.restore()
  }
  function face(d){
   if(!field||modal||!party.length||d===act().dir)return
@@ -1161,14 +1199,21 @@ const Adventure = (() => {
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
   move(d){serial++;return step(dirs[d])},
-  capture,tick(t){if(this.ready){companions(t);field.motion?.tick()}},
+  capture,tick(t){
+   if(!this.ready)return
+   if(pendingTrail){pendingTrail=false;paint()}
+   companions(t)
+   field.motion?.tick()
+   field.flush?.(t)
+   overlayField()
+  },
   point,face,click(){if(hover)interact(destinations().find(d=>d.name===hover))},
   interact(){stopWalking();interact()},
   party(){resume();partyMenu()},
   openDebug(){if(field)resume();debug()},
   team(){if(party.length>1){team=!team;hudAct()}},
-  refresh:hudAct,target(m){if(active()&&learned().includes(m)){aim=aim===m?null:m;hudAct()}},
-  wait(){aim=null;if(active())resolve()},strike:attack,
+  refresh:hudAct,target(m){if(armed()&&learned().includes(m)){aim=aim===m?null:m;hudAct()}},
+  wait(){aim=null;if(active())resolve();else if(trail())freeTurn()},strike:attack,
   branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,
   get immune(){return testing&&immune},get testing(){return testing},get mounted(){return !!field}}
 })()

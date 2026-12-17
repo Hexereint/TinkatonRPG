@@ -12,7 +12,7 @@ import { bakePalaceIrradiance, updatePracticalFlicker } from '../palace/indirect
 import { hammerRoad } from '../palace/hammer-road.mjs'
 import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
 import { willowbankLight, willowbankBoard, setupWillowbank } from '../willowbank/willowbank.mjs'
-import { renderer, reviewFrame } from '../../../../village/scene.js'
+import { renderer, reviewFrame, qualityLevel } from '../../../../village/scene.js'
 const asset = path => new URL(path, import.meta.url)
 const main = document.querySelector('main')
 renderer.domElement.style.pointerEvents = 'auto'
@@ -87,7 +87,7 @@ sun.position.set(cold?360:-360,510,-240)
 sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-690,right:690,top:520,bottom:-520,near:1,far:1550})
 sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.mapSize.set(2048,2048)
+sun.shadow.mapSize.setScalar(qualityLevel()===0?1024:2048)
 sun.shadow.normalBias=.28
 const fill=new T.HemisphereLight(0xfff5ee,0x695c72,1.48)
 scene.add(sun,fill)
@@ -158,6 +158,12 @@ function rail(x,z){
 }
 import {generate} from './layout.mjs'
 const network=variants[0]==='17'?generate(seed,id):null
+// Non-walkable road scenery. Keep the collision field and procedural RNG intact.
+function continuation(x,z){
+ if(id!=='king'||Math.abs(x)<=12)return false
+ const i=Math.abs(x)-12
+ return Math.abs(z-Math.round(Math.sign(x)*Math.sin(i*.23)*1.5))<=1
+}
 const village=id==='market'
 const compareShop=village&&params.has('shop')
 let orchardShop=null
@@ -433,11 +439,15 @@ if(palace){
 }
 if(!village) for(let z=-(id==='mill'?WILLOW_HALF_DEPTH:14);z<=(id==='mill'?WILLOW_HALF_DEPTH:14);z++)for(let x=-24;x<=24;x++){
  const u=x*24,v=z*24
+ if(continuation(x,z)){
+  earth(u,v)
+  continue
+ }
  if(path(x,z)){
   if(palace)continue
   if(tile==='wood'||tile==='paving')floor(u,v,0,materials[Math.floor(random()*4)])
   else earth(u,v)
-  if(id!=='mill')for(const [dx,dz] of [[0,1],[0,-1],[-1,0],[1,0]])if(!path(x+dx,z+dz)){
+  if(id!=='mill')for(const [dx,dz] of [[0,1],[0,-1],[-1,0],[1,0]])if(!path(x+dx,z+dz)&&!continuation(x+dx,z+dz)){
    if(id==="pine"&&x===12&&dx===1&&Math.abs(z)<=1)continue
    if(!(id==="pine"&&x>=9&&dz&&Math.abs(z)===1))box(u+dx*11,-4,v+dz*11,dx?3:24,5,dz?3:24,tile==='wood'?wood:stone)
    if(!castle&&!wet)for(let j=0;j<6;j++)prop('rock',u+dx*12+dz*(random()-.5)*24,0,v+dz*12+dx*(random()-.5)*24,4,random()*6,4,cold?0x929f9e:0x87702e)
@@ -499,6 +509,16 @@ if(castle&&!palace){
  
 }
 if(id==='king'){
+ const savedRandom=n
+ for(const side of [-1,1])for(let i=1;i<=11;i++){
+  const x=side*24*(12+i),z=24*Math.round(side*Math.sin(i*.23)*1.5)
+  for(const bank of [-1,1]){
+   prop('rock',x,-4,z+bank*48,21,9+random()*10,19,0x494b46)
+   if(i%3===1)tree(x,z+bank*(91+random()*31),.84)
+   for(let k=0;k<6;k++)prop('rock',x+random()*18,0,z+bank*(31+random()*7),5,2+random()*4,5,0x4a512e)
+  }
+ }
+ n=savedRandom
  for(const [q,b,sz] of [[-5,0,1.27],[5,-2,1.24],[-5,-4,1.19],[6,3,1.38],[-6,4,1.27],[2,-7,1.12],[-3,-7,1.24],[7,-5,1.19],[-7,-6,1.18]]){
   let a=q
   while(path(a,b)&&Math.abs(a)<11)a+=Math.sign(a)
@@ -1433,7 +1453,14 @@ if(Object.keys(exits).length){
 }
 // Keep a stable light count as the player crosses the village.
 const practicals=village?scene.children.filter(o=>o.isPointLight):[]
+// Ordinary campaign trails render once, at the end of the parent's frame.
+const ownedTrail=storyMode&&['king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice'].includes(id)
+let needsFrame=true,lastAmbient=0
 function render(){
+ if(ownedTrail&&window.field?.motion){needsFrame=true;return}
+ drawScene()
+}
+function drawScene(){
  if((village||id==='mill')&&!document.body.dataset.cut){
   const now=performance.now()
   for(const [name,obj] of actors)if(obj.advanceResident){
@@ -1565,7 +1592,7 @@ if(storyMode){
   render()
  }
  const finale=makeFinale({scene,camera,player,shadow,walk,water,boss:window.probe?.proxy,actors,render,squares,distance})
- let quality=2
+ let quality=qualityLevel()
  const daylight=scene.userData.daylight
  if(daylight){
   const mode=matchMedia('(prefers-reduced-motion: reduce)')
@@ -1578,7 +1605,7 @@ if(storyMode){
   const key=e=>{
    if(document.body.dataset.cut||e.key!=='F8'||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
    e.preventDefault()
-   quality=(quality+1)%3;update();render()
+   quality=qualityLevel(true);update();render()
   }
   parent.addEventListener('keyup',key,true)
   window.addEventListener('pagehide',()=>parent.removeEventListener('keyup',key,true))
@@ -1589,9 +1616,16 @@ if(storyMode){
    }
    setTimeout(refresh,180)
   }
-  setTimeout(refresh,200)
+  if(!ownedTrail)setTimeout(refresh,200)
  }
- window.field={async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ function flush(t){
+  if(!ownedTrail||document.hidden)return
+  const ambient=!reduced&&quality&&daylight?.shade&&t-lastAmbient>=180
+  if(!needsFrame&&!ambient)return
+  if(daylight)daylight.seconds=reduced?0:t*.001
+  needsFrame=false;lastAmbient=t;drawScene()
+ }
+ window.field={flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   floor:(a,b)=>Math.abs(a)<=(id==='mill'?24:palace?19:extent)&&Math.abs(b)<=(village?27:id==='mill'?20:palace?14:arena?11:6)&&path(a,b)&&!blocked.has(a+','+b)}
 }

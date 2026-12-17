@@ -53,8 +53,8 @@ let view3d
 function onMap(z) {
   return view3d ? view3d.project(X(z), Y(z)) : pos(X(z), Y(z))
 }
-function tile(z, c, edge) {
-  if (view3d) {
+function tile(z, c, edge, projectField) {
+  if (view3d||projectField) {
     g.save()
     g.globalAlpha = 0.76
     const upper = (Y(z) + rowY(z.y - 1)) / 2 + 1,
@@ -66,7 +66,7 @@ function tile(z, c, edge) {
       [31, lower],
       [-31, lower],
     ]) {
-      const pt = view3d.project(X(z) + x, y)
+      const pt = projectField ? projectField(z.x+x/64,z.y+(y-Y(z))/55) : view3d.project(X(z) + x, y)
       g.lineTo(pt.x, pt.y)
     }
     g.closePath()
@@ -226,9 +226,9 @@ function actor(u, t, delta, collect = false) {
   g.restore()
   actorLabel(u, x, y)
 }
-function actorLabel(u, x, y) {
+function actorLabel(u, x, y, heading=s.dir) {
   if (u === p) {
-    const [dx, dy] = dirs[s.dir]
+    const [dx, dy] = dirs[heading]
     g.save()
     g.translate(x + dx * 34, y + dy * (view3d && dy < 0 ? 51 : 29))
     g.rotate(Math.atan2(dy, dx))
@@ -745,6 +745,7 @@ function draw(t) {
   requestAnimationFrame(draw)
   if (mode === 'title') return morning(t)
   if (mode==='act') {walkingFrame(t);Adventure.tick(t);return}
+  if (!mode || (typeof Adventure!=='undefined'&&Adventure.mounted)) return
   if (!s || !maps[s.map]?.naturalWidth) return
   walkingFrame(t)
   const W = s.room ? 1152 : (outdoors[s.map]?.width ?? 1472),
@@ -860,11 +861,10 @@ function draw(t) {
     text('✦', x + (width * size) / 2, y - (height * size) / 2 + 5)
   }
   const exit = gate()
-  if(s.map===3&&s.finish&&!s.room&&p.y<12){
-    for(const [x,label,side] of [[16,'Orchard Road',-1],[22,'Old King’s Road',1]]){
-      const marker=onMap(pos(x,2))
-      text(label,marker.x+side*45,marker.y-30,'#ffdf90',18)
-      text('▲',marker.x,marker.y-4,'#ffdf90',17)
+  if(s.map===3&&s.finish&&!s.room&&p.y<6&&p.y> -3){
+    for(const [x,label] of [[9,'Orchard Road'],[29,'Old King’s Road']]){
+      const marker=onMap(pos(x,-6))
+      if(marker.x>95&&marker.x<1057)text(label,marker.x,marker.y-35,'#ffdf90',17)
     }
   }else if (
     !s.room &&
