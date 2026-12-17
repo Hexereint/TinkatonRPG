@@ -6,6 +6,7 @@ const Adventure = (() => {
  const style=document.createElement('style')
  style.textContent=`
  #hud{z-index:42} main:has(iframe) #overlay:not(:empty){z-index:48} #journey{position:absolute;inset:0;z-index:40;pointer-events:none;font:2cqw/1.08 Jersey10,monospace;color:#fff2ce}
+ #journey .zone-stage[data-travel]{background:#090b17}
  #journey iframe{border:0;width:100%;height:100%;background:#14142a}
  #journey .notice,#journey .choices,#journey .test{background:#18162af2;border:2px solid #ad895a;border-radius:.65cqw;padding:.65cqw 1cqw;position:absolute;box-shadow:0 3px 8px #05041080}
  #journey .notice{top:1.3%;left:1%;max-width:84%}
@@ -22,6 +23,7 @@ const Adventure = (() => {
  const views=document.createElement('div')
  ui.append(views)
  const stage=document.createElement('div')
+ stage.className='zone-stage'
  stage.style.cssText='position:absolute;inset:0'
  ui.prepend(stage)
  const roadsGraph={
@@ -40,7 +42,7 @@ const Adventure = (() => {
  const sameCell=(a,b)=>String(a)===String(b)
  const choice=(name,run)=>({name,run})
  const copy=structuredClone
- let camps=[],camp=-1,run=null,runRules=null,runCount=0,caches=[]
+ let camps=[],camp=-1,run=null,runRules=null,runCount=0,enemyTotal=0,enemyDirty=false,caches=[]
  let catalog,gearModule,gear,toolsModule,items,itemAim=null,itemTile=null
  const kitBag=()=>act().consumables??={}
  let field,world,foes=[],party=[],partyModels={},message='',options=[],modal='',back,serial=0,turn=0
@@ -56,7 +58,8 @@ const Adventure = (() => {
  const entry=()=>party[0].at
  const owned=(e,at=e.at)=>e.large?[at,plus(at,[1,0]),plus(at,[0,1]),plus(at,[1,1])]:[at]
  const findEnemy=at=>foes.find(e=>e.hp>0&&owned(e).some(v=>sameCell(v,at)))
- const passable=at=>!items?.blocked(at)&&!foes.some(e=>e.hp&&e.post&&sameCell(e.post,at))&&field.floor(...at)&&!field.occupied.has(String(at))&&!findEnemy(at)
+ const closedChestAt=at=>caches.find(c=>c.chest.state==='closed'&&sameCell(c.at,at))
+ const passable=at=>!closedChestAt(at)&&!items?.blocked(at)&&!foes.some(e=>e.hp&&e.post&&sameCell(e.post,at))&&field.floor(...at)&&!field.occupied.has(String(at))&&!findEnemy(at)
  const safe=()=>!active()&&!!field
  function storeTest(v){sessionStorage.setItem(testKey,JSON.stringify(v))}
  function leave(){
@@ -65,6 +68,7 @@ const Adventure = (() => {
   serial++
   advanceScene=null
   stage.hidden=views.hidden=false
+  delete stage.dataset.travel
   stage.replaceChildren()
   views.replaceChildren()
   field=null
@@ -214,6 +218,7 @@ const Adventure = (() => {
  }
  function returnTown(){
   const side=areaId()==='king'?1:areaId()==='orchard'?-1:0
+  stage.dataset.travel='town'
   stage.replaceChildren()
   field=null
   party=[]
@@ -228,7 +233,7 @@ const Adventure = (() => {
  }
  function travelTo(id,from,at){
   const finished=from!==id&&act().runs?.[from]
-  if(finished?.complete)finished.departed=true
+  if(runRules?.canReset(finished))finished.departed=true
   if(id==='home')return returnTown()
   const a=act()
   a.area=id
@@ -285,10 +290,11 @@ const Adventure = (() => {
   pendingTrail=false
   const my=++serial
   stopWalking()
+  stage.dataset.travel='area'
   screen('act')
   Minimap.reset()
   field=null
-  camps=[];camp=-1;run=null;runCount=0;caches=[];itemAim=null;itemTile=null
+  camps=[];camp=-1;run=null;runCount=0;enemyTotal=0;enemyDirty=false;caches=[];itemAim=null;itemTile=null
   foes=[]
   party=[]
   partyModels={}
@@ -299,7 +305,7 @@ const Adventure = (() => {
   initial=null
   message=''
   const id=areaId()
-  modal='loading'
+  modal='loading';back=null;options=[]
   views.innerHTML='<div class="notice">Travelling • '+namesById[id]+'</div>'
   refreshTest()
   const frame=document.createElement('iframe')
@@ -311,10 +317,11 @@ const Adventure = (() => {
    if(!catalog||!gearModule||!toolsModule)[catalog,gearModule,toolsModule]=await Promise.all([import('./item-catalog.mjs'),import('./held-effects.mjs'),import('./consumable-effects.mjs')])
    if(my!==serial)return
    gearModule.normalizeEquipment(act())
+   if(flags().gate&&!testing&&act().waterGem===undefined)act().waterGem=1
    gear=gearModule.createHeldRules(act)
    items=toolsModule.createConsumables({
     party:()=>party,foes:()=>foes,turn:()=>turn,origin:()=>party[0],
-    floor:at=>field.floor(...at),vacant,owned,canSee:at=>field.visibleTile(...at),
+    floor:at=>field.floor(...at)&&!closedChestAt(at),vacant,owned,canSee:at=>field.visibleTile(...at),
     tileWet:at=>mud.some(m=>sameCell(m.at,at))||(['marsh','gate','sluice','pool'].includes(areaId())&&vectors.some(v=>!field.floor(...plus(at,v)))),
     element:e=>e.element||creatureTypes[e.name]?.[0],
     damageEnemy,damageAlly:hurt,moveUnit:(u,at)=>{u.at=[...at]},
@@ -387,24 +394,31 @@ const Adventure = (() => {
     const d=field.dungeon
     const placements=runRules.campsFor(id,d,run,act().spawns?.[id])
     runCount=placements.length
+    run.chestCount=d.caches.length
     for(const [index,at] of d.caches.entries()){
      const tier=catalog.chestTier(run.seed,index)
-     caches.push({index,at,tier,chest:field.makeCache(...at,run.loot.includes(index),tier)})
+     const state=run.loot.includes(index)?'spent':run.broken.includes(index)?'loot':'closed'
+     caches.push({index,at,tier,chest:field.makeCache(...at,state,tier)})
     }
+    // Preserve identities even when a completed treasure floor rolls a new layout.
     for(const [i,g] of placements.entries()){
+     const roster=run.rosters[i]??=[...g.names]
+     enemyTotal+=roster.length
      if(run.won.includes(i))continue
      const units=[]
-     for(const [j,species] of g.names.entries()){
-      const at=nearest([g.x,g.z+(g.names.length===1?0:j?1:-1)],vacant)
+     for(const [j,species] of roster.entries()){
+      const runKey=i+':'+j
+      if(Object.hasOwn(run.defeated,runKey))continue
+      const at=nearest([g.x,g.z+(roster.length===1?0:j?1:-1)],vacant)
       const actor=await field.standee(species,24*at[0],24*at[1])
       actor.userData.goal=at
       actor.userData.fieldEnemy=true
-      const post=g.ambush&&sameCell(at,g.ambush.den)?g.ambush:null
+      const post=species==='Bisharp'&&g.ambush&&sameCell(at,g.ambush.den)?g.ambush:null
       actor.userData.ambushHidden=!!post
       field.occupied.set(String(at),actor)
-      units.push({name:species,actor,at,corner:post})
+      units.push({name:species,actor,at,corner:post,runKey})
      }
-     camps.push({i,units})
+     if(units.length)camps.push({i,units})
     }
     engage()
    }else if(wild[id]&&!flags()[id]){
@@ -436,6 +450,7 @@ const Adventure = (() => {
     if(act().at)act().at=[...entry()]
    }
    frame.style.visibility='visible'
+   delete stage.dataset.travel
    if(id==='court'&&active()&&!act().courtPoseSeen){
     const boss=foes.find(e=>e.boss)
     paint()
@@ -447,6 +462,7 @@ const Adventure = (() => {
    close()
    arrival()
   }catch(e){
+   if(my!==serial)return
    console.error(e)
    menu('Travel interrupted',[choice('Retry',load),choice('Cloverbridge',returnTown)],null,'error',e.message)
   }
@@ -700,27 +716,45 @@ const Adventure = (() => {
   if(worn&&!active())choices.unshift(choice('Unequip '+worn,()=>{gearModule.equipHeld(act(),u.name,null);checkpointAct();equipMenu(u)}))
   menu(u.name+' • Held item',active()?[]:choices,partyMenu,'menu',active()?'Equipment can only change outside battle.':worn||'One held item per Pokémon.')
  }
- function packMenu(){
-  const choices=[choice('Party & equipment',partyMenu),...Object.entries(kitBag()).filter(([,n])=>n>0).sort(([a],[b])=>a.localeCompare(b)).flatMap(([name,n])=>{
-   const meta=catalog.consumableCatalog[name]
-   return meta?[choice(name+' ×'+n+' · '+meta.description,()=>{
-    close();itemAim=name;itemTile=[...entry()];aim=null;stopWalking();hudAct()
-   })]:[]
-  })]
-  if(run?.revealed)choices.unshift(choice('Dungeon map',showMap))
-  menu('Pack • Consumables',choices,close,'menu','Choose an item, then click a tile or press Space. Esc cancels. Using an item spends one turn.')
+ function packMenu(tab=inventoryCategory,fromTab=false){
+  inventoryCategory=Object.hasOwn(inventoryTabs,tab)?tab:'fragments'
+  const choices=[]
+  let content='',note=''
+  switch(inventoryCategory){
+   case 'fragments': content=inventoryFragments();break
+   case 'keys': content=inventoryKeys();break
+   case 'consumables':
+    note='Choose an item, then click a tile or press Space. Esc cancels. Using an item spends one turn.'
+    for(const [name,n,desc] of inventoryStock(kitBag(),n=>n,n=>catalog.consumableCatalog[n]?.description))if(desc){
+     choices.push(choice(name+' ×'+n+' · '+desc,()=>{close();itemAim=name;itemTile=[...entry()];aim=null;stopWalking();hudAct()}))
+    }
+    if(!choices.length)content=inventoryItemList([],'No consumables yet.')
+    break
+   case 'held':
+    content=inventoryItemList(inventoryStock(act().heldBag,n=>n,n=>catalog.heldCatalog[n]?.description),'No held items yet.')
+    if(flags().stone)choices.push(choice('Manage equipment',partyMenu));else note='Held equipment unlocks after the sluice.'
+    break
+   case 'berries':
+    content=inventoryItemList(inventoryStock(act().berries,n=>n+' Berry'),'No loose berries yet.')
+    if(flags().harvest){
+     note=party.map(u=>u.name+' pouch: '+((act().packed?.[u.name]||[]).join(', ')||'empty')).join(' · ')
+     choices.push(choice('Manage berry pouches',partyMenu))
+    }else note='Finish the orchard quest to unlock berry pouches.'
+  }
+  if(run?.revealed)choices.push(choice('Dungeon map',showMap))
+  choices.push(choice('Party',partyMenu))
+  menu('Inventory • '+s.coins+' gold',choices,close,'inventory',note)
+  const panel=views.querySelector('.choices')
+  const tabs=inventoryTabBar(id=>packMenu(id,true))
+  panel.querySelector('strong').after(tabs)
+  if(content)tabs.insertAdjacentHTML('afterend',content)
+  if(fromTab)tabs.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  function showMap(){
   if(!field?.dungeon||!run?.revealed)return
-  const d=field.dungeon,at=entry(),rows=[]
-  for(let z=-d.d;z<=d.d;z++){
-   let row=''
-   for(let x=-d.w;x<=d.w;x++)row+=sameCell([x,z],at)?'@':d.exits.some(v=>sameCell(v,[x,z]))&&field.floor(x,z)?'◈':field.floor(x,z)?'·':' '
-   rows.push(row)
-  }
-  menu('Revealed floor',[],packMenu,'menu','@ You • ◈ Crossing • Layout only, not enemy positions')
-  const panel=views.querySelector('.choices')
-  if(panel){const pre=document.createElement('pre');pre.textContent=rows.join('\n');panel.append(pre)}
+  if(modal)close()
+  updateMinimap(false)
+  Minimap.openMap()
  }
  async function useKit(at=itemTile||entry()){
   if(!itemAim||modal||!items)return
@@ -757,7 +791,7 @@ const Adventure = (() => {
    checkpointAct();return travelTo(safe,areaId())
   }
   if(!field||field!==here)return
-  if(!modal)toast(message)
+  if(!modal){logEvent(message,'cast');toast(message)}
   if(modal)return
   const hits=before.filter(([e,h])=>h>e.hp).map(([e])=>reaction(e,dirs[act().dir]))
   if(hits.length&&!await present(hits))return
@@ -887,7 +921,7 @@ const Adventure = (() => {
   }
   const hit=Math.min(e.hp,Math.max(0,Math.round(damage)))
   e.hp-=hit
-  if(hit)items?.notifyEnemyHit?.(e,info)
+  if(hit){items?.notifyEnemyHit?.(e,info);if(!e.hp)recordDungeonDefeat(e)}
   return hit
  }
  const creatureTypes={Tinkaton:['Fairy','Steel'],Froslass:['Ice','Ghost'],Aegislash:['Steel','Ghost'],Swampert:['Water','Ground'],Dhelmise:['Ghost','Grass'],Bisharp:['Dark','Steel'],Pawniard:['Dark','Steel'],Aron:['Steel','Rock'],Lairon:['Steel','Rock'],Carbink:['Rock','Fairy'],Durant:['Bug','Steel'],Beedrill:['Bug','Poison'],Ariados:['Bug','Poison'],Nuzleaf:['Grass','Dark'],Mudkip:['Water'],Marshtomp:['Water','Ground'],Wooper:['Water','Ground'],Poliwag:['Water'],Poliwhirl:['Water'],Barboach:['Water','Ground'],Whiscash:['Water','Ground']}
@@ -931,7 +965,7 @@ const Adventure = (() => {
   return e.at
  }
  function bossCanOccupy(e,at){
-  return owned(e,at).every(v=>field.floor(...v)&&!items?.blocked(v)&&!field.occupied.has(String(v))&&
+  return owned(e,at).every(v=>field.floor(...v)&&!closedChestAt(v)&&!items?.blocked(v)&&!field.occupied.has(String(v))&&
    !foes.some(other=>other!==e&&other.hp&&owned(other).some(p=>sameCell(p,v)))&&
    !party.some(u=>sameCell(u.at,v)))
  }
@@ -1026,6 +1060,7 @@ const Adventure = (() => {
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
   turn++
   plan()
+  if(enemyDirty){enemyDirty=false;checkpointAct()}
   hudAct()
  }
  function aimCells(skill){
@@ -1038,6 +1073,7 @@ const Adventure = (() => {
     x+=dx;z+=dz
     if(items?.blocked([x,z])||!field.visibleTile(x,z)||!field.floor(x,z)&&!findEnemy([x,z]))break
     cells.push([x,z])
+    if(closedChestAt([x,z]))break
    }
   }
   return cells
@@ -1053,11 +1089,14 @@ const Adventure = (() => {
   const v=dirs[act().dir]
   const cells=aimCells(skill)
   const hits=new Set(cells.map(findEnemy).filter(Boolean))
-  message=hits.size?'':'Miss'
+  const struckChests=u.name==='Tinkaton'?[...new Set(cells.map(closedChestAt).filter(Boolean))]:[]
+  message=hits.size||struckChests.length?'':'Miss'
   const reactions=[]
   tone(108,.3,.12)
   u.mp-=cost
   if(!await present([job(u,v,skill?'Move':'Attack')]))return
+  for(const cache of struckChests)breakCache(cache)
+  if(struckChests.length)tone(74,.19,.08)
   const actionId=skill,element=skill===1?'Rock':skill===2?'Dark':creatureTypes[u.name]?.[0],criticalRoll=Math.random()
   let dealt=0,killed=false
   for(const e of hits){
@@ -1067,6 +1106,7 @@ const Adventure = (() => {
    if(damage&&!e.hp)killed=true
    if(damage)reactions.push(reaction(e,v))
    message=e.name+' −'+damage
+   if(damage)logEvent(u.name+' hit '+e.name+' for '+damage,'cast')
   }
   const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
   if(aftermath){u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0))}
@@ -1091,7 +1131,7 @@ const Adventure = (() => {
    if(n>=3)continue
    for(const [dx,dz] of dirs){
     const near=plus(at,[dx,dz]),key=String(near)
-    if(seen.has(key)||!field.floor(...near)||dx&&dz&&(!field.floor(at[0]+dx,at[1])||!field.floor(at[0],at[1]+dz)))continue
+    if(seen.has(key)||closedChestAt(near)||!field.floor(...near)||dx&&dz&&(!field.floor(at[0]+dx,at[1])||!field.floor(at[0],at[1]+dz)))continue
     seen.add(key);q.push([near,n+1])
    }
   }
@@ -1112,6 +1152,7 @@ const Adventure = (() => {
   camp=group.i;gear?.reset();lastSwap=-1
   for(const u of group.units){
    const e=enemy(u.name,u.actor,u.at)
+   e.runKey=u.runKey
    if(ambusher&&u.corner&&field.isAmbush(at,u.corner))e.cornerOpening=u.corner
    else u.actor.userData.ambushHidden=false
   }
@@ -1134,12 +1175,31 @@ const Adventure = (() => {
    if(u.hp>0)u.hp+=10*(s.level-previous)
   }
  }
+ function recordDungeonDefeat(e){
+  if(!run||!e.runKey)return
+  const roll=runRules.rememberDefeat(run,e.runKey)
+  if(!roll)return
+  enemyDirty=true
+  if(roll.fragment){
+   s.bag.push(fragment())
+   logEvent(e.name+' dropped a Plate Fragment')
+  }
+ }
+ function breakCache(cache){
+  if(cache.chest.state!=='closed')return
+  run.broken.push(cache.index)
+  cache.chest.breakOpen()
+  const title=cache.tier[0].toUpperCase()+cache.tier.slice(1)+' Chest'
+  logEvent(title+' shattered • pick up the loot')
+  toast('Chest shattered • step onto the loot')
+  checkpointAct()
+ }
  function collectCache(){
-  if(!run||active())return
-  const cache=caches.find(x=>sameCell(x.at,entry()))
+  if(!run)return
+  const cache=caches.find(x=>x.chest.state==='loot'&&party.some(u=>u.hp&&sameCell(x.at,u.at)))
   if(!cache||run.loot.includes(cache.index))return
   run.loot.push(cache.index)
-  cache.chest.setOpened(true)
+  cache.chest.setState('spent')
   const rewards=catalog.chestLoot({seed:run.seed,index:cache.index,heldUnlocked:!!flags().stone})
   const captions=[]
   for(const {kind,name,count} of rewards){
@@ -1148,27 +1208,35 @@ const Adventure = (() => {
    if(kind==='consumable'){kitBag()[name]=(kitBag()[name]||0)+count;captions.push(name)}
    if(kind==='held'){(act().heldBag??={})[name]=((act().heldBag??={})[name]||0)+count;captions.push(name)}
   }
-  toast(cache.tier[0].toUpperCase()+cache.tier.slice(1)+' Chest • '+captions.join(' · '))
+  const summary='Chest loot • '+captions.join(' · ')
+  logEvent(summary);toast(summary)
   checkpointAct()
  }
  function victory(){
   const id=areaId()
   if(run&&camp>=0){
+   for(const e of foes)if(!e.hp)recordDungeonDefeat(e)
+   enemyDirty=false
    const award=runRules.applyVictory(act(),id,run,camp,runCount)
    if(award){
     giveFieldXP(award.xp)
     const fieldTier={king:1,pine:2,dig:2,keep:2,marsh:3}[id]
     const gold=award.xp?(award.story?(Math.random()<.5?fieldTier+Math.floor(Math.random()*2):0):fieldTier+camp%2):0
-    const drop=Boolean(award.xp&&(award.story?Math.random()<.33:run.complete||Math.random()<.24))
     s.coins+=gold
-    if(drop)s.bag.push(fragment())
-    message=award.label+(award.xp?' • +'+award.xp+' XP':'')+(gold?' • +'+gold+' gold':'')+(drop?' • Fragment':'')
+    message=award.label+(award.xp?' • +'+award.xp+' XP':'')+(gold?' • +'+gold+' gold':'')
+    logEvent(message)
    }
   }else once(id,()=>{
    giveFieldXP(bosses[id]?200:100)
    if(bosses[id]){
     for(let i=0;i<3;i++)s.bag.push(fragment())
     message='Received three Plate Fragments'
+    if(id==='gate'){
+     act().waterGem=(act().waterGem||0)+1
+     message+=' and a Water Gem'
+     logEvent('Dhelmise dropped a Water Gem')
+     toast('Water Gem obtained')
+    }
    }else{
     const level={orchard:4,bramble:10,walls:10,willow:15,sluice:19}[id]
     const gold=Math.random()<.5?(level<8?1:level<13?1:level<18?2:3)+Math.floor(Math.random()*(level<8?2:3)):0
@@ -1176,6 +1244,7 @@ const Adventure = (() => {
     s.coins+=gold
     if(drop)s.bag.push(fragment())
     message='Route clear • +100 XP'+(gold?' • +'+gold+' gold':'')+(drop?' • Fragment':'')
+    logEvent(message,'xp')
    }
   })
   for(const e of foes){e.actor.visible=false;const sh=field.actorShadows.get(e.key);if(sh)sh.visible=false}
@@ -1246,7 +1315,7 @@ const Adventure = (() => {
   field.motion?.face(act().dir)
   if(v[0]&&v[1]&&['market','mill'].includes(areaId())&&
      (!passable(plus(entry(),[v[0],0]))||!passable(plus(entry(),[0,v[1]]))))return false
-  if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])))return false
+  if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])||closedChestAt([entry()[0]+v[0],entry()[1]])||closedChestAt([entry()[0],entry()[1]+v[1]])))return false
   if(!passable(next)){
    const exit=routes().find(r=>sameCell(r.at,entry())&&sameCell(v,vectors[r.index]))
    if(exit&&!active())interact(exit)
@@ -1337,13 +1406,14 @@ const Adventure = (() => {
  }
  function objective(){
   const f=flags(),id=areaId()
-  if(active())return 'Clear the encounter'
   if(run){
-   const remaining=camps.length,unclaimed=caches.filter(c=>!c.chest.opened).length
-   const route=!f[id]?(id==='dig'?'Clear all galleries':id==='pine'?'Clear both patrols':'Clear the far gate patrol'):
-    id==='dig'&&!f.pool?'Swampert • west exit':run.complete?'Re-enter for a fresh run':'Explore for XP and fragments'
-   return route+' • '+remaining+' patrol'+(remaining===1?'':'s')+' • '+unclaimed+' chest'+(unclaimed===1?'':'s')
+   const remaining=camps.reduce((n,c)=>n+c.units.length,0)+foes.filter(e=>e.hp>0).length
+   const unclaimed=caches.filter(c=>c.chest.state!=='spent').length
+   const route=active()?'Clear the encounter':!f[id]?(id==='dig'||id==='pine'?'Clear the route':'Clear the way to the far exit'):
+    id==='dig'&&!f.pool?'Swampert • west exit':unclaimed?'Explore for treasure':'Treasure collected'
+   return route+' • '+remaining+'/'+enemyTotal+' enemies left'+(active()?'':' • '+unclaimed+'/'+caches.length+' chests left')
   }
+  if(active())return 'Clear the encounter'
   if(id==='mill')return f.gate?'Speak to Floatzel at the ferry':f.workshop?'Cross the north bridge':'Visit Drednaw’s workshop'
   if(id==='ruin'&&!f.guard)return 'Deliver Pelipper’s letter to Aegislash'
   if(id==='hill'&&!f.ice)return 'Ask Froslass about the hillside'
@@ -1668,12 +1738,15 @@ const Adventure = (() => {
   if(k==='tab')return
   e.preventDefault()
   if(modal){
-   if(k==='escape'&&back)back()
+   if((k==='escape'||k==='i'&&modal==='inventory')&&back)back()
    else if(k==='enter'||k===' '||k==='f'){
     if(modal==='speech')options[0].run()
     else if(views.contains(document.activeElement))document.activeElement.click()
+   }else if(modal==='inventory'&&['arrowleft','arrowright'].includes(k)&&document.activeElement.dataset.inventoryTab){
+    const buttons=[...views.querySelectorAll('[data-inventory-tab]')]
+    buttons[(buttons.indexOf(document.activeElement)+(k==='arrowright'?1:-1)+buttons.length)%buttons.length]?.focus()
    }else if(k==='arrowdown'||k==='arrowup'){
-    const buttons=[...views.querySelectorAll('button')]
+    const buttons=[...views.querySelectorAll('button:enabled')]
     buttons[(buttons.indexOf(document.activeElement)+(k==='arrowdown'?1:-1)+buttons.length)%buttons.length]?.focus()
    }
    return
@@ -1699,11 +1772,12 @@ const Adventure = (() => {
   },
   point,face,click(){if(itemAim)return useKit();if(hover)interact(destinations().find(d=>d.name===hover))},
   interact(){stopWalking();interact()},
-  party(){resume();partyMenu()},inventory(){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu()}},
+  party(){resume();partyMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
   openDebug(){if(field)resume();debug()},
   team(){if(party.length>1){team=!team;hudAct()}},
   refresh:hudAct,target(m){if(armed()&&learned().includes(m)){aim=aim===m?null:m;hudAct()}},
   wait(){aim=null;if(itemAim){itemAim=null;itemTile=null;return hudAct()} gear?.afterAction(party[0],0,{attacked:false,turn});if(active())resolve();else if(trail())freeTurn()},strike:attack,
+  nativePainted(){if(stage.dataset.travel==='town')delete stage.dataset.travel},
   branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,
   get immune(){return testing&&immune},get testing(){return testing},get mounted(){return !!field}}
 })()

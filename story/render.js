@@ -995,5 +995,6 @@ function draw(t) {
   vignette.addColorStop(1, s.map === 3 ? '#080816b5' : '#0c081dbc')
   g.fillStyle = vignette
   g.fillRect(0, 0, 1152, 648)
+  Adventure.nativePainted?.()
 }
 requestAnimationFrame(draw)

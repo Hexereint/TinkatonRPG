@@ -1699,7 +1699,7 @@ function drawScene(){
  }
  revealKing()
  hammer.update(player)
- treasure?.align(camera)
+ treasure?.align(camera,visibleTile)
  if(storyMode)updateEnemySight()
  if(fog)fog.subjects=[player,...window.field?.motion?.companions||[]].filter(a=>a.visible&&visibleTile(...(a.userData.goal||[Math.round(a.position.x/24),Math.round(a.position.z/24)])))
  if(scene.userData.daylight){

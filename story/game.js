@@ -567,30 +567,51 @@ function back() {
   s ? pause() : home()
 }
 const gear = ['None', 'Muscle Band', 'Wise Glasses']
-function inventory(tab = 'party', slot = -1) {
-  if(Adventure.mounted&&tab==='party')return Adventure.inventory()
-  if(Adventure.mounted&&!battle())Adventure.capture()
-  aim = null
-  const hero=Adventure.roster.find(u=>u.name==='Tinkaton')
-  const rows = s.bag
+const inventoryTabs={fragments:'Fragments',consumables:'Consumables',held:'Held Items',berries:'Berries',keys:'Key Items'}
+let inventoryCategory='fragments'
+const inventoryEscape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+function inventoryTabBar(open){
+ const nav=document.createElement('div');nav.className='inventory-tabs';nav.setAttribute('role','group');nav.setAttribute('aria-label','Inventory categories')
+ for(const [id,label] of Object.entries(inventoryTabs)){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.inventoryTab=id
+  b.setAttribute('aria-pressed',String(id===inventoryCategory));b.onclick=()=>open(id);nav.append(b)
+ }
+ return nav
+}
+function inventoryFragments(){
+  const rows = (s.bag||[])
     .map(
       (b) =>
         `<div class="itemRow"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div><span>${labels(b)}</span><small>${b.at ? 'Fitted' : 'Loose'}</small></div>`,
     )
     .join('')
-  const kit = !!s.kit
-  const bag = `<div class="pack"><h2>Inventory</h2><div class="balance">Coins <b>${s.coins}</b></div>${s.splinter ? '<p>◆　Black splinter</p>' : ''}<strong>Fragments</strong><div class="items">${rows || 'No Fragments'}</div>${
-    kit
-      ? '<small>Oran Berry × ' +
-        s.kit.stock +
-        '　·　' +
-        gear
-          .slice(1)
-          .filter((_, i) => i + 1 !== s.kit.held)
-          .join(' · ') +
-        '</small>'
-      : ''
-  }</div>`
+ return `<div class="items">${rows||'No Fragments'}</div>`
+}
+function inventoryItemList(entries,empty){
+ return entries.length?`<div class="inv-item-list">${entries.map(([name,count,desc])=>`<div class="inv-item"><span><strong>${inventoryEscape(name)}</strong>${desc?`<small>${inventoryEscape(desc)}</small>`:''}</span><span>×${inventoryEscape(count)}</span></div>`).join('')}</div>`:`<p>${inventoryEscape(empty)}</p>`
+}
+function inventoryKeys(){
+ const entries=[]
+ if(s.splinter)entries.push(['Black Splinter',1,'A jagged black sliver wedged between the hammer’s halves. Its grip tightens when Tinkaton holds it.'])
+ const water=s.act?.waterGem??(s.act?.flags?.gate&&!Adventure.testing?1:0)
+ if(water>0)entries.push(['Water Gem',water,'A gem left by Dhelmise. Light ripples inside it like water.'])
+ return inventoryItemList(entries,'No key items yet.')
+}
+function inventoryStock(stock,label=n=>n,describe=()=>null){
+ return Object.entries(stock||{}).filter(([,n])=>Number.isFinite(n)&&n>0).sort(([a],[b])=>a.localeCompare(b)).map(([name,n])=>[label(name),n,describe(name)])
+}
+function inventory(tab = 'party', slot = -1, category = null) {
+  if(category&&Object.hasOwn(inventoryTabs,category))inventoryCategory=category
+  if(Adventure.mounted&&tab==='party')return Adventure.inventory(inventoryCategory)
+  if(Adventure.mounted&&!battle())Adventure.capture()
+  aim = null
+  const hero=Adventure.roster.find(u=>u.name==='Tinkaton')
+  const kit=!!s.kit
+  const contents=inventoryCategory==='fragments'?inventoryFragments():inventoryCategory==='keys'?inventoryKeys():inventoryCategory==='consumables'?
+    inventoryItemList(inventoryStock(s.act?.consumables),'No consumables yet.'):
+    inventoryCategory==='held'?inventoryItemList([...inventoryStock(s.act?.heldBag),...(kit?gear.slice(1).map(x=>[x,1,'Training gear']):[])],'No held items yet.'):
+    inventoryItemList([...inventoryStock(s.act?.berries,n=>n+' Berry'),...(s.kit?.stock?[['Oran Berry',s.kit.stock,'Training stock']]:[])],'No loose berries yet.')
+  const bag = `<div class="pack"><h2>Inventory</h2><div class="balance">Coins <b>${s.coins}</b></div>${contents}</div>`
   const bar = (name, v, max, color) =>
     `<div class="bar"><i style="width:${(100 * v) / max}%;background:${color}"></i><span>${name}<span>${v} / ${max}</span></span></div>`
   const portrait = btn(
@@ -686,6 +707,9 @@ function inventory(tab = 'party', slot = -1) {
     'inventory',
     `<div class="panel satchel"><div class="columns">${bag}<div class="roster"><h2>Party　<small>${Adventure.roster.length||1} / 3</small></h2>${portrait}${detail}</div></div>${btn('I　Close', 'resume()')}</div>`,
   )
+  const satchel=overlay.querySelector('.satchel')
+  satchel.prepend(inventoryTabBar(next=>inventory(tab,slot,next)))
+  if(category)satchel.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
 }
 function assignMove(slot, id) {
   const list = moves()

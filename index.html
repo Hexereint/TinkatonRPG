@@ -8,15 +8,24 @@
     Tinkaton • Fragments of Memory
   </title>
   <link rel="stylesheet" href="story/game.css" />
+  <link rel="stylesheet" href="story/minimap.css" />
   <link rel="stylesheet" href="story/remolding.css" />
   <main>
     <canvas width="1152" height="648"></canvas>
     <div id="hud" hidden></div>
     <aside id="minimap" aria-label="Minimap">
       <header><span class="map-mode">LOCAL MAP</span><span aria-label="North">↑ N</span></header>
+      <button type="button" class="map-open" title="Expand map (M)" aria-label="Expand map (M)" aria-controls="map-expanded" aria-expanded="false">M</button>
       <canvas width="180" height="108" role="img" aria-label="Local walkable paths"></canvas>
       <footer><span class="map-player">◆ You</span><span class="map-exit">◆ Exit</span></footer>
     </aside>
+    <div id="map-expanded" hidden>
+      <div class="map-window" role="dialog" aria-modal="true" aria-labelledby="map-title">
+        <header><h2 id="map-title">Area map</h2><button type="button" class="map-close">Close <kbd>Esc</kbd></button></header>
+        <canvas width="900" height="485" role="img" aria-label="Area map. Drag to pan."></canvas>
+        <footer><span class="map-help">Drag to pan · <span class="map-legend">◆ You</span></span><span class="map-scales"><button type="button" data-scale="-1" aria-label="Zoom out">−</button><span class="map-scale" aria-live="polite">1×</span><button type="button" data-scale="1" aria-label="Zoom in">+</button></span></footer>
+      </div>
+    </div>
     <div id="toast"></div>
     <section id="overlay"></section>
   </main>
