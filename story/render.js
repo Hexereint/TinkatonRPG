@@ -172,7 +172,7 @@ function actor(u, t, delta, collect = false) {
   const f=native?native.col:spriteFrame(d,a,dt,t,u.x,u===p&&walk)
   let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
   const row=im.height>=8*h?spriteRow(native?.dir??u.d):0
-  if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt' }
+  if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
   const blit = (src = im) =>

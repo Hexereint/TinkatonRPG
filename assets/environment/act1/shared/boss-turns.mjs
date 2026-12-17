@@ -61,10 +61,6 @@ export function schedule(clock,kind,t,ctx){
  function select(w,delay=0){
   return clock.warning={...w,due:t+delay,damage:table[w.name][1]}
  }
- if(last?.name==='Muddy Water'&&last.pass<4){
-  const w=pattern(last.name,clock.wave,last.pass+1)
-  if(w.cells.length)return select(w)
- }
  if(last?.name==='Crosscut Command'&&last.pass===1&&ctx.guards.length){
   const w=pattern(last.name,ctx,2)
   if(w.cells.length)return select(w)
@@ -75,9 +71,52 @@ export function schedule(clock,kind,t,ctx){
  for(const name of candidates){
   const w=pattern(name,ctx)
   if(!w.cells.length)continue
-  if(name==='Muddy Water')clock.wave={...ctx,target:[...ctx.target]}
+  if(name==='Muddy Water'){
+   // Snapshot all rows at cast time. Movement and facing changes cannot move the wave.
+   clock.wave={start:t,rows:[w,...[2,3,4].map(pass=>pattern(name,ctx,pass))]}
+  }
   used[name]=t
   return select(w,name==='Reckless Charge'?2:0)
  }
  return clock.warning=null
+}
+
+// The first row is the cast. Following rows are independent of the main action.
+export function waveWarning(clock,t){
+ const wave=clock.wave
+ if(!wave)return null
+ const i=t-wave.start
+ if(i>=wave.rows.length){delete clock.wave;return null}
+ const w=wave.rows[i]
+ return i>0&&w?.cells.length?{...w,due:t,damage:moves.Swampert[w.name][1],continuation:true}:null
+}
+
+// Cardinal unit translations of the entire footprint. The validator belongs to
+// the caller, which knows the floor, party cells, and other actors.
+export function approachStep(at,distance,canOccupy){
+ const queue=[[at,null]],seen=new Set([String(at)]),start=distance(at)
+ let best=null,closest=start
+ for(const [cell,first] of queue){
+  const d=distance(cell)
+  if(d<closest){closest=d;best=first}
+  if(d<=1)return best
+  const next=[[1,0],[-1,0],[0,1],[0,-1]].map(v=>add(cell,v)).sort((a,b)=>distance(a)-distance(b))
+  for(const p of next){
+   const key=String(p)
+   if(seen.has(key))continue
+   seen.add(key)
+   if(canOccupy(p))queue.push([p,first||p])
+  }
+ }
+ return best
+}
+
+export function chargePath(at,forward,steps,canOccupy){
+ const path=[]
+ for(let i=1;i<=steps;i++){
+  const p=add(at,forward,i)
+  if(!canOccupy(p))break
+  path.push(p)
+ }
+ return path
 }

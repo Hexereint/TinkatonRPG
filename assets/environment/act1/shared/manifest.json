@@ -34,7 +34,11 @@
     ],
     "pitch": 1.26,
     "distance": 685,
-    "path": "assets/environment/act1/pine/map.json"
+    "path": "assets/environment/act1/pine/map.json",
+    "size": [
+      87,
+      39
+    ]
   },
   {
     "name": "Upper Hillside",
@@ -59,7 +63,11 @@
     ],
     "pitch": 1.26,
     "distance": 685,
-    "path": "assets/environment/act1/dig/map.json"
+    "path": "assets/environment/act1/dig/map.json",
+    "size": [
+      87,
+      39
+    ]
   },
   {
     "name": "Swampert Arena",
@@ -88,7 +96,11 @@
     ],
     "pitch": 0.69,
     "distance": 635,
-    "path": "assets/environment/act1/king/map.json"
+    "path": "assets/environment/act1/king/map.json",
+    "size": [
+      83,
+      35
+    ]
   },
   {
     "name": "Bramblewood",
@@ -137,7 +149,11 @@
     ],
     "pitch": 1.26,
     "distance": 685,
-    "path": "assets/environment/act1/keep/map.json"
+    "path": "assets/environment/act1/keep/map.json",
+    "size": [
+      59,
+      59
+    ]
   },
   {
     "name": "Bisharp Arena",
@@ -187,7 +203,11 @@
     ],
     "pitch": 1.26,
     "distance": 685,
-    "path": "assets/environment/act1/marsh/map.json"
+    "path": "assets/environment/act1/marsh/map.json",
+    "size": [
+      65,
+      65
+    ]
   },
   {
     "name": "Ancient Sluice",

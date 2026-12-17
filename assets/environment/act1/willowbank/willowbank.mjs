@@ -1,4 +1,5 @@
 import {plant} from '../greenware/trees.mjs'
+import {groundWillows} from './root-banks.mjs'
 import * as T from '../../../../village/three.module.min.js'
 import {GLTFLoader} from '../greenware/loaders/GLTFLoader.js'
 import {Reflector} from './Reflector.js'
@@ -259,7 +260,8 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
  for(const [x,z,s] of [[-572,-260,1.6],[-483,-267,.91],[-474,246,.84],[-319,283,.79],[-281,425,1.08],[292,385,1.26],[554,337,1.47],[569,-264,1.45],[328,-342,1.02],[621,29,1.25]]){
   bank(x,z,s);willow(x,z,s)
  }
- await plant(scene,'river-willow',shores)
+ const {grounded,stats:rootBanks}=groundWillows(scene,shores,path)
+ await plant(scene,'river-willow',grounded,{shoreRoots:true})
  for(let j=0;j<120;j++){
   const a=Math.floor(n(-24,24)),b=Math.floor(n(-17,18))
   if(path(a,b)||![[1,0],[-1,0],[0,1],[0,-1]].some(([x,z])=>path(a+x,b+z)))continue
@@ -268,5 +270,5 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
   grass(x,z,n(.56,1.18))
  }
  const warm=new T.PointLight(0xffac59,1350,64,1.74);warm.position.set(105,24,-74);scene.add(warm)
- return {water,wheel,mill,paddle:flowing}
+ return {water,wheel,mill,paddle:flowing,rootBanks}
 }

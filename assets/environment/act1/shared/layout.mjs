@@ -1,71 +1,76 @@
-export function generate(seed,kind){
- const cells=new Set()
- let value=seed*997+kind.charCodeAt(0)*13+kind.length*317
- function pick(count){
-  value=value*16807%2147483647
-  return Math.floor(value/2147483647*count)
- }
- if(kind==='marsh'){
-  // Scattered pools in an open rectangle. Keep both perimeter crossings available.
-  for(let x=-12;x<=12;x++)for(let z=-6;z<=6;z++)cells.add(x+','+z)
-  for(let i=0;i<13;i++){
-   const cx=pick(21)-10,cz=pick(9)-4
-   const rx=1+pick(2),rz=1+pick(2)
-   for(let x=-11;x<=11;x++)for(let z=-5;z<=5;z++){
-    if(Math.abs(x)<=3&&Math.abs(z)<=1)continue
-    if(((x-cx)/rx)**2+((z-cz)/rz)**2<1.14)cells.delete(x+','+z)
-   }
-  }
-  const reachable=new Set(['-12,0'])
-  for(const key of reachable){
-   const [x,z]=key.split(',').map(Number)
-   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const k=(x+a)+','+(z+b)
-    if(cells.has(k))reachable.add(k)
-   }
-  }
-  if(!reachable.has('0,0')){
-   for(let z=0;z<=6;z++)cells.add('0,'+z)
-   for(const key of cells)if(!reachable.has(key)&&!key.startsWith('0,'))cells.delete(key)
-   for(let x=-3;x<=3;x++)for(let z=-1;z<=1;z++)cells.add(x+','+z)
-   return cells
-  }
-  return reachable
- }
- function carve(x,z,radius){
-  for(let i=x-radius;i<=x+radius;i++)for(let j=z-radius;j<=z+radius;j++){
-   if(Math.abs(i)<=12&&Math.abs(j)<=6)cells.add(i+','+j)
+import {labyrinth} from './maze.mjs'
+// Half extents in tiles, including the actual crossing tiles, not scenery.
+// The road keeps its shallower camera; the other four keep the core camera.
+const dimensions={king:[41,17],pine:[43,19],keep:[29,29],dig:[43,19],marsh:[32,32]}
+export const dungeonBounds=id=>dimensions[id]||null
+const key=(x,z)=>x+','+z
+export function seededRoll(seed,salt){
+ let n=(Math.imul(seed,1664525)+salt)>>>0
+ return count=>((n=(Math.imul(n,1664525)+1013904223)>>>0)>>>8)%count
+}
+function connected(cells,start){
+ const seen=new Set([key(...start)])
+ for(const k of seen){
+  const [x,z]=k.split(',').map(Number)
+  for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   const next=key(x+dx,z+dz)
+   if(cells.has(next))seen.add(next)
   }
  }
- // Existing campaigns used the fixed 17 layout. Preserve its exact cells.
- if(kind==='pine'&&seed!==17){
-  const sign=pick(2)?1:-1
-  const summit=sign*(2+pick(3)),hollow=-sign*(2+pick(3))
-  const bend=pick(5)-2
-  const knots=[[-11,0],[-8,0],[-5,summit],[bend,0],[5,hollow],[9,0],[11,0]]
+ return seen
+}
+export function buildDungeon(seed,id,northOpen=false){
+ const [w,d]=dungeonBounds(id),cells=new Set(),roll=seededRoll(seed,id.charCodeAt(0)*293+id.length*641)
+ const exits=[[-w,0],[w,0],...(id==='dig'?[[0,-d]]:[])]
+ const centers=[],caches=[]
+ function carve(x,z,rx,rz=rx,round=false){
+  for(let a=x-rx;a<=x+rx;a++)for(let b=z-rz;b<=z+rz;b++){
+   if(Math.abs(a)>w||Math.abs(b)>d||Math.abs(a)>w-2&&Math.abs(b)>1)continue
+   if(id==='dig'&&b<=-d+2&&(!northOpen||Math.abs(a)>1))continue
+   if(!round||((a-x)/(rx+.45))**2+((b-z)/(rz+.45))**2<=1)cells.add(key(a,b))
+  }
+ }
+ function link(knots,r){
   for(let i=1;i<knots.length;i++){
-   const [a,b]=knots[i-1],[x,z]=knots[i]
-   for(let u=a;u<=x;u++)carve(u,Math.round(b+(z-b)*(u-a)/(x-a)),1)
+   const [a,b]=knots[i-1],[x,z]=knots[i],length=Math.max(Math.abs(x-a),Math.abs(z-b),1)
+   let px=a,pz=b
+   for(let j=0;j<=length;j++){
+    const ax=Math.round(a+(x-a)*j/length),az=Math.round(b+(z-b)*j/length)
+    if(ax!==px&&az!==pz)carve(ax,pz,r)
+    carve(ax,az,r);px=ax;pz=az
+   }
   }
-  // A second route around one thicket and two connected clearings.
-  const side=pick(2)?1:-1,bank=side===1?sign:-sign
-  for(let u=0;u<=8;u++)carve(side*u,bank*Math.min(3,u,8-u),1)
-  carve(-5,summit,2);carve(5,hollow,2)
-  return cells
  }
- const left=-4-pick(5),right=4+pick(5)
- for(let i=-12;i<=12;i++)carve(i,0,1)
- for(const side of [-1,1]){
-  const entry=side<0?left:right
-  const exit=side*(2+pick(2))
-  const height=side*(4+pick(2))
-  for(let j=0;j<=Math.abs(height);j++)carve(entry,side*j,1)
-  for(let i=Math.min(entry,exit);i<=Math.max(entry,exit);i++)carve(i,height,1)
-  for(let j=0;j<=Math.abs(height);j++)carve(exit,side*j,0)
-  const spur=-side*(6+pick(4))
-  for(let j=0;j<=5;j++)carve(spur,side*j,1)
-  carve(spur,side*4,2)
-  if(pick(2))for(let i=-2;i<=2;i++)carve(spur+i,side*4,1)
+ if(id==='keep'||id==='marsh'){
+  return {cells,exits,w,d,...labyrinth({roll,carve,link,id,w,exits})}
  }
- return cells
+ const span=id==='king'?19:20
+ const side=roll(2)?1:-1
+ const knots=[[-w,0],[-w+5,0],[-span,side*(3+roll(4))],[0,-2+roll(5)],[span,-side*(3+roll(4))],[w-5,0],[w,0]]
+ link(knots,2)
+ // Five playable spaces, including the two empty approach clearings.
+ for(const side of [-1,1])carve(side*(w-9),0,6,5,true)
+ for(let i=2;i<=4;i++){
+  const [x,z]=knots[i]
+  carve(x,z,6+roll(2),5+roll(2),true)
+  centers.push([x,z])
+ }
+ // Two alternate branches between galleries, with a broad turn-around halfway.
+ for(let i=0;i<2;i++){
+  const [a,b]=centers[i],[x,z]=centers[i+1],sign=i===0?-side:side
+  const u=Math.round((a+x)*.5),v=sign*(10+roll(4))
+  link([[a,b],[a+2,v-2*sign],[u,v],[x-2,v-2*sign],[x,z]],1)
+  carve(u,v,5,4,true)
+  caches.push([u,v])
+ }
+ if(id==='dig'){
+  // Index 0 is still the eastern ore camp; preserve existing clear bits and rewards.
+  centers.reverse()
+  link([centers[1],[0,-7],[0,-d+3]],1)
+  if(northOpen)for(let z=-d;z<=-d+3;z++)carve(0,z,1)
+ }
+ return {cells,centers,caches,exits,w,d}
+}
+export function generate(seed,id){
+ return buildDungeon(seed,id).cells
 }

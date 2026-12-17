@@ -568,6 +568,7 @@ function back() {
 }
 const gear = ['None', 'Muscle Band', 'Wise Glasses']
 function inventory(tab = 'party', slot = -1) {
+  if(Adventure.mounted&&tab==='party')return Adventure.inventory()
   if(Adventure.mounted&&!battle())Adventure.capture()
   aim = null
   const hero=Adventure.roster.find(u=>u.name==='Tinkaton')
@@ -1561,6 +1562,16 @@ function refresh(area=null) {
   events.classList.toggle('aiming', !!aim)
   hud.classList.toggle('quiet', area ? area.safe : s.map === 3)
   hud.classList.toggle('inside', !area&&!!s.room)
+  if(!area){
+    const map=s.map,name=s.room
+    const bounds=name?[3,5,15,10]:map===3?[2,-7,36,44]:map===2?[1,9,59,12]:[0,2,22,13]
+    Minimap.setup({key:`native:${map}:${name||''}:${!!s.finish}`,bounds,floor})
+    const exit=gate()
+    Minimap.crossings(name?[[9,10]]:map===3?
+     (s.finish?[[9,-7],[29,-7,!s.act?.flags?.letter],[19,44]]:[[exit.x,exit.y],[19,44]]):
+     [[exit.x,exit.y]])
+    Minimap.update([[p.x,p.y]])
+  }
   totals()
   let bar = (n, a, b, c) =>
     `<div class="bar"><i style="width:${(100 * a) / b}%;background-color:${c}"></i><span>${n}<span>${a} / ${b}</span></span></div>`

@@ -33,10 +33,10 @@ function stamp(wood){
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  return tex
 }
-export async function plant(scene,model,sites){
+export async function plant(scene,model,sites,options={}){
  const root=(await new GLTFLoader().loadAsync(new URL('./'+model+'.glb',import.meta.url).href)).scene
  root.updateMatrixWorld(true)
- const mats=sites.map(([x,z,s],i)=>new T.Matrix4().makeRotationY(i*2.399).scale(new T.Vector3(10*s,10*s,10*s)).setPosition(x,0,z))
+ const mats=sites.map(([x,z,s,y=0],i)=>new T.Matrix4().makeRotationY(i*2.399).scale(new T.Vector3(10*s,10*s,10*s)).setPosition(x,y,z))
  const buckets=Array.from({length:3},()=>({position:[],uv:[],color:[]}))
  root.traverse(o=>{
   if(!o.isMesh)return
@@ -46,6 +46,16 @@ export async function plant(scene,model,sites){
   const a=g.attributes,v=new T.Vector3(),q=new T.Vector3()
   const color=o.material.color.clone().multiplyScalar(leaf?1.38:1.16)
   for(let j=0;j<a.position.count;j+=3){
+   // The new shore rig supplies its own bent roots; keep the original crown,
+   // trunk, fork and bark above the old straight radial support rods.
+   if(options.shoreRoots&&!leaf){
+    let highest=-Infinity,outer=0
+    for(let k=j;k<j+3;k++){
+     v.fromBufferAttribute(a.position,k)
+     highest=Math.max(highest,v.y);outer=Math.max(outer,Math.hypot(v.x,v.z))
+    }
+    if(highest<1.66&&outer>.59)continue
+   }
    let longest=0
    if(leaf)for(let k=0;k<3;k++)longest=Math.max(longest,v.fromBufferAttribute(a.position,j+k).distanceTo(q.fromBufferAttribute(a.position,j+(k+1)%3)))
    const b=buckets[leaf?(longest<1.15?2:1):0]
@@ -88,6 +98,8 @@ export async function plant(scene,model,sites){
   }
   scene.add(batch)
  })
+ // Grounded trees use the real bank and root shadows, not a disk over water.
+ if(options.shoreRoots)return
  const c=document.createElement('canvas');c.width=c.height=64
  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,32)
  g.addColorStop(0,'#201729b0');g.addColorStop(.45,'#18152752');g.addColorStop(1,'#17142800')

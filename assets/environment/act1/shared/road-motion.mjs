@@ -25,7 +25,8 @@ async function atlas(loader,name){
 export async function roadMotion(loader,player,foes,render,core){
  const facing=v=>core.spriteRow(core.facing(...v))
  const tracks=new Map()
- await Promise.all([[player,'Tinkaton'],...foes].map(async ([actor,name])=>{
+ const members=new Set([player,...core.allies.map(([a])=>a)])
+ await Promise.all([[player,'Tinkaton'],...core.allies,...foes].map(async ([actor,name])=>{
   const clips=await atlas(loader,name)
   const scale=actor===player?69/80:actor.scale.x/clips.Idle.w
   const foot=actor===player?0:(actor.center.y-.5)*clips.Idle.h
@@ -49,40 +50,75 @@ export async function roadMotion(loader,player,foes,render,core){
    if(!actor.visible||!t.at)continue
    let q=queue[0]
    if(q){
-    if(q.started)q.elapsed+=core.town&&q.action==="Walk"?now-q.previous:dt
+    if(q.start!=null)q.elapsed=now-q.start
+    else if(q.started)q.elapsed+=core.town&&q.action==="Walk"?now-q.previous:dt
     q.previous=now
     q.started=true
     if(q.elapsed>=q.length){queue.shift();q=queue[0]}
    }
    const action=q?.action||'Idle'
    if(q)t.row=q.row
-   else if(actor===player&&t.intent!=null)t.row=t.intent
+   else if(actor===core.lead()&&t.intent!=null)t.row=t.intent
    const {ticks,map,w,h,rows}=clips[action]
    t.idle+=dt*.06
-   const col=core.spriteFrame(ticks,action,(q?.elapsed||0)*.06,t.idle/.06,t.at[0],action==='Walk'&&actor===player&&core.continuous())
+   // The native Idle includes a curl-up. Do not phase the hero by map X,
+   // which can start a fresh arrival on the shortest cel of the animation.
+   const heroRest=actor===player&&action==='Idle'
+   if(heroRest&&(!t.resting||actor.userData.row!==t.row))t.restStart=t.idle
+   t.resting=heroRest
+   const phase=heroRest?t.idle-t.restStart:t.idle
+   const col=core.spriteFrame(ticks,action,(q?.elapsed||0)*.06,phase/.06,heroRest?0:t.at[0],action==='Walk'&&members.has(actor)&&core.continuous())
    const row=rows===1?0:t.row
    if(actor.material.map!==map||actor.userData.frame!==col||actor.userData.row!==row){
     map.offset.set(col/ticks.length,1-(row+1)/rows)
     actor.material.map=map
     Object.assign(actor.userData,{action,frame:col,row})
     if(actor===player)actor.scale.set(w/80,h/96,1)
-    else {actor.scale.set(w*scale,h*scale,1);actor.center.set(.5,.5+foot/h)}
+    else {actor.scale.set(w*scale,h*scale,1);actor.center.set(.5,.5+(core.foot?.(actor,action)??foot)/h)}
     changed=true
    }
    const k=action==='Walk'?1-q.elapsed/q.length:0
    if(k||t.k)changed=true
    t.k=k
    t.xy=t.at.map((v,i)=>v-k*t.delta[i])
-   if(actor===player)actor.userData.tile=t.xy
-   else actor.position.set(24*t.xy[0],2,24*t.xy[1])
+   if(k&&t.bend){
+    const f=4*k*(1-k)
+    t.xy=t.xy.map((v,i)=>v+f*t.bend[i])
+   }
+   if(members.has(actor))actor.userData.tile=t.xy
+   if(actor!==player)actor.position.set(24*t.xy[0],2,24*t.xy[1])
   }
   return changed
  }
  function sync(dir){
-  for(const t of tracks.values()){
-   const a=t.actor,at=a===player?a.userData.tile:[a.position.x/24,a.position.z/24]
+  const start=performance.now(),lead=core.lead()
+  const dest=lead.userData.goal,prev=tracks.get(lead)?.at
+  const length=core.stride*(core.town&&prev&&dest[0]!==prev[0]&&dest[1]!==prev[1]?Math.SQRT2:1)
+  const old=new Map([...members].map(a=>[a,tracks.get(a).at]))
+  for(const a of members){
+   const t=tracks.get(a),at=a.userData.goal
    if(!at)continue
-   if(!t.at)t.row=a===player?core.spriteRow(dir):facing(player.userData.tile.map((v,i)=>v-at[i]))
+   if(!t.at||a===lead)t.intent=t.row=core.spriteRow(dir)
+   if(t.at&&at.every((v,i)=>v===t.at[i]))continue
+   t.delta=at.map((v,i)=>v-(t.at?.[i]??v))
+   t.bend=null
+   if(t.at&&Math.max(...t.delta.map(Math.abs))===1){
+    play(a,'Walk',t.delta)
+    Object.assign(t.queue[0],{start,length})
+    if(a===lead)t.queue[0].row=t.intent
+    for(const [b,p] of old)if(b!==a&&p&&String(p)===String(at)&&String(b.userData.goal)===String(t.at)){
+     const [dx,dz]=t.delta
+     t.bend=[-dz*.32,dx*.32]
+    }
+   }else t.queue.length=0
+   t.at=[...at]
+  }
+  for(const t of tracks.values()){
+   const a=t.actor
+   if(members.has(a))continue
+   const at=a.userData.goal||[a.position.x/24,a.position.z/24]
+   if(!at)continue
+   if(!t.at)t.row=a===player?core.spriteRow(dir):facing(player.userData.goal.map((v,i)=>v-at[i]))
    else if(at.some((v,i)=>v!==t.at[i])){
     const d=at.map((v,i)=>v-t.at[i])
     if(Math.max(...d.map(Math.abs))===1)play(a,'Walk',d)
@@ -97,7 +133,7 @@ export async function roadMotion(loader,player,foes,render,core){
   advance()
  }
  function face(d){
-  const t=tracks.get(player)
+  const t=tracks.get(core.lead())
   t.intent=t.row=core.spriteRow(d)
   if(t.queue[0]?.action==='Walk')t.queue[0].row=t.row
   dirty=true
@@ -110,5 +146,5 @@ export async function roadMotion(loader,player,foes,render,core){
    render()
   }
  }
- return {sync,play,face,tick,finishStep}
+ return {companions:core.allies.map(([a])=>a),sync,play,face,tick,finishStep}
 }

@@ -8,9 +8,15 @@
     Tinkaton • Fragments of Memory
   </title>
   <link rel="stylesheet" href="story/game.css" />
+  <link rel="stylesheet" href="story/remolding.css" />
   <main>
     <canvas width="1152" height="648"></canvas>
-    <div id="hud"></div>
+    <div id="hud" hidden></div>
+    <aside id="minimap" aria-label="Minimap">
+      <header><span class="map-mode">LOCAL MAP</span><span aria-label="North">↑ N</span></header>
+      <canvas width="180" height="108" role="img" aria-label="Local walkable paths"></canvas>
+      <footer><span class="map-player">◆ You</span><span class="map-exit">◆ Exit</span></footer>
+    </aside>
     <div id="toast"></div>
     <section id="overlay"></section>
   </main>
@@ -18,13 +24,16 @@
   <script src="story/combat-art.js"></script>
   <script>
     if (new URLSearchParams(location.search).get('review') === 'act1') {
+      if (window !== parent && new URLSearchParams(location.search).get('campaign') === '1') {
+        document.head.insertAdjacentHTML('beforeend','<style>main> :not(canvas){display:none!important}</style>')
+      }
       document.querySelector('main').innerHTML = '<canvas hidden></canvas>'
       import('./assets/environment/act1/shared/scene.mjs').catch(error => {
         document.querySelector('main').textContent = error.message
         console.error(error)
       })
     } else {
-      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/adventure.js"><\/script>')
+      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/minimap.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/remolding.js"><\/script><script src="story/adventure.js"><\/script>')
     }
   </script>
 
