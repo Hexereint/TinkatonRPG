@@ -25,7 +25,7 @@ const Adventure = (() => {
  stage.style.cssText='position:absolute;inset:0'
  ui.prepend(stage)
  const roadsGraph={
-  orchard:['market','home'],market:['pine','orchard'],pine:['hill','market'],hill:['dig','pine'],dig:['pool','hill','willow'],
+  orchard:['market',null,null,'home'],market:['pine','orchard'],pine:['hill','market'],hill:['dig','pine'],dig:['pool','hill','willow'],
   king:['home','bramble'],bramble:['king','walls'],walls:['bramble',null,'ruin'],ruin:[null,null,'keep','walls'],keep:['ruin','court'],
   willow:['dig','mill'],mill:['willow',null,'marsh'],marsh:['mill','sluice'],sluice:['marsh','gate']
  }
@@ -53,7 +53,7 @@ const Adventure = (() => {
  const entry=()=>party[0].at
  const owned=(e,at=e.at)=>e.large?[at,plus(at,[1,0]),plus(at,[0,1]),plus(at,[1,1])]:[at]
  const findEnemy=at=>foes.find(e=>e.hp>0&&owned(e).some(v=>sameCell(v,at)))
- const passable=at=>field.floor(...at)&&!field.occupied.has(String(at))&&!findEnemy(at)
+ const passable=at=>!foes.some(e=>e.hp&&e.post&&sameCell(e.post,at))&&field.floor(...at)&&!field.occupied.has(String(at))&&!findEnemy(at)
  const safe=()=>!active()&&!!field
  function storeTest(v){sessionStorage.setItem(testKey,JSON.stringify(v))}
  function leave(){
@@ -226,7 +226,9 @@ const Adventure = (() => {
   const a=act()
   a.area=id
   a.from=from
-  if(from==="home")a.dir=id==="orchard"?1:3
+  if(from==='home')a.dir=id==='orchard'?2:3
+  if(id==='orchard'&&from==='market')a.dir=3
+  if(id==='market'||id==='pine')a.dir=roadsGraph[id][0]===from?3:1
   a.at=at||null
   a.order=['Tinkaton',...a.friends]
   load()
@@ -235,6 +237,7 @@ const Adventure = (() => {
   const from=act().from
   const id=areaId()
   if(act().at)return act().at
+  if(id==='orchard'&&from==='home')return [7,5]
   if(id==='mill')return from==='marsh'?[0,-16]:[-16,6]
   if(id==='market')return flags().market?[from==='pine'?-26:26,0]:[0,0]
   if(id==='walls')return from==='ruin'?[0,-12]:[-15,0]
@@ -280,7 +283,7 @@ const Adventure = (() => {
   frame.tabIndex=-1
   frame.title=namesById[id]
   const query=new URLSearchParams({review:'act1',campaign:'1',map:id,npc:flags().market?'settled':'first',shop:'greenware'})
-  if(['king','keep','marsh'].includes(id)){act().layouts??={};act().layouts[id]??=String(1+Math.floor(Math.random()*999999));query.set('state',act().layouts[id])}
+  if(['king','keep','marsh','pine'].includes(id)){act().layouts??={};act().layouts[id]??=id==='pine'&&act().at?'17':String(1+Math.floor(Math.random()*999999));query.set('state',act().layouts[id])}
   if(flags().gate&&['mill','sluice'].includes(id))query.set('state','flowing')
   if(id==='market'&&flags().pool)query.set('irrigation','restored')
   if(id==='dig'&&flags().summons&&flags().harvest)query.set('state','cleared')
@@ -321,18 +324,34 @@ const Adventure = (() => {
     act().spawns??={}
     const name=act().spawns[id]??=candidates[Math.floor(Math.random()*candidates.length)]
     const at=nearest([0,0],v=>passable(v)&&party.every(u=>delta(u.at,v)>1))
-    enemy(name,await field.standee(name,0,0),at)
+    if(id==='pine'){
+     // One spaced patrol pair, one encounter and one route-clear reward.
+     const first=name==='Marshtomp'?'Marshtomp':'Mudkip'
+     for(const [species,side] of [[first,1],[first==='Mudkip'?'Marshtomp':'Mudkip',-1]]){
+      const center=world.path(side*4,0)?0:[-1,1,-2,2,-3,3,-4,4].find(z=>world.path(side*4,z))
+      const site=nearest([side*4,center??0],v=>Math.abs(v[0])<8&&passable(v)&&party.every(u=>delta(u.at,v)>2))
+      enemy(species,await field.standee(species,...site),site)
+     }
+    }else enemy(name,await field.standee(name,0,0),at)
    }
    if(my!==serial)return
    {
     const current=field
-    await current.prepareMotion(wild[id]?foes.map(e=>[e.actor,e.name]):[],{spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!!walk})
+    await current.prepareMotion(wild[id]?foes.map(e=>[e.actor,e.name]):[],{spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!!walk,town:['market','mill'].includes(id)})
     if(my!==serial)return
    }
    if(!Number.isInteger(act().dir)||!dirs[act().dir])act().dir=0
    if(active()){
     initial=copy(party)
     plan()
+   }
+   if(id==='court'&&active()&&!act().courtPoseSeen){
+    const boss=foes.find(e=>e.boss)
+    paint()
+    await present([job(boss,[0,1],'Pose')])
+    if(my!==serial)return
+    act().courtPoseSeen=true
+    save()
    }
    close()
    arrival()
@@ -544,7 +563,9 @@ const Adventure = (() => {
   const large=boss&&name!=='Bisharp'
   const max=boss?({Swampert:1000,Bisharp:1000,Dhelmise:2500})[name]:name==='Pawniard'?50:65
   for(const [k,obj] of field.occupied)if(obj===actor||obj?.name===name&&large)field.occupied.delete(k)
-  foes.push({name,actor,at,boss,large,key,max,hp:max,warnings:[]})
+  const post=areaId()==='court'&&!boss?[...at]:null
+  if(post)actor.userData.facePost(post)
+  foes.push({name,actor,at,boss,large,key,max,hp:max,warnings:[],post,clock:{}})
  }
  const ring=e=>{
   const cells=[]
@@ -554,55 +575,95 @@ const Adventure = (() => {
   }
   return cells
  }
+ const guards=()=>foes.filter(e=>e.post&&e.hp)
  function plan(){
   for(const e of foes){
-   if(!e.hp)continue
-   e.warnings=e.warnings.filter(w=>w.due>=turn)
-   if(e.warnings.some(w=>w.name==='Reckless Charge'))continue
-   const [dx,dy]=[entry()[0]-e.at[0],entry()[1]-e.at[1]]
-   const forward=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]
-   const across=[-forward[1],forward[0]]
-   const front=owned(e).sort((a,b)=>b[0]*forward[0]+b[1]*forward[1]-a[0]*forward[0]-a[1]*forward[1])[0]
-   const row=(distance,width)=>Array.from({length:width},(_,i)=>plus(plus(front,forward,distance),across,i-Math.floor(width/2)))
-   function warn(name,cells,damage,delay=0,move=0){
-    e.warnings.push({name,cells:cells.filter(v=>field.floor(...v)),damage,due:turn+delay,forward,move})
-   }
+   if(!e.hp||e.post)continue
    if(!e.boss){
     const victim=party.find(u=>u.hp&&delta(e.at,u.at)<=1)
-    if(victim)warn('Strike',[victim.at],6)
+    e.warnings=victim?[{name:'Strike',cells:[victim.at],damage:6,due:turn,forward:victim.at.map((x,i)=>x-e.at[i]),move:0}]:[]
     continue
    }
-   if(e.name==='Dhelmise'){
-    if(turn%2)warn('Brutal Swing',ring(e),28)
-    else warn('Anchor Shot',row(4,3).concat([row(3,5)[0],row(3,5)[4]]),15)
-   }else if(e.name==='Swampert'){
-    switch(turn%7){
-     case 0:for(let i=1;i<=4;i++)warn('Muddy Water',row(i,3),12,i-1);break
-     case 1:{
-      const pool=dirs.map(v=>plus(entry(),v)).filter(v=>field.floor(...v))
-      const cells=[]
-      while(pool.length&&cells.length<4)cells.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
-      warn('Mud Bomb',cells,0);break
-     }
-     case 2:case 6:warn('Rock Slide',[entry(),...vectors.map(v=>plus(entry(),v))],15);break
-     case 3:warn('Hammer Arm',[...row(1,3),...row(2,3)],24);break
-     case 4:warn('Reckless Charge',[1,2,3,4].flatMap(i=>row(i,3)),29,1,4);break
-    }
-   }else{
-    switch(turn%5){
-     case 0:warn('Psycho Cut',[1,2,3,4].flatMap(i=>row(i,1)),22);break
-     case 1:warn('Night Slash',row(1,3),24);break
-     case 2:warn('Metal Burst',[],0);break
-     case 3:warn('Iron Head',[1,2,3].flatMap(i=>row(i,1)),27,0,3);break
-     case 4:warn('Guillotine',row(1,1),45);break
-    }
+   if(e.watching&&!(e.clock.warning?.pass===1&&guards().length)){
+    if(vacant([0,-3]))e.at=[0,-3]
+    e.watching=false
    }
+   const ctx={body:owned(e),target:[...entry()],guards:guards(),
+    floor:p=>field.floor(...p),empty:p=>vacant(p)&&!mud.some(m=>sameCell(m.at,p))}
+   let w=field.bossTurns.schedule(e.clock,e.name,turn,ctx)
+   if(w?.lanes.length&&w.pass===1&&vacant([0,-4])){
+    e.at=[0,-4];e.watching=true
+    const adjusted=field.bossTurns.pattern(w.name,{...ctx,body:owned(e)})
+    Object.assign(w,adjusted)
+   }
+   e.warnings=w?[w]:[]
+  }
+ }
+ function job(u,dir,...actions){
+  return {actor:u.actor||partyModels[u.name]||field.player,name:u.name,actions,dir,dead:!u.hp}
+ }
+ function reaction(u,v){return job(u,v.map(n=>-n),u.hp?'Hurt':'KO')}
+ async function present(jobs){
+  if(!jobs.length)return true
+  const here=field,prev=modal
+  stopWalking()
+  cancelAnimationFrame(drawing);drawing=0;pendingTrail=false
+  modal='art';hud.inert=true
+  try{
+   await here.motion?.finishStep()
+   if(field!==here||modal!=='art')return false
+   await here.perform(jobs,overlayField)
+   return field===here&&mode==='act'&&modal==='art'
+  }finally{
+   hud.inert=false
+   if(field===here&&modal==='art')modal=prev
+  }
+ }
+ function castKeys(e,w){
+  if(!e.boss)return ['Attack']
+  if(e.name!=='Bisharp')return ['Move']
+  if(w.name==='Psycho Cut')return ['Charge','Shoot']
+  if(w.name==='Guillotine')return ['RearUp','Charge','Strike']
+  if(w.name==='Crosscut Command')return ['RearUp','Shoot']
+  return ['Charge','Strike']
+ }
+ async function crosscut(w){
+  const reserved=new Set()
+  const items=[]
+  for(const lane of w.lanes){
+   const guard=guards().find(g=>g.key===lane.key)
+   if(!guard)continue
+   const end=w.pass===2?guard.post:[...lane.cells].reverse().find(p=>vacant(p)&&
+    !guards().some(g=>sameCell(g.post,p))&&!reserved.has(String(p)))||guard.post
+   reserved.add(String(end))
+   items.push({guard,lane,end})
+  }
+  if(!items.length)return
+  stopWalking()
+  const here=field
+  modal='crosscut'
+  hud.inert=true
+  paint()
+  try{
+   const reactions=new Map()
+   await here.crosscut(items,overlayField,pair=>{
+    if(field!==here||modal!=='crosscut'||mode!=='act')return
+    for(const {guard,lane} of pair)if(guard.hp)for(const u of party){
+     if(u.hp&&lane.cells.some(p=>sameCell(p,u.at))&&hurt(u,w.damage))reactions.set(u,reaction(u,lane.dir))
+    }
+   })
+   if(field===here&&modal==='crosscut'&&reactions.size)await here.perform([...reactions.values()],overlayField)
+  }finally{
+   hud.inert=false
+   if(field===here&&modal==='crosscut')modal=''
   }
  }
  function hurt(u,amount){
   if(immune)return
+  const before=u.hp
   const defense=Math.ceil((4+(u.name==='Tinkaton'?bonus(0):2))*(act().held===u.name?1.1:1))
   u.hp=Math.max(0,u.hp-Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6)))
+  return before>u.hp
  }
  function vacant(v){return passable(v)&&!party.some(u=>sameCell(u.at,v))}
  function pursue(e){
@@ -619,17 +680,32 @@ const Adventure = (() => {
   }
   return e.at
  }
- function resolve(){
-  if(!active())return victory()
+ async function resolve(){
+  if(modal||mode!=='act')return
+  if(!active()||foes.some(e=>e.boss&&!e.hp)){
+   if(foes.some(e=>e.boss)){
+    for(const e of foes)e.hp=0
+    paint()
+   }
+   return victory()
+  }
   mud=mud.filter(m=>m.expire>turn)
   for(const e of foes.filter(e=>e.hp)){
    for(const w of e.warnings.filter(w=>w.due===turn)){
-    field.motion?.play(e.actor,"Attack",w.forward)
+    if(w.lanes?.length&&!guards().length)continue
+    paint()
+    if(!await present([job(e,w.forward,...castKeys(e,w))]))return
+    if(w.lanes?.length){
+     const here=field
+     await crosscut(w)
+     if(field!==here||mode!=='act'||modal)return
+     continue
+    }
+    const reactions=[]
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
-     if(u.name==="Tinkaton"&&!immune)field.motion?.play(field.player,"Hurt",w.forward.map(x=>-x))
-     hurt(u,w.damage)
+     if(hurt(u,w.damage))reactions.push(reaction(u,w.forward))
      if(w.name==='Anchor Shot'){
       const best=ring(e).filter(vacant).sort((a,b)=>delta(a,u.at)-delta(b,u.at))[0]
       if(best)u.at=best
@@ -639,13 +715,14 @@ const Adventure = (() => {
       if(vacant(next))u.at=next
      }
     }
+    if(reactions.length&&!await present(reactions))return
     for(let i=0;i<w.move;i++){
      const next=plus(e.at,w.forward)
      if(!owned(e,next).every(v=>field.floor(...v)&&!field.occupied.has(String(v))&&(!findEnemy(v)||findEnemy(v)===e)&&!party.some(u=>sameCell(u.at,v))))break
      e.at=next
     }
    }
-   if(!e.boss&&!e.warnings.length){
+   if(!e.boss&&!e.post&&!e.warnings.length){
     e.at=pursue(e)
    }
   }
@@ -674,7 +751,8 @@ const Adventure = (() => {
   }
   return cells
  }
- function attack(skill){
+ async function attack(skill){
+  if(modal||mode!=='act')return
   aim=null
   if(!armed())return
   const u=party[0],cost=[0,3,5][skill]
@@ -683,19 +761,19 @@ const Adventure = (() => {
   const cells=aimCells(skill)
   const hits=new Set(cells.map(findEnemy).filter(Boolean))
   message=hits.size?'':'Miss'
-  if(u.name==="Tinkaton")field.motion?.play(field.player,"Attack",v)
+  const reactions=[]
   tone(108,.3,.12)
   u.mp-=cost
-  if(partyModels[u.name])Object.assign(partyModels[u.name].userData.motion,{attack:performance.now(),dir:act().dir})
+  if(!await present([job(u,v,skill?'Move':'Attack')]))return
   for(const e of hits){
-   const counter=e.warnings.some(w=>w.name==='Metal Burst')
-   const damage=Math.min(e.hp,Math.round(s.atk*(skill===1?1.2:1)*(counter?.5:1)))
-   field.motion?.play(e.actor,"Hurt",v.map(x=>-x))
+   const damage=Math.min(e.hp,Math.round(s.atk*(skill===1?1.2:1)))
    e.hp-=damage
-   if(counter&&!immune)u.hp=Math.max(0,u.hp-damage)
-   message=e.name+' −'+damage+(counter?' • reflected':'')
+   if(damage)reactions.push(reaction(e,v))
+   message=e.name+' −'+damage
   }
-  if(active())resolve()
+  if(reactions.length&&!await present(reactions))return
+  if(reactions.some(r=>r.dead))paint()
+  if(foes.length)resolve()
   else freeTurn()
  }
  function freeTurn(){
@@ -727,7 +805,7 @@ const Adventure = (() => {
     message='Route clear • +100 XP'+(gold?' • +'+gold+' gold':'')+(drop?' • Fragment':'')
    }
   })
-  for(const e of foes)e.actor.visible=false
+  for(const e of foes){e.actor.visible=false;const sh=field.actorShadows.get(e.key);if(sh)sh.visible=false}
   foes=[]
   initial=null
   mud=[]
@@ -762,6 +840,7 @@ const Adventure = (() => {
    if(to==='dig'&&id==='hill'&&!f.ice||to==='keep'&&id==='ruin'&&!f.guard)return []
    if(to==='pine'&&id==='market'&&!f.market)return []
    let at=[[-12,0],[12,0],[0,-6],[0,6]][index]
+   if(id==='orchard'&&to==='home')at=[7,6]
    if(id==='market')at=[index?27:-27,0]
    if(id==='hill')at=[index?8:-8,0]
    if(id==='dig'&&index!==2)at=[index?8:-8,0]
@@ -789,6 +868,8 @@ const Adventure = (() => {
   act().dir=facing(...v)
   if(partyModels[party[0].name])partyModels[party[0].name].userData.motion.dir=act().dir
   else field.motion?.face(act().dir)
+  if(v[0]&&v[1]&&['market','mill'].includes(areaId())&&
+     (!passable(plus(entry(),[v[0],0]))||!passable(plus(entry(),[0,v[1]]))))return false
   if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])))return false
   if(!passable(next)){
    const exit=routes().find(r=>sameCell(r.at,entry())&&sameCell(v,vectors[r.index]))
@@ -810,7 +891,8 @@ const Adventure = (() => {
   act().step=(act().step||0)+1
   if(!active()&&walkingTo!==serial){
    const crossing=routes().find(r=>sameCell(r.at,entry())||
-    (['king','orchard'].includes(areaId())&&r.at[0]===entry()[0]&&Math.abs(entry()[1])<=2))
+    (areaId()==='orchard'&&r.to==='home'?entry()[1]===6&&Math.abs(entry()[0]-7)<=1:
+     ['king','orchard'].includes(areaId())&&r.at[0]===entry()[0]&&Math.abs(entry()[1])<=2))
    if(crossing){checkpointAct();travelTo(crossing.to,areaId());return true}
   }
   if(active()){
@@ -937,8 +1019,10 @@ const Adventure = (() => {
    if(!e.hp)continue
    const shift=e.large?12:0
    e.actor.position.set(e.at[0]*24+shift,2,e.at[1]*24+shift)
-   for(const w of e.warnings)if(w.due===turn||w.name==='Reckless Charge')
-    for(const v of w.cells)tiles.push([...v,w.due>turn?0xeeba17:w.damage?0xf22537:0x157bff])
+   for(const w of e.warnings){
+    const cells=w.lanes?.length?w.lanes.filter(l=>guards().some(g=>g.key===l.key)).flatMap(l=>l.cells):w.cells
+    for(const v of new Map(cells.map(v=>[String(v),v])).values())tiles.push([...v,field.bossTurns.tint(w,turn)])
+   }
   }
 
   if(testing&&collision){
@@ -952,7 +1036,7 @@ const Adventure = (() => {
  }
  function hudAct(){
   if(!field||modal||!party.length)return
-  if(trail())pendingTrail=true
+  if(trail()||areaId()==='market')pendingTrail=true
   else if(!drawing)drawing=requestAnimationFrame(()=>{drawing=0;paint()})
   if(mode!=='act')return
   events.classList.remove('paused')
@@ -965,6 +1049,8 @@ const Adventure = (() => {
    bar.className='bossHP'
    bar.style.cssText='position:absolute;top:2%;left:30%;width:34%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
    bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
+   const w=boss.warnings[0]
+   if(w)bar.append(w.name+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.due>turn?' +'+(w.due-turn):''))
    views.append(bar)
   }
   const warning=foes.filter(e=>e.hp).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join(' · ')
@@ -1006,7 +1092,7 @@ const Adventure = (() => {
   const actor=partyModels[party[0].name]||field.player
   const pt=project(actor.position.x/24,actor.position.z/24)
   actorLabel(p,pt.x,pt.y-10,act().dir)
-  for(const e of foes)if(e.hp&&!e.boss){
+  for(const e of foes)if(e.hp&&!e.boss&&modal!=='crosscut'){
    const pt=project(e.actor.position.x/24,e.actor.position.z/24)
    actorLabel({n:e.name,h:e.hp,max:e.max,active:true},pt.x,pt.y-18)
   }
@@ -1158,6 +1244,7 @@ const Adventure = (() => {
   if(modal&&(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey&&k!=='shift')){e.stopImmediatePropagation();sequence=0;return}
   if(editable||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey&&k!=='shift'||e.isComposing){sequence=0;return}
   if(e.repeat){if(modal||mode==='act'){e.preventDefault();e.stopImmediatePropagation()}return}
+  if(modal==='crosscut'||modal==='art'){e.stopImmediatePropagation();e.preventDefault();return}
   if(modal==='film'){
    e.stopImmediatePropagation();e.preventDefault()
    if(k==='escape'&&advanceScene)advanceScene()

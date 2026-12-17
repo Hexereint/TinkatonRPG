@@ -24,7 +24,7 @@ const looks={
   marsh:[0xc7eac4,2.44,0x78b9c4,.86,0x285451,0x468884,.19,.62,.74,.87,-2],
   sluice:[0x9ccaff,1.94,0x7395c0,.79,0x243e54,0x4776a8,.16,.34,.78,.84,-2],
   running:[0xc0f6ff,2.54,0x91c0db,.93,0x426674,0x608fa6,.21,.36,.72,.92,-2],
-  gate:[0x96d1e6,1.81,0x708abc,.81,0x132d43,0x4e73a6,.11,.38,.72,.82,-2],
+  gate:[0xa3cada,1.57,0x6a83ac,.64,0x0f2036,0x4e73a6,.16,.14,.76,.82,-2],
   ferry:[0xffbc7a,3.04,0x9192ca,.88,0x9a6467,0x946181,.15,.36,.74,.98,-1]
 }
 export function lightMap(world,id,sun,fill,combat=false){

@@ -37,6 +37,22 @@ export function generate(seed,kind){
    if(Math.abs(i)<=12&&Math.abs(j)<=6)cells.add(i+','+j)
   }
  }
+ // Existing campaigns used the fixed 17 layout. Preserve its exact cells.
+ if(kind==='pine'&&seed!==17){
+  const sign=pick(2)?1:-1
+  const summit=sign*(2+pick(3)),hollow=-sign*(2+pick(3))
+  const bend=pick(5)-2
+  const knots=[[-11,0],[-8,0],[-5,summit],[bend,0],[5,hollow],[9,0],[11,0]]
+  for(let i=1;i<knots.length;i++){
+   const [a,b]=knots[i-1],[x,z]=knots[i]
+   for(let u=a;u<=x;u++)carve(u,Math.round(b+(z-b)*(u-a)/(x-a)),1)
+  }
+  // A second route around one thicket and two connected clearings.
+  const side=pick(2)?1:-1,bank=side===1?sign:-sign
+  for(let u=0;u<=8;u++)carve(side*u,bank*Math.min(3,u,8-u),1)
+  carve(-5,summit,2);carve(5,hollow,2)
+  return cells
+ }
  const left=-4-pick(5),right=4+pick(5)
  for(let i=-12;i<=12;i++)carve(i,0,1)
  for(const side of [-1,1]){
