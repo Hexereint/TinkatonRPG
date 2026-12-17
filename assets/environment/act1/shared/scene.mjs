@@ -15,6 +15,8 @@ import { bakePalaceIrradiance, updatePracticalFlicker } from '../palace/indirect
 import { hammerRoad } from '../palace/hammer-road.mjs'
 import {hammerGlow} from '../../../../village/hammer-glow.mjs'
 import {chestStage} from './treasure-chest.mjs'
+import {crossingLightStage} from '../../../../village/crossing-light.mjs'
+import {orchardGround,orchardUV} from './orchard-ground.mjs'
 import {darkVisible,isAmbush,lineOfSight} from './dungeon-sight.mjs'
 import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
 import { willowbankLight, willowbankBoard, setupWillowbank } from '../willowbank/willowbank.mjs'
@@ -327,7 +329,8 @@ function surface(index){
  tex.colorSpace=T.SRGBColorSpace
  return new T.MeshStandardMaterial({map:tex})
 }
-const ground=new T.MeshStandardMaterial({map:road,color:id==='marsh'?0x88b878:id==='king'?0x9aa96e:tile==='mud'?0xa38369:0xf0e7da})
+const orchardSurface=id==='orchard'?orchardGround(road.image):null
+const ground=new T.MeshStandardMaterial({map:orchardSurface?.lane.map||road,color:id==='marsh'?0x88b878:id==='king'?0x9aa96e:tile==='mud'?0xa38369:0xf0e7da})
 // Chunk geometry by material so larger levels don't add a draw call per tile.
 const groundBatches=new Map()
 function addGround(x,z,mat,terrain){
@@ -355,9 +358,14 @@ function flushGround(){
 function earth(x,z){
  if(dungeon)return addGround(x,z,ground,true)
  const mesh=floor(x,z,0,ground)
+ if(orchardSurface)mesh.name='Orchard lane • world texels'
  mesh.geometry=plane.clone()
  const uv=mesh.geometry.attributes.uv
  for(let i=0;i<4;i++){
+  if(orchardSurface){
+   uv.setXY(i,...orchardUV(x+24*(uv.getX(i)-.5),z+24*(.5-uv.getY(i)),orchardSurface.lane))
+   continue
+  }
   const u=.5+(x+24*(uv.getX(i)-.5))/1220
   const t=(z+24*(.5-uv.getY(i)))/246
   uv.setXY(i,u,id==="pool"?.59-.29*t:.62+.285*Math.sin(t*1.9))
@@ -391,7 +399,10 @@ surfaceMap.colorSpace=T.SRGBColorSpace
 surfaceMap.wrapS=surfaceMap.wrapT=T.RepeatWrapping
 surfaceMap.repeat.set(5,5)
 const water=new T.MeshStandardMaterial({map:surfaceMap,color:id==='pool'?0x60432e:0x235363,roughness:.28})
-if(id!=='mill')floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}),dungeon?4200:1600,dungeon?2250:1200)
+if(orchardSurface){
+ const verge=new T.MeshStandardMaterial({map:orchardSurface.verge.map,color:0xbdbaa1,roughness:.93})
+ floor(0,0,-2,verge,orchardSurface.underWidth,orchardSurface.underDepth).name='Orchard verge • world texels'
+}else if(id!=='mill')floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}),dungeon?4200:1600,dungeon?2250:1200)
 const horizon=new T.Mesh(new T.PlaneGeometry(1600,310),new T.MeshBasicMaterial({map:back}))
 horizon.position.set(0,134,village?-1050:dungeon?-edgeZ*24-230:-335)
 if(dungeon)horizon.scale.x=2.6
@@ -1232,6 +1243,21 @@ scene.add(shadow)
 if(!village&&id!=='mill'){
  const profileId=id==='sluice'&&state==='flowing'?'running':id==='dig'&&state==='cleared'?'dug':id
  lightMap(scene,profileId,sun,fill,profile==='core')
+ if(id==='orchard'){
+  // Lower the warm key to cast canopy shadows across the junction, not straight
+  // under the trees. Keep the south approach readable even without post effects.
+  sun.position.set(-460,375,-274)
+  sun.target.position.set(60,0,22)
+  scene.add(sun.target)
+  sun.shadow.bias=-.00015
+  sun.shadow.normalBias=.34
+  fill.groundColor.setHex(0x59694c)
+  const pocket=new T.SpotLight(0xffdc9c,6100,205,.56,.87,2)
+  pocket.name='Orchard canopy • southern opening'
+  pocket.position.set(118,110,78)
+  pocket.target.position.set(168,0,103)
+  scene.add(pocket,pocket.target)
+ }
  if(wet){
   water.color.setHex(({marsh:0x164942,willow:0x46354f,sluice:state==='flowing'?0x297080:0x203853,gate:0x17364a,pool:0x694529})[id])
   water.roughness=id==='pool'?.55:id==='marsh'?.29:.2
@@ -1599,6 +1625,7 @@ const spriteShadows=storyMode?
 // Other areas keep their authored lighting and silhouettes without fog-of-war.
 const dungeonDark=!!(storyMode&&dungeon&&sun.intensity<.30&&fill.intensity<.31)
 const fog=dungeonDark?{w:dungeon.w,d:dungeon.d}:null
+const crossingLights=storyMode&&!village&&id!=='mill'?crossingLightStage(scene,id):null
 let viewTile=[0,0],hammerTile=[0,0],viewKey='',seen=new Set()
 const castTile=light=>[Math.round(light.position.x/24),Math.round(light.position.z/24)]
 const mapTorches=scene.children.filter(o=>o.isPointLight&&!o.userData.hammerGlow&&o.intensity>0)
@@ -1616,7 +1643,7 @@ function updateSight(origin,lanternAt){
  const key=[...origin,...lanternAt].join()
  if(key===viewKey)return
  viewKey=key
- const lights=[{at:hammerTile,range:5.05},...mapTorches.map(l=>({at:castTile(l),range:2.8}))]
+ const lights=[{at:hammerTile,range:5.05},...mapTorches.map(l=>({at:castTile(l),range:2.8})),...(crossingLights?.tiles()||[])]
  const {w,d,cells}=fog
  cells.fill(0);seen=new Set()
  for(let z=Math.max(-d,origin[1]-12);z<=Math.min(d,origin[1]+12);z++)for(let x=Math.max(-w,origin[0]-12);x<=Math.min(w,origin[0]+12);x++){
@@ -1881,7 +1908,7 @@ if(storyMode){
  }
  const mapWidth=id==='mill'?24:palace?19:extent
  const mapDepth=village?27:id==='mill'?20:palace?14:arena?11:edgeZ
- window.field={mine,dungeon,dungeonDark,mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ window.field={mine,dungeon,dungeonDark,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&path(a,b)&&!blocked.has(a+','+b)}
 }

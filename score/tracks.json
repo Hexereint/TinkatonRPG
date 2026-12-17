@@ -1,0 +1,219 @@
+{
+  "title": {
+    "title": "An Empty Setting",
+    "tempo": 104,
+    "band": "air",
+    "lead": "bell",
+    "frames": 1181538
+  },
+  "mine": {
+    "title": "Three Knocks Below",
+    "tempo": 92,
+    "band": "shaft",
+    "lead": "reed",
+    "frames": 1335652
+  },
+  "rescue": {
+    "title": "The Cart in the Dark",
+    "tempo": 123,
+    "band": "sneaking",
+    "lead": "pick",
+    "frames": 999024
+  },
+  "mouth": {
+    "title": "Fault Line",
+    "tempo": 150,
+    "band": "melodic EDM",
+    "lead": "fractured pulse",
+    "frames": 1228800
+  },
+  "clover": {
+    "title": "Dew on the Rails",
+    "tempo": 129,
+    "band": "skip",
+    "lead": "flute",
+    "frames": 952558
+  },
+  "home": {
+    "title": "Where the Chimneys Lean",
+    "tempo": 111,
+    "band": "swing",
+    "lead": "reed",
+    "frames": 1107027
+  },
+  "clinic": {
+    "title": "Stitch by Stitch",
+    "tempo": 80,
+    "band": "air",
+    "lead": "bell",
+    "frames": 1536000
+  },
+  "inn": {
+    "title": "A Table by the Fire",
+    "tempo": 106,
+    "band": "swing",
+    "lead": "pick",
+    "frames": 1159245
+  },
+  "forge": {
+    "title": "Tongs in Time",
+    "tempo": 117,
+    "band": "shaft",
+    "lead": "mallet",
+    "frames": 1050256
+  },
+  "orchard": {
+    "title": "Pocketful of Sunshine",
+    "tempo": 134,
+    "band": "skip",
+    "lead": "pick",
+    "frames": 917015
+  },
+  "market": {
+    "title": "Under Green Awnings",
+    "tempo": 115,
+    "band": "swing",
+    "lead": "mallet",
+    "frames": 1068522
+  },
+  "thaw": {
+    "title": "The First New Fruit",
+    "tempo": 123,
+    "band": "skip",
+    "lead": "flute",
+    "frames": 999024
+  },
+  "pine": {
+    "title": "White Needles",
+    "tempo": 119,
+    "band": "air",
+    "lead": "bell",
+    "frames": 1032605
+  },
+  "hill": {
+    "title": "A Voice in the Snow",
+    "tempo": 89,
+    "band": "air",
+    "lead": "flute",
+    "frames": 1380674
+  },
+  "dig": {
+    "title": "Boots in the Clay",
+    "tempo": 127,
+    "band": "shaft",
+    "lead": "brass",
+    "frames": 967559
+  },
+  "pool": {
+    "title": "Break the Levee",
+    "tempo": 134,
+    "band": "melodic EDM",
+    "lead": "liquid bend",
+    "frames": 1375522
+  },
+  "king": {
+    "title": "No Torches",
+    "tempo": 99,
+    "band": "sneaking",
+    "lead": "reed",
+    "frames": 1241212
+  },
+  "bramble": {
+    "title": "Thorn and Thread",
+    "tempo": 139,
+    "band": "skip",
+    "lead": "mallet",
+    "frames": 884029
+  },
+  "walls": {
+    "title": "Stand the Watch",
+    "tempo": 132,
+    "band": "march",
+    "lead": "brass",
+    "frames": 930909
+  },
+  "ruin": {
+    "title": "A Crown in Dust",
+    "tempo": 83,
+    "band": "air",
+    "lead": "reed",
+    "frames": 1480482
+  },
+  "keep": {
+    "title": "Footsteps in Iron",
+    "tempo": 146,
+    "band": "march",
+    "lead": "pick",
+    "frames": 841644
+  },
+  "court": {
+    "title": "The Split Standard",
+    "tempo": 156,
+    "band": "melodic EDM",
+    "lead": "split supersaw",
+    "frames": 1181538
+  },
+  "willow": {
+    "title": "Reeds at Dusk",
+    "tempo": 116,
+    "band": "skip",
+    "lead": "reed",
+    "frames": 1059310
+  },
+  "mill": {
+    "title": "A Ferry at Rest",
+    "tempo": 91,
+    "band": "swing",
+    "lead": "flute",
+    "frames": 1350330
+  },
+  "flow": {
+    "title": "Water Under the Boards",
+    "tempo": 113,
+    "band": "swing",
+    "lead": "reed",
+    "frames": 1087434
+  },
+  "marsh": {
+    "title": "Half-Sunken Signs",
+    "tempo": 106,
+    "band": "sneaking",
+    "lead": "mallet",
+    "frames": 1159245
+  },
+  "sluice": {
+    "title": "A Locked Current",
+    "tempo": 100,
+    "band": "shaft",
+    "lead": "bell",
+    "frames": 1228800
+  },
+  "gate": {
+    "title": "The Anchor Wakes",
+    "tempo": 128,
+    "band": "melodic EDM",
+    "lead": "tidal FM bell",
+    "frames": 1440000
+  },
+  "river": {
+    "title": "Downstream Again",
+    "tempo": 102,
+    "band": "air",
+    "lead": "flute",
+    "frames": 1204706
+  },
+  "ferry": {
+    "title": "Beyond the Last Pier",
+    "tempo": 128,
+    "band": "march",
+    "lead": "flute",
+    "frames": 960000
+  },
+  "ending": {
+    "title": "The Riverlands",
+    "tempo": 96,
+    "band": "air",
+    "lead": "brass",
+    "frames": 1280000
+  }
+}

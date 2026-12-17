@@ -42,6 +42,7 @@ const Adventure = (() => {
  const sameCell=(a,b)=>String(a)===String(b)
  const choice=(name,run)=>({name,run})
  const copy=structuredClone
+ let bracedLeader=null
  let camps=[],camp=-1,run=null,runRules=null,runCount=0,enemyTotal=0,enemyDirty=false,caches=[]
  let catalog,gearModule,gear,toolsModule,items,itemAim=null,itemTile=null
  const kitBag=()=>act().consumables??={}
@@ -62,7 +63,10 @@ const Adventure = (() => {
  const passable=at=>!closedChestAt(at)&&!items?.blocked(at)&&!foes.some(e=>e.hp&&e.post&&sameCell(e.post,at))&&field.floor(...at)&&!field.occupied.has(String(at))&&!findEnemy(at)
  const safe=()=>!active()&&!!field
  function storeTest(v){sessionStorage.setItem(testKey,JSON.stringify(v))}
+ const damageLabels=[]
  function leave(){
+  damageLabels.length=0
+  Music.bench=false;Music.scene=''
   field?.finale.stop()
   Minimap.reset()
   serial++
@@ -93,6 +97,7 @@ const Adventure = (() => {
  }
  let speakingResident
  function close(){
+  if(modal==='remold')Music.bench=false
   cloverSpeaker=null
   if(speakingResident){speakingResident.talk=null;speakingResident=null;if(field)paint()}
   ui.style.zIndex=''
@@ -112,6 +117,7 @@ const Adventure = (() => {
   views.innerHTML='<div class="mask"><div class="choices"></div></div>'
   const box=views.querySelector('.choices')
   if(kind==='speech'){
+   Music.cue('ui')
    box.className='choices speech panel dialog'
    if(!speaker)box.classList.add('narration')
    box.onclick=e=>{e.stopPropagation();items[0].run()}
@@ -136,6 +142,7 @@ const Adventure = (() => {
   box.querySelector('button')?.focus({preventScroll:true})
  }
  function film(kind,done){
+  Music.scene=kind
   cancelAnimationFrame(drawing);drawing=0
   const current=field
   hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film'
@@ -169,8 +176,7 @@ const Adventure = (() => {
    act().order=party.map(u=>u.name)
    for(const u of party)act().health[u.name]=[u.hp,u.mp]
    const tink=party.find(u=>u.name==='Tinkaton')
-   p.h=Math.max(1,tink.hp)
-   s.mp=tink.mp
+   if(tink){p.h=Math.max(1,tink.hp);s.mp=tink.mp}
   }
  }
  function checkpointAct(){capture();save()}
@@ -218,6 +224,7 @@ const Adventure = (() => {
  }
  function returnTown(){
   const side=areaId()==='king'?1:areaId()==='orchard'?-1:0
+  capture()
   stage.dataset.travel='town'
   stage.replaceChildren()
   field=null
@@ -236,6 +243,7 @@ const Adventure = (() => {
   if(runRules?.canReset(finished))finished.departed=true
   if(id==='home')return returnTown()
   const a=act()
+  if(from==='home'&&s.map===3&&a.health?.Tinkaton?.[0]!==0)(a.health??={}).Tinkaton=[p.h,s.mp]
   a.area=id
   a.from=from
   if(from==='home')a.dir=id==='orchard'?2:3
@@ -243,7 +251,8 @@ const Adventure = (() => {
   if(['market','pine','dig','keep','marsh','king'].includes(id))
    a.dir=id==='dig'&&from==='willow'?0:roadsGraph[id][0]===from?3:1
   a.at=at||null
-  const roster=['Tinkaton',...a.friends]
+  const known=['Tinkaton',...a.friends]
+  const roster=[...new Set([...(a.order||[]),...known])].filter(n=>known.includes(n))
   a.order=roster.filter(n=>a.health[n]?.[0]!==0).concat(roster.filter(n=>a.health[n]?.[0]===0))
   load()
  }
@@ -285,6 +294,7 @@ const Adventure = (() => {
   throw Error('No clear landing')
  }
  async function load(){
+  damageLabels.length=0
   hover=null;aim=null;message='';field?.finale.stop()
   cancelAnimationFrame(drawing);drawing=0
   pendingTrail=false
@@ -305,6 +315,7 @@ const Adventure = (() => {
   initial=null
   message=''
   const id=areaId()
+  Music.scene='';Music.bench=false
   modal='loading';back=null;options=[]
   views.innerHTML='<div class="notice">Travelling • '+namesById[id]+'</div>'
   refreshTest()
@@ -442,6 +453,7 @@ const Adventure = (() => {
     initial=copy(party)
     plan()
    }
+   field.setCrossingLights?.(routes())
    paint()
    field.flush?.(performance.now())
    if(field.dungeon){
@@ -525,6 +537,7 @@ const Adventure = (() => {
   }))
  }
  function titleCard(){
+  Music.scene='ending'
   field?.finale.stop()
   modal='card'
   views.innerHTML='<div class="mask card">ACT II<br>THE RIVERLANDS</div>'
@@ -622,7 +635,7 @@ const Adventure = (() => {
   stopWalking()
   hud.hidden=true
   if(field)g.clearRect(0,0,1152,648)
-  modal='remold';back=close;options=[]
+  Music.bench=true;modal='remold';back=close;options=[]
   ui.style.zIndex='52'
   views.innerHTML='<div class="mask"></div><div class="rem-screen" role="dialog" aria-modal="true" aria-labelledby="rem-title"></div>'
   const root=views.querySelector('.rem-screen')
@@ -756,6 +769,12 @@ const Adventure = (() => {
   updateMinimap(false)
   Minimap.openMap()
  }
+ let pendingKitCue=null
+ function kitCast(){
+  if(!pendingKitCue)return
+  Music.cue('cast',pendingKitCue)
+  pendingKitCue=null
+ }
  async function useKit(at=itemTile||entry()){
   if(!itemAim||modal||!items)return
   const name=itemAim,bag=kitBag(),here=field
@@ -768,8 +787,10 @@ const Adventure = (() => {
   const awakened=candidates.sort((a,b)=>Math.min(...a.units.map(e=>delta(e.at,entry())))-Math.min(...b.units.map(e=>delta(e.at,entry()))))[0]
   if(awakened)beginCamp(awakened,false)
   const before=foes.map(e=>[e,e.hp])
+  pendingKitCue=name
   const result=items.use(name,at)
   if(!result.ok){
+   pendingKitCue=null
    if(awakened){
     camps.unshift(awakened);camp=-1;foes=[];initial=null
     for(const u of awakened.units){
@@ -777,12 +798,13 @@ const Adventure = (() => {
      field.occupied.set(String(u.at),u.actor)
     }
    }
-   message=result.message||'Invalid target';return hudAct()
+   Music.cue('back');message=result.message||'Invalid target';return hudAct()
   }
-  bag[name]--;itemAim=null;itemTile=null
+  kitCast();bag[name]--;itemAim=null;itemTile=null
   const dealt=before.reduce((n,[e,h])=>n+Math.max(0,h-e.hp),0)
+  if(name==='Blast Seed'&&!dealt)Music.cue('miss')
   const change=gear?.afterAction(user,dealt,{attacked:dealt>0,actionId:'item:'+name,killed:before.some(([e,h])=>h>0&&!e.hp),turn})
-  if(change){user.hp=Math.max(0,Math.min(user.max,user.hp+(change.heal||0))-(change.recoil||0))}
+  if(change){const prior=user.hp;user.hp=Math.max(0,Math.min(user.max,user.hp+(change.heal||0))-(change.recoil||0));if(prior>user.hp)Music.impact(true,!user.hp)}
   message=result.message||name
   if(result.exit){
    const exits=roadsGraph[areaId()]||[]
@@ -820,6 +842,7 @@ const Adventure = (() => {
   return cells
  }
  const guards=()=>foes.filter(e=>e.post&&e.hp)
+ const announced=new WeakMap()
  function plan(){
   for(const e of foes){
    if(!e.hp||e.post)continue
@@ -852,6 +875,11 @@ const Adventure = (() => {
    }
    const wave=e.name==='Swampert'?field.bossTurns.waveWarning(e.clock,turn):null
    e.warnings=[wave,w].filter(Boolean)
+  }
+  for(const e of foes)if(e.hp)for(const w of e.warnings){
+   if(!w.cells.length||announced.get(w)===turn)continue
+   announced.set(w,turn)
+   Music.cue('warn',w.name,w.pass||1)
   }
  }
  function job(u,dir,...actions){
@@ -904,6 +932,8 @@ const Adventure = (() => {
    const reactions=new Map()
    await here.crosscut(items,overlayField,pair=>{
     if(field!==here||modal!=='crosscut'||mode!=='act')return
+    Music.cue('cast','dash',w.pass)
+    if(!pair.some(({guard,lane})=>guard.hp&&party.some(u=>u.hp&&lane.cells.some(p=>sameCell(p,u.at)))))Music.cue('miss')
     for(const {guard,lane} of pair)if(guard.hp)for(const u of party){
      if(u.hp&&lane.cells.some(p=>sameCell(p,u.at))&&hurt(u,w.damage,{source:guard,melee:true,cells:lane.cells}))reactions.set(u,reaction(u,lane.dir))
     }
@@ -915,12 +945,18 @@ const Adventure = (() => {
   }
  }
  function damageEnemy(e,damage,info={}){
+  if(info.item)kitCast()
   if(info.item&&itemAim&&info.source===party[0]&&gear){
    const element=({'Gravelerock':'Rock','Iron Thorn':'Steel','Blast Seed':'Fire','Frost Bomb':'Ice','Spark Orb':'Electric','Gust Capsule':'Flying'})[itemAim]
-   damage=gear.outgoing(party[0],e,damage,{itemAction:true,element,superEffective:isStrong(element,e),criticalChance:0})
+   damage=gear.outgoing(party[0],e,damage,{itemAction:true,onCritical:value=>{info.critical=value},element,superEffective:isStrong(element,e),criticalChance:0})
   }
   const hit=Math.min(e.hp,Math.max(0,Math.round(damage)))
   e.hp-=hit
+  Music.impact(hit,!e.hp,info.critical)
+  if(hit&&field.visibleTile(...e.at)){
+   const half=e.large?.5:0
+   damageLabels.push({amount:hit,critical:!!info.critical,x:e.at[0]+half,z:e.at[1]+half,raise:e.large?72:50})
+  }
   if(hit){items?.notifyEnemyHit?.(e,info);if(!e.hp)recordDungeonDefeat(e)}
   return hit
  }
@@ -935,12 +971,13 @@ const Adventure = (() => {
  const moveElement=name=>({ 'Muddy Water':'Water','Mud Bomb':'Ground','Iron Head':'Steel','Power Whip':'Grass','Psycho Cut':'Psychic','Anchor Shot':'Steel','Rock Slide':'Rock' })[name]
  function hurt(u,amount,info={}){
   info={...info,terrain:!!(info.terrain||info.hazard),attacker:info.attacker||info.source}
-  if(immune||!u?.hp||gear?.immune(u,info))return false
+  if(immune||!u?.hp||gear?.immune(u,info)){if(u?.hp)Music.cue('blocked');return false}
   const before=u.hp,base=4+(u.name==='Tinkaton'?bonus(0):2)
   const defense=gear?.defense(u,base)??base
-  const hit=Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6))
+  const hit=braceDamage(Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6)),u===bracedLeader)
   const mitigated=items?.modifyIncoming(u,hit,info)??hit
   u.hp=Math.max(0,u.hp-(gear?.incoming(u,mitigated,info)??mitigated))
+  Music.impact(before>u.hp,!u.hp)
   if(before>u.hp){
    const reflected=gear?.afterHit(u,before-u.hp,{...info,leader:u===party[0],turn})||0
    if(reflected&&info.source?.hp)damageEnemy(info.source,reflected,{reflected:true})
@@ -1008,6 +1045,7 @@ const Adventure = (() => {
     if(w.ambush){e.cornerOpening=null;e.actor.userData.ambushHidden=false}
     if(w.lanes?.length&&!guards().length)continue
     paint()
+    Music.cue('cast',w.name,w.pass||1)
     if(!w.continuation&&!await present([job(e,w.forward,...castKeys(e,w))]))return
     if(w.lanes?.length){
      const here=field
@@ -1016,6 +1054,7 @@ const Adventure = (() => {
      continue
     }
     const reactions=[]
+    if(w.damage&&!party.some(u=>u.hp&&w.cells.some(p=>sameCell(p,u.at))))Music.cue('miss')
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
@@ -1085,23 +1124,24 @@ const Adventure = (() => {
   if(!armed())return
   const u=party[0],baseCost=[0,3,5][skill],cost=gear?.cost(u,baseCost,skill)??baseCost
   if(!u.hp)return
-  if(u.mp<cost){message='Low MP • Q waits';return hudAct()}
+  if(u.mp<cost){message='Low MP • Q to Brace';return hudAct()}
   const v=dirs[act().dir]
   const cells=aimCells(skill)
   const hits=new Set(cells.map(findEnemy).filter(Boolean))
   const struckChests=u.name==='Tinkaton'?[...new Set(cells.map(closedChestAt).filter(Boolean))]:[]
   message=hits.size||struckChests.length?'':'Miss'
   const reactions=[]
-  tone(108,.3,.12)
+  Music.cue('cast',Music.skill[skill])
   u.mp-=cost
   if(!await present([job(u,v,skill?'Move':'Attack')]))return
   for(const cache of struckChests)breakCache(cache)
-  if(struckChests.length)tone(74,.19,.08)
+  if(!hits.size&&!struckChests.length)Music.cue('miss')
   const actionId=skill,element=skill===1?'Rock':skill===2?'Dark':creatureTypes[u.name]?.[0],criticalRoll=Math.random()
   let dealt=0,killed=false
   for(const e of hits){
    const base=Math.round(s.atk*(skill===1?1.2:1))
-   const damage=damageEnemy(e,gear?.outgoing(u,e,base,{skill,actionId,element,superEffective:isStrong(element,e),criticalRoll,criticalChance:u.name==='Tinkaton'?(5+bonus(5))/100:.05,criticalMultiplier:u.name==='Tinkaton'?(150+bonus(4))/100:1.5})??base)
+   let confirmed=false
+   const damage=damageEnemy(e,gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll,criticalChance:u.name==='Tinkaton'?(5+bonus(5))/100:.05,criticalMultiplier:u.name==='Tinkaton'?(150+bonus(4))/100:1.5})??base,{critical:confirmed})
    dealt+=damage
    if(damage&&!e.hp)killed=true
    if(damage)reactions.push(reaction(e,v))
@@ -1109,11 +1149,27 @@ const Adventure = (() => {
    if(damage)logEvent(u.name+' hit '+e.name+' for '+damage,'cast')
   }
   const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
-  if(aftermath){u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0))}
+  if(aftermath){const prior=u.hp;u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0));if(prior>u.hp)Music.impact(true,!u.hp)}
   if(reactions.length&&!await present(reactions))return
   if(reactions.some(r=>r.dead))paint()
   if(foes.length)resolve()
   else freeTurn()
+ }
+ async function brace(){
+  if(mode!=='act'||modal||bracedLeader||!party[0]?.hp||!armed())return
+  const u=party[0]
+  stopWalking()
+  aim=null;itemAim=null;itemTile=null
+  Music.cue("brace");bracedLeader=u
+  logEvent(u.name+' braced • 15% less damage this turn','brace')
+  toast('Brace • 15% less damage this turn')
+  try{
+   gear?.afterAction(u,0,{attacked:false,turn})
+   if(active())await resolve()
+   else if(trail())freeTurn()
+  }finally{
+   if(bracedLeader===u)bracedLeader=null
+  }
  }
  function freeTurn(){
   items?.onTurn()
@@ -1188,7 +1244,7 @@ const Adventure = (() => {
  function breakCache(cache){
   if(cache.chest.state!=='closed')return
   run.broken.push(cache.index)
-  cache.chest.breakOpen()
+  Music.cue("break");cache.chest.breakOpen()
   const title=cache.tier[0].toUpperCase()+cache.tier.slice(1)+' Chest'
   logEvent(title+' shattered • pick up the loot')
   toast('Chest shattered • step onto the loot')
@@ -1199,7 +1255,7 @@ const Adventure = (() => {
   const cache=caches.find(x=>x.chest.state==='loot'&&party.some(u=>u.hp&&sameCell(x.at,u.at)))
   if(!cache||run.loot.includes(cache.index))return
   run.loot.push(cache.index)
-  cache.chest.setState('spent')
+  Music.cue('pickup');cache.chest.setState('spent')
   const rewards=catalog.chestLoot({seed:run.seed,index:cache.index,heldUnlocked:!!flags().stone})
   const captions=[]
   for(const {kind,name,count} of rewards){
@@ -1213,6 +1269,7 @@ const Adventure = (() => {
   checkpointAct()
  }
  function victory(){
+  Music.cue("win")
   const id=areaId()
   if(run&&camp>=0){
    for(const e of foes)if(!e.hp)recordDungeonDefeat(e)
@@ -1516,12 +1573,13 @@ const Adventure = (() => {
   }
   const warning=foes.filter(e=>e.hp&&(e.boss||field.visibleTile(...e.at)&&e.actor.material.visible)).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join(' · ')
   const local=destinations()
+  field.setCrossingLights?.(local.filter(r=>r.to))
   updateMinimap(false,local.filter(r=>r.to).map(r=>[...r.at,r.locked]))
   const near=local.find(r=>r.name&&delta(r.at,entry())<=1)
   const effects=items?.status(u)?.map(b=>({iron:'Iron Draught',stone:'Stone Skin',sub:'Doll',anchor:'Anchor',spikes:'Spiked Guard',dodge:'Dodge Feather',shield:'Shield'}[b.id]+(b.remaining?' '+b.remaining+'T':b.shield?' '+b.shield+' HP':b.hits?' '+b.hits+' hits':''))).join(' · ')
-  refresh({...u,title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
+  refresh({...u,followers:party.slice(1),title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
    note:itemAim?'Target: '+itemAim+' • click or Space • Esc cancels':active()?[warning,message,effects].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
-   combat:armed(),controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
+   combat:armed(),skillAim:aim,itemAiming:!!itemAim,controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
    (party.length>1?key('Shift',team?'Team':'Follow','Adventure.team()'):'')})
   refreshTest()
  }
@@ -1560,6 +1618,18 @@ const Adventure = (() => {
   for(const e of foes)if(e.hp&&!e.boss&&e.actor.material.visible&&field.visibleTile(...e.at)&&modal!=='crosscut'){
    const pt=project(e.actor.position.x/24,e.actor.position.z/24)
    actorLabel({n:e.name,h:e.hp,max:e.max,active:true},pt.x,pt.y-18)
+  }
+  // Keep the footprint snapshot alive through Hurt/Faint, even after removal.
+  const now=performance.now()
+  for(let i=damageLabels.length-1;i>=0;i--){
+   const f=damageLabels[i]
+   f.start??=now
+   const age=(now-f.start)/750
+   if(age>=1&&f.frames>=2){damageLabels.splice(i,1);continue}
+   const k=f.frames===1?Math.min(.16,age):age
+   const at=project(f.x,f.z)
+   g.globalAlpha=1-k
+   drawDamage(f,at.x,at.y-f.raise-k*48)
   }
   g.restore()
  }
@@ -1770,13 +1840,15 @@ const Adventure = (() => {
    field.flush?.(t)
    overlayField()
   },
-  point,face,click(){if(itemAim)return useKit();if(hover)interact(destinations().find(d=>d.name===hover))},
+  point,face,click(){if(itemAim)return useKit();if(aim)return attack(aim);if(hover)interact(destinations().find(d=>d.name===hover))},
+  confirm(){if(itemAim)return useKit();if(aim)return attack(aim);stopWalking();return interact()},
+  cancelAim(){if(!field||modal)return;aim=null;itemAim=null;itemTile=null;hudAct()},
   interact(){stopWalking();interact()},
   party(){resume();partyMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
   openDebug(){if(field)resume();debug()},
   team(){if(party.length>1){team=!team;hudAct()}},
-  refresh:hudAct,target(m){if(armed()&&learned().includes(m)){aim=aim===m?null:m;hudAct()}},
-  wait(){aim=null;if(itemAim){itemAim=null;itemTile=null;return hudAct()} gear?.afterAction(party[0],0,{attacked:false,turn});if(active())resolve();else if(trail())freeTurn()},strike:attack,
+  refresh:hudAct,target(m){if(armed()&&learned().includes(m)){aim=aim===m?null:m;Music.cue(aim?"aim":"back");hudAct()}},
+  brace,strike:attack,
   nativePainted(){if(stage.dataset.travel==='town')delete stage.dataset.travel},
   branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,
   get immune(){return testing&&immune},get testing(){return testing},get mounted(){return !!field}}

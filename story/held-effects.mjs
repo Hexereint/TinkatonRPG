@@ -85,7 +85,7 @@ export function createHeldRules(getAct, rng = Math.random) {
   }
   function outgoing(u, target, base, {
     skill = 0, element = null, superEffective = false, actionId,
-    criticalChance = 0, criticalMultiplier = 1.5, critical, criticalRoll, itemAction = false,
+    criticalChance = 0, criticalMultiplier = 1.5, onCritical, critical, criticalRoll, itemAction = false,
   } = {}) {
     if (!(base > 0)) return 0;
     const item = get(u);
@@ -111,6 +111,7 @@ export function createHeldRules(getAct, rng = Math.random) {
       case 'Choice Specs': amount *= activeSkill ? 1.25 : activeNormal ? .5 : 1; break;
     }
     const crit = critical ?? (criticalChance > 0 && (criticalRoll ?? rng()) < Math.min(1, criticalChance));
+    onCritical?.(crit);
     return round(amount * (crit ? criticalMultiplier : 1));
   }
   function immune(u, { terrain = false, hazard = false, element = null } = {}) {

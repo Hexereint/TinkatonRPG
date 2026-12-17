@@ -195,6 +195,7 @@ function crossDoor() {
   s.dir = leaving ? 0 : 2
   Object.assign(p, { x, y, d: s.dir })
   motion.delete(p)
+  NativeParty.reset()
   lastMap = -1
   tone(leaving ? 280 : 370, 0.16)
   refresh()
@@ -220,6 +221,85 @@ const residents = () =>
               unit('Carbink', 5, 9),
             ]
           : []
+
+// Native Cloverbridge keeps Tinkaton's save object separate from the displayed
+// leader. Town helpers reuse the canonical party/order/health from Act I.
+const NativeParty=(()=>{
+ let state=null,space=null,dolls=new Map()
+ const active=()=>!!(s?.map===3&&!s.act?.area&&s.act?.friends?.length)
+ const order=()=>{
+  if(!active())return []
+  const names=['Tinkaton',...s.act.friends],valid=[...new Set([...(s.act.order||[]),...names])].filter(n=>names.includes(n))
+  const alive=n=>s.act.health?.[n]?.[0]!==0
+  return [...valid.filter(alive),...valid.filter(n=>!alive(n))]
+ }
+ const status=()=>order().map(name=>{
+  const [h,m]=s.act.health?.[name]||[p.max,s.maxMP]
+  return {name,hp:name==='Tinkaton'&&h!==0?p.h:Math.min(h,p.max),mp:name==='Tinkaton'?s.mp:Math.min(m,s.maxMP),max:p.max,capacity:s.maxMP}
+ })
+ const id=u=>u.x+','+u.y,move=(at,a,b)=>({x:at.x+a,y:at.y+b})
+ const neighbors=at=>dirs.map(([a,b])=>move(at,a,b))
+ const usable=(u,blocked)=>floor(u.x,u.y)&&!blocked.has(id(u))
+ const reset=()=>{state=null;space=null;dolls=new Map()}
+ function place(){
+  const room=s.room||'town'
+  if(state===s&&space===room)return
+  state=s;space=room;dolls=new Map()
+  const blocked=new Set(residents().map(id));blocked.add(id(p))
+  let tail=p
+  for(const u of status().slice(1)){
+   if(!u.hp)continue
+   const [dx,dz]=dirs[s.dir]||dirs[0]
+   const behind=move(tail,-dx,-dz)
+   const at=[behind,...neighbors(tail),...neighbors(p)].find(v=>usable(v,blocked)&&clear(tail,v))
+   if(!at)continue
+   const doll=unit(u.name,at.x,at.y);doll.d=s.dir||0
+   dolls.set(u.name,doll);blocked.add(id(doll));tail=doll
+  }
+ }
+ function actors(){
+  if(!active())return []
+  place()
+  return status().slice(1).filter(u=>u.hp).map(u=>dolls.get(u.name)).filter(Boolean)
+ }
+ function follow(previous){
+  if(!active())return true
+  const company=actors(),blocked=new Set([id(p),...residents().map(id)]),from=company.map(o=>pos(o.x,o.y)),targets=[]
+  function reserve(i){
+   if(i===company.length)return true
+   const at=from[i],want=i?from[i-1]:previous
+   const options=[at,...neighbors(at)].filter(v=>usable(v,blocked)&&clear(at,v)).sort((a,b)=>dist(a,want)-dist(b,want))
+   for(const to of options){targets[i]=to;blocked.add(id(to));if(reserve(i+1))return true;blocked.delete(id(to))}
+   return false
+  }
+  if(!reserve(0))return false
+  for(let i=0;i<company.length;i++){
+   const actor=company[i],at=from[i],to=targets[i]
+   if(!same(at,to)){actor.d=dirs.findIndex(([x,y])=>x===to.x-at.x&&y===to.y-at.y);Object.assign(actor,to);animate(actor,'Walk')}
+  }
+  return true
+ }
+ function switchLead(){
+  if(!active())return false
+  const cycle=['Tinkaton',...s.act.friends].filter(n=>s.act.health?.[n]?.[0]!==0)
+  const leader=order()[0]
+  if(!leader||cycle.length<2)return false
+  place()
+  const name=cycle[(cycle.indexOf(leader)+1)%cycle.length],next=dolls.get(name)
+  if(!next)return false
+  stopWalking()
+  const former=unit(leader,p.x,p.y);former.d=p.d
+  motion.set(former,pos(X(p),Y(p)))
+  dolls.set(leader,former);dolls.delete(name)
+  const q=motion.get(next)
+  Object.assign(p,{x:next.x,y:next.y,d:next.d,a:'Idle'});s.dir=next.d
+  if(q)motion.set(p,{...q});else motion.delete(p)
+  s.act.order=[name,...order().filter(n=>n!==name)]
+  refresh();save()
+  return true
+ }
+ return {active,status,actors,follow,switchLead,reset,look:()=>active()?order()[0]||p.n:p.n}
+})()
 
 // Outdoor dimensions are in world pixels. One horizontal tile is 64px.
 const outdoors = {
@@ -319,26 +399,13 @@ function tone(f = 440, d = 0.12, v = 0.045) {
   o.type = 'triangle'
   o.frequency.value = f
   o.connect(g)
-  g.connect(audio.destination)
+  g.connect(Music.fx)
   g.gain.setValueAtTime(v, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + d)
   o.start()
   o.stop(t + d)
 }
-function unlock() {
-  audio ??= new AudioContext()
-  audio.resume()
-}
-setInterval(() => {
-  if (!audio || !settings.sound || document.hidden) return
-  let notes =
-    s && s.map !== 2 && s.map !== 3
-      ? [147, 220, 294, 330, 440]
-      : [196, 247, 294, 392, 440, 494, 587]
-  let beat = Math.floor(Date.now() / 1800)
-  tone(notes[[0, 2, 3, 1, 4, 2, 3, 2][beat % 8]], 3.4, 0.022)
-  if (beat % 4 === 0) tone(notes[0] / 2, 6, 0.03)
-}, 1800)
+function unlock(){Music.unlock()}
 function toast(t) {
   let el = $('#toast')
   el.textContent = t
@@ -371,6 +438,7 @@ function screen(m, html = '', cl = '') {
   if(m==='act')canvas.getContext('2d').clearRect(0,0,1152,648)
   if(m==='play')cloverSpeaker=null
   mode = m
+  Music.change()
   overlay.className = cl
   overlay.innerHTML = html
   hud.hidden = m !== 'play'
@@ -427,13 +495,13 @@ function prefs() {
           ),
         )
         .join('') +
-        '<p>WASD Move • Combine keys for diagonals • F Talk • Space Attack • Q Wait<br>1–4 Aim • Click Cast • Right click Cancel<br>I Inventory • E Hammercraft • Esc Menu</p>' +
+        Music.sliders() + '<p>WASD Move • Combine keys for diagonals • F Talk • Space Attack • Q Brace (−15% damage this turn)<br>1–4 Aim • Click Cast • Right click Cancel<br>I Inventory • E Hammercraft • Esc Menu</p>' +
         btn('Back', 'back()'),
     ),
   )
 }
 function togglePref(k) {
-  settings[k] = !settings[k]
+  settings[k] = !settings[k];Music.mix()
   try {
     localStorage.setItem('tinkPrefs', JSON.stringify(settings))
   } catch {}
@@ -491,7 +559,7 @@ function journal(category = 0) {
         'Red tiles mark the next attack. Step clear before it lands. Diagonal attacks cannot pass through a blocked corner.',
         ...(s.rescue
           ? [
-              'Q waits for one turn. Each turn restores 1 MP.',
+              'Q braces for one turn: 15% less damage taken. Each turn restores MP.',
               'A wide attack may progress from yellow to orange to red. Only red resolves on the next turn.',
             ]
           : []),
@@ -1142,9 +1210,11 @@ function next() {
 }
 function enter(m) {
   clearCoreArt()
+  NativeParty.reset()
   motion.delete(p)
   delete s.room
   s.map = m
+  Music.change()
   s.foes = mobs[m].map((a) => unit(...a))
   s.drops = []
   s.turn = 0
@@ -1169,7 +1239,7 @@ function onixRoar() {
   filter.frequency.linearRampToValueAtTime(940, start + 0.26)
   filter.frequency.exponentialRampToValueAtTime(95, start + 1.4)
   filter.connect(envelope)
-  envelope.connect(audio.destination)
+  envelope.connect(Music.fx)
   envelope.gain.setValueAtTime(0.001, start)
   envelope.gain.linearRampToValueAtTime(0.074, start + 0.07)
   envelope.gain.exponentialRampToValueAtTime(0.001, start + 1.45)
@@ -1236,7 +1306,7 @@ function advance() {
       ],
       [
         '',
-        'Red tiles mark an incoming skill. Waiting [Q] spends a turn. Each turn restores 1 MP.',
+        'Red tiles mark an incoming skill. Brace [Q] spends a turn and reduces damage you take by 15% that turn. Each turn restores 1 MP.',
       ],
     ])
   }
@@ -1583,7 +1653,7 @@ function goal() {
 }
 function refresh(area=null) {
   if(mode==='act'&&!area)return Adventure.refresh()
-  events.classList.toggle('aiming', !!aim)
+  events.classList.toggle('aiming', !!(area?.skillAim||area?.itemAiming||aim))
   hud.classList.toggle('quiet', area ? area.safe : s.map === 3)
   hud.classList.toggle('inside', !area&&!!s.room)
   if(!area){
@@ -1594,58 +1664,48 @@ function refresh(area=null) {
     Minimap.crossings(name?[[9,10]]:map===3?
      (s.finish?[[9,-7],[29,-7,!s.act?.flags?.letter],[19,44]]:[[exit.x,exit.y],[19,44]]):
      [[exit.x,exit.y]])
-    Minimap.update([[p.x,p.y]])
+    Minimap.update([[p.x,p.y],...NativeParty.actors().map(a=>[a.x,a.y])])
   }
   totals()
   let bar = (n, a, b, c) =>
     `<div class="bar"><i style="width:${(100 * a) / b}%;background-color:${c}"></i><span>${n}<span>${a} / ${b}</span></span></div>`
-  const key = (k, t, a, m) =>
-    btn('<kbd>' + k + '</kbd>' + t, a, aim === m ? 'active' : '')
-  const passage = !area&&door()
-  let note = area ? (aim?'Left click to cast • Right click to cancel':area.note) : passage
-    ? 'F　' + (s.room ? 'Leave' : 'Enter ' + houses[passage].name)
-    : nearby()
-      ? 'F　Talk to ' + nearby().n
-      : aim
-        ? 'Left click to cast • Right click to cancel'
-        : s.foes.some((e) => e.warn)
-          ? warningHint()
-          : ''
-  const markup = `<div class="status"><img src="${area&&area.name!=='Tinkaton'?expression(area.name,''):'story/Tinkatonface.png'}"><div>${area?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', area?.hp??p.h, area?.max??p.max, '#cb4960')}${bar('MP', area?.mp??s.mp, area?.capacity??s.maxMP, '#377ebb')}</div></div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="skills">${
-    key('I', 'Inventory', 'inventory()') +
-    key('E', 'Hammer', 'openHammer()') +
-    ((area ? area.combat : s.map !== 3)
-      ? key('Space', 'Attack', 'strike(0)') +
-        moves()
-          .map((id, i) =>
-            id
-              ? key(
-                  i + 1,
-                  moveInfo[id].name + ' · ' + moveInfo[id].mp,
-                  'target(' + id + ')',
-                  id,
-                )
-              : '',
-          )
-          .join('') +
-        key('Q', 'Wait', 'waitTurn()')
-      : '') +
-    (area ? area.controls(key) : passage
-      ? key('F', s.room ? 'Leave' : 'Enter', 'crossDoor()')
-      : nearby()
-        ? key('F', 'Talk', 'talk()')
-        : '')
-  }</div>${note ? '<div class="action">' + note + '</div>' : ''}`
+  const glyphs={I:'M2 3h6v1h1v5H1V4h1z M4 1h2v2H4z M4 5h2v2H4z',E:'M2 1h6v3H6v5H4V4H2z',Space:'M7 1h2v2H8v2H6v2H4v1H2V6h2V4h2V2h1z M1 7h1v2H1z',Q:'M2 1h6v1h1v4H8v2H7v1H3V8H2V6H1V2h1z M4 3h2v3H4z',F:'M1 2h8v5H5v2H3V7H1z M3 4h1v1H3z M6 4h1v1H6z',Shift:'M2 1h2v2H2z M6 1h2v2H6z M1 4h4v3H1z M5 4h4v3H5z M3 8h4v1H3z',skill:'M4 0h2v2h2v2h2v2H8v2H6v2H4V8H2V6H0V4h2V2h2z M4 4h2v2H4z'}
+  const selected=area?area.skillAim:aim
+  const key=(k,t,a,m,cost)=>`<button type="button" class="cmd-button${k==='Q'?' cmd-brace':''}${m&&selected===m?' active':''}" onclick="${a}"${k==='Q'?' title="Brace: take 15% less damage this turn"':''}><kbd>${k}</kbd><svg class="cmd-icon" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="${glyphs[k]||glyphs.skill}"/></svg><span class="cmd-label">${t}</span>${cost===undefined?'':`<span class="cmd-cost">${cost}<span class="cmd-mp"> MP</span></span>`}</button>`
+  const passage=!area&&door()
+  const neighbor=!area&&nearby()
+  const hint=selected&&moveInfo[selected]
+  const note=hint?hint.name+' · '+hint.desc+' Click to cast.':area?area.note:passage?'F · '+(s.room?'Leave':'Enter '+houses[passage].name):neighbor?'F · Talk to '+neighbor.n:s.foes.some(e=>e.warn)?warningHint():''
+  const showCombat=area?area.combat:s.map!==3
+  const utilities=key('I','Bag','inventory()')+key('E','Hammer','openHammer()')
+  const combat=showCombat?key('Space','Attack','strike(0)')+moves().map((id,i)=>id?key(i+1,moveInfo[id].name,'target('+id+')',id,moveInfo[id].mp):`<span class="cmd-vacant" aria-hidden="true"><kbd>${i+1}</kbd>·</span>`).join('')+key('Q','Brace','waitTurn()'):''
+  const context=area?area.controls(key):passage?key('F',s.room?'Leave':'Enter','crossDoor()'):neighbor?key('F','Talk','talk()'):''
+  const native=area?[]:NativeParty.status(),shown=area??native[0]
+  const followers=area?.followers??native.slice(1)
+  const n=String(followers.length)
+  if(hud.dataset.followers!==n)hud.dataset.followers=n
+  const cards=followers.map(u=>`<div class="party-status-card${u.hp?'':' fainted'}">
+    <img src="${u.name==='Tinkaton'?'story/Tinkatonface.png':expression(u.name,'')}" alt="">
+    <div><b>${u.name}</b>${bar('HP',u.hp,u.max,'#cb4960')}${bar('MP',u.mp,u.capacity,'#377ebb')}</div>
+  </div>`).join('')
+  const markup = `<div class="status-stack" aria-label="Party status"><div class="status"><img src="${shown&&shown.name!=='Tinkaton'?expression(shown.name,''):'story/Tinkatonface.png'}"><div>${shown?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', shown?.hp??p.h, shown?.max??p.max, '#cb4960')}${bar('MP', shown?.mp??s.mp, shown?.capacity??s.maxMP, '#377ebb')}</div></div>${cards}</div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="command-dock${showCombat?' has-combat':''}">${note?`<div class="context-rail${hint?' aiming':''}"><span aria-hidden="true">◆</span>${inventoryEscape(note)}</div>`:''}<div class="cmd-utility" role="group" aria-label="Equipment and inventory">${utilities}</div>${combat?`<div class="cmd-combat" role="group" aria-label="Combat commands">${combat}</div>`:''}${context?`<div class="cmd-context" role="group" aria-label="Field controls">${context}</div>`:''}</div>`
   if (hud.lastMarkup !== markup) {
     hud.innerHTML = markup
     hud.lastMarkup = markup
   }
 }
 function openHammer(){if(Adventure.fighting)return;if(Adventure.mounted)Adventure.capture();forge()}
+// Brace is an action, not an equipment/status flag. Apply it after flat DEF,
+// before shields and lethal-hit checks, and clear it with the enemy phase.
+function braceDamage(hit,braced){return braced?Math.round(hit*.85):hit}
 function waitTurn() {
-  if(mode==='act'){stopWalking();return Adventure.wait()}
-  aim = null
-  endTurn()
+  stopWalking()
+  if(mode==='act')return Adventure.brace()
+  if(mode!=='play'||s.map===3||p.h<=0)return
+  aim=null
+  logEvent('Tinkaton braced • 15% less damage this turn','brace')
+  toast('Brace • 15% less damage this turn')
+  Music.cue('brace');endTurn('brace')
 }
 function move(d) {
   aim = null
@@ -1668,7 +1728,9 @@ function move(d) {
     residents().some((e) => same(e, z))
   )
     return refresh()
+  const prior=pos(p.x,p.y);NativeParty.actors()
   Object.assign(p, z)
+  if(!NativeParty.follow(prior)){Object.assign(p,prior);return refresh()}
   animate(p, 'Walk')
   if (s.map === 2 && x > 9) s.sent = true
   collect()
@@ -1681,12 +1743,12 @@ function collect() {
       s.coins++
       logEvent('+1 coin', 'coin')
       effect(p, '#ffda68', '+1 coin')
-      tone(960, 0.13)
+      Music.cue("pickup")
       return false
     }
     s.bag.push(v.b)
     logEvent('Found Fragment · ' + labels(v.b))
-    tone(760, 0.35)
+    Music.cue("pickup")
     return false
   })
 }
@@ -1709,7 +1771,7 @@ function target(m) {
   stopWalking()
   if(mode==='act')return Adventure.target(m)
   if ((m === 2 && s.level < 5) || s.map === 3) return
-  aim = aim === m ? null : m
+  aim = aim === m ? null : m;Music.cue(aim?"aim":"back")
   refresh()
 }
 function animate(u, a) {
@@ -1725,11 +1787,12 @@ function strike(m, sweep=false) {
   if(mode==='act')return Adventure.strike(m)
   if (s.map === 3) return
   let cost = [0, 3, 5][m]
-  if (s.mp < cost) return toast('Low MP • Q to wait')
+  if (s.mp < cost) return toast('Low MP • Q to Brace')
   s.mp -= cost
   aim = null
   animate(p, m?'Move':'Attack')
-  tone(108, 0.3, 0.12)
+  Music.cue('cast',Music.skill[m])
+  let connected=false
   let cells = targets(m)
   cells.forEach((z) => effect(z, m === 2 ? '#de93ff' : '#ffe1a0'))
   for (let e of s.foes)
@@ -1739,9 +1802,10 @@ function strike(m, sweep=false) {
         s.atk * [1, 1.2, 1][m] * (crit ? (150 + bonus(4)) / 100 : 1),
       )
       e.h -= sweep ? e.h : hit
+      connected=true;Music.impact(hit,e.h<=0,crit&&!sweep)
       e.active = true
       animate(e, e.h<=0?'KO':'Hurt')
-      effect(e, '#fff3a7', (crit ? '★ ' : '') + hit)
+      if(hit>0)fx.push({...pos(e.x,e.y),amount:hit,t:String(hit),critical:crit&&!sweep,time:performance.now()})
       if (e.h <= 0) {
         const xp =
           { Zubat: 50, Geodude: 50, Sableye: 100, Onix: 100 }[e.n] || 20
@@ -1763,9 +1827,11 @@ function strike(m, sweep=false) {
         s.drops.push({ ...pos(e.x, e.y), coin: true })
       }
     }
+  if(!connected)Music.cue("miss")
   let cleared = s.foes.length > 0 && s.foes.every((e) => e.h <= 0)
   s.foes = s.foes.filter((e) => e.h > 0)
   endTurn()
+  if(cleared)Music.cue('win')
   if (cleared && s.map === 1)
     say([
       [
@@ -1857,7 +1923,7 @@ function enemyTurn(e) {
   if (e.warn) {
     if (--e.remaining > 0) return 0
     animate(e, e.melee?'Attack':'Move')
-    tone(e.melee ? 122 : 78, 0.2)
+    Music.cue('cast',e.melee?'Strike':attacks.name)
     const hit = e.warn.some((z) => same(z, p))
     const damage = e.melee ? attacks.normal : attacks.skill
     for (const z of e.warn) effect(z, e.melee ? '#ffbf52' : '#ff765c')
@@ -1868,20 +1934,21 @@ function enemyTurn(e) {
     delete e.warn
     delete e.remaining
     delete e.melee
+    if(!hit)Music.cue("miss")
     return hit ? damage : 0
   }
   e.d = cardinalFacing(p.x - e.x, p.y - e.y)
   if (canCast && e.cd <= 0 && dist(e, p) <= 5 && clear(e, p)) {
-    primeSkill(e)
+    primeSkill(e);Music.cue("warn",attacks.name)
     logEvent(e.n + ' readies ' + attacks.name, 'cast')
   } else if (dist(e, p) === 1) {
-    e.melee = true
+    e.melee = true;Music.cue("warn","Strike")
     e.remaining = 1
     e.warn = [pos(p.x, p.y)]
   } else if (!inMine() || s.turn % 2 === 0) chase(e)
   return 0
 }
-function endTurn() {
+function endTurn(stance=null) {
   s.turn++
   s.mp = Math.min(s.maxMP, s.mp + 1)
   for (let e of s.foes) {
@@ -1889,8 +1956,9 @@ function endTurn() {
     e.active = true
     const damage = enemyTurn(e)
     if (damage) {
-      const hit = Math.max(0, damage - bonus(0))
+      const hit = braceDamage(Math.max(0, damage - bonus(0)),stance==='brace')
       if(!Adventure.immune)p.h -= hit
+      Music.impact(!Adventure.immune&&hit,p.h<=0)
       if (hit) {
         effect(p, '#ff9393', '−' + hit)
         if(!Adventure.immune)animate(p,p.h<=0?'KO':'Hurt')
@@ -1936,7 +2004,8 @@ canvas.onpointermove = (e) => {
 }
 canvas.oncontextmenu = (e) => {
   e.preventDefault()
-  if (mode === 'play'||mode==='act'&&Adventure.ready) {
+  if(mode==='act'&&Adventure.ready)return Adventure.cancelAim()
+  if (mode === 'play') {
     aim = null
     refresh()
   }
@@ -2092,11 +2161,14 @@ window.onkeydown = (e) => {
     return
   }
   
+  if(k==='enter'&&e.target.closest?.('.command-dock button')){e.preventDefault();e.target.closest('button').click();return}
+  if(k==='tab'&&NativeParty.active()){e.preventDefault();NativeParty.switchLead();return}
   if (k === 'escape') {
     pause()
   } else if (k === 'i') inventory()
   else if (k === 'e') openHammer()
-  else if (Adventure.ready && (k==='f'||k==='enter'&&!aim)) Adventure.interact()
+  else if (Adventure.ready && k==='enter') Adventure.confirm()
+  else if (Adventure.ready && k==='f') Adventure.interact()
   else if (Adventure.ready && k==='shift') Adventure.team()
   else if (!Adventure.ready&&(k === 'f' || k === 'enter') && door()) crossDoor()
   else if (k === 'f' || (k === 'enter' && nearby() && !aim)) talk()
