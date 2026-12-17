@@ -1460,6 +1460,10 @@ function render(){
   practicals.sort((a,b)=>range(a)-range(b))
   practicals.forEach((light,i)=>light.visible=i<6)
  }
+ // The hammer locator indexes the original four-column walk atlas.
+ if(roadHammer&&window.field?.motion&&player.userData.row!=null){
+  walk.offset.set((player.userData.frame%4)/4,(7-player.userData.row)/8)
+ }
  roadHammer?.update()
  if(scene.userData.daylight){
   scene.userData.daylight.subject=player
@@ -1546,7 +1550,8 @@ if(storyMode){
  function drawState(state){
   x=state.x*24
   z=state.z*24
-  walk.offset.set(state.step%4/4,(7-state.dir*2)/8)
+  if(window.field?.motion)window.field.motion.sync(state.dir)
+  else walk.offset.set(state.step%4/4,(7-state.dir*2)/8)
   squares.clear()
   for(const [a,b,color] of state.tiles){
    if(!paints.has(color))paints.set(color,new T.MeshBasicMaterial({color,transparent:true,opacity:.66,depthWrite:false}))
@@ -1585,7 +1590,7 @@ if(storyMode){
   }
   setTimeout(refresh,200)
  }
- window.field={id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ window.field={async prepareMotion(foes,paused){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,paused)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   floor:(a,b)=>Math.abs(a)<=(id==='mill'?24:palace?19:extent)&&Math.abs(b)<=(village?27:id==='mill'?20:palace?14:arena?11:6)&&path(a,b)&&!blocked.has(a+','+b)}
 }

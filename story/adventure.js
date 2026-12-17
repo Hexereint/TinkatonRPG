@@ -314,6 +314,11 @@ const Adventure = (() => {
     enemy(name,await field.standee(name,0,0),at)
    }
    if(my!==serial)return
+   if(wild[id]){
+    const current=field
+    await current.prepareMotion(foes.map(e=>[e.actor,e.name]),()=>field!==current||mode!=='act'||!!modal)
+    if(my!==serial)return
+   }
    if(active()){
     initial=copy(party)
     plan()
@@ -608,9 +613,11 @@ const Adventure = (() => {
   mud=mud.filter(m=>m.expire>turn)
   for(const e of foes.filter(e=>e.hp)){
    for(const w of e.warnings.filter(w=>w.due===turn)){
+    field.motion?.play(e.actor,"Attack",w.forward)
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
+     if(u.name==="Tinkaton"&&!immune)field.motion?.play(field.player,"Hurt",w.forward.map(x=>-x))
      hurt(u,w.damage)
      if(w.name==='Anchor Shot'){
       const best=ring(e).filter(vacant).sort((a,b)=>delta(a,u.at)-delta(b,u.at))[0]
@@ -658,11 +665,13 @@ const Adventure = (() => {
   const cells=skill===2?dirs.map(d=>plus(entry(),d)):[plus(entry(),v),...(skill?[plus(entry(),v,2)]:[])]
   const hits=new Set(cells.map(findEnemy).filter(Boolean))
   if(!hits.size){message='Out of reach • step closer';return hudAct()}
+  if(u.name==="Tinkaton")field.motion?.play(field.player,"Attack",v)
   u.mp-=cost
   if(partyModels[u.name])partyModels[u.name].userData.motion.attack=performance.now()
   for(const e of hits){
    const counter=e.warnings.some(w=>w.name==='Metal Burst')
    const damage=Math.min(e.hp,Math.round(s.atk*(skill===1?1.2:1)*(counter?.5:1)))
+   field.motion?.play(e.actor,"Hurt",v.map(x=>-x))
    e.hp-=damage
    if(counter&&!immune)u.hp=Math.max(0,u.hp-damage)
    message=e.name+' −'+damage+(counter?' • reflected':'')
