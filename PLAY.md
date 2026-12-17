@@ -1,8 +1,12 @@
 # Tinkaton • Fragments of Memory
 
+See [Core game engine](CORE-GAME-ENGINE.md) for shared prologue controls, animation, HUD, saves, map exits and acceptance checks.
+
 Extract the archive and run `python3 -m http.server 8000` in the extracted folder. Open http://localhost:8000/ in a WebGL 2 desktop browser. Keep the same browser and address to retain local saves. Opening the HTML directly can prevent the Three.js module from loading and leave the game in its older Canvas view.
 
 The camera follows the player and rises from 45° to 72° during combat. In Cloverbridge, foreground buildings open a circular view around the player. The separate /village/ study is for free walking only.
+
+After Torkoal, follow the north fork in Cloverbridge: west to Orchard Road, or east toward the castle with Pelipper’s letter. Walk onto marked exits after clearing encounters. Use F for deliberate interactions such as conversations and boarding.
 
 ## Controls
 

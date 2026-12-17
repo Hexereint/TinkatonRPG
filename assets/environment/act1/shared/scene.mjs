@@ -1124,10 +1124,10 @@ async function standee(name,x,z){
    sheets[action]=t
   }))
   actor.userData.motion={dir:0}
-  actor.pose=(action,dir,t)=>{
+  actor.pose=(action,dir,t,row=dir*2)=>{
    const [w,h,feet,count]=sheetMeta[name][action],map=sheets[action]
    const col=Math.floor(t/(action==='Attack'?95:145))%count
-   map.repeat.set(1/count,1/8);map.offset.set(col/count,(7-dir*2)/8)
+   map.repeat.set(1/count,1/8);map.offset.set(col/count,(7-row)/8)
    actor.material.map=map;actor.center.set(.5,1-feet/h);actor.scale.set(w*size,h*size,1)
   }
  }
@@ -1441,7 +1441,8 @@ function render(){
    actorShadows.get(name)?.position.set(obj.position.x,.58,obj.position.z)
   }
  }
- focus.set(x,0,z-(core?0:profile==='town'?60:32))
+ const follow=storyMode&&player.userData.leading&&player.userData.tile
+ focus.set(follow?follow[0]*24:x,0,(follow?follow[1]*24:z)-(core?0:profile==='town'?60:32))
  scene.userData.treeFocus?.(focus)
  camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch,0).add(focus)
  camera.lookAt(focus)
@@ -1590,7 +1591,7 @@ if(storyMode){
   }
   setTimeout(refresh,200)
  }
- window.field={async prepareMotion(foes,paused){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,paused)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ window.field={async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   floor:(a,b)=>Math.abs(a)<=(id==='mill'?24:palace?19:extent)&&Math.abs(b)<=(village?27:id==='mill'?20:palace?14:arena?11:6)&&path(a,b)&&!blocked.has(a+','+b)}
 }

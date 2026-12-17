@@ -349,14 +349,22 @@ for (let i = 0; i < 110; i++)
   )
 for (let i = 0; i < 42; i++)
   tree(random() * 850 - 80, -94 - random() * 90, 120 + random() * 100)
-// Branch paving aligns to Cloverbridge tile rows 2–4.
+// Cloverbridge north fork. Tile centers follow worldPoint, with an approach
+// from row 9 and a visible continuation past both row-2 transitions.
 for(const side of [-1,1]){
- const clay=grain(0xc69a64,2,2,.48)
- for(let j=0;j<4;j++)box(320+side*j*16.41,1.1,91.44-Math.min(j,2)*19.8,21,1,23,clay)
- const post=320+side*46
- box(post,10,39,3,20,3,bark)
- box(post,19,39,19,6,3,timber)
- for(let i=-2;i<=2;i++)box(post+side*(6-Math.abs(i)*2),19+i,41,3,1,1,grass)
+ const clay=grain(0xe5ba7a,2,5,.48)
+ const verge=new T.MeshStandardMaterial({color:side<0?0x814733:0x464160})
+ const lane=(x,z,width,length,angle)=>{
+  box(x,.36,z,width+5,.7,length,verge).rotation.y=angle
+  box(x,.75,z,width,.4,length,clay).rotation.y=angle
+ }
+ if(side<0)lane(320,160,27,75,0)
+ lane(320+side*24.62,91.44,24,104,-side*.555)
+ lane(320+side*49.23,25,24,58,0)
+ const post=320+side*35
+ box(post,10,45,3,20,3,bark)
+ box(post,20,45,21,8,3,timber)
+ for(let i=-3;i<=3;i++)box(post+side*(8-Math.abs(i)*2),20+i,47,3,1,1,verge)
 }
 box(495, 0, 119, 202, 2, 239, grass)
 for (let i = 0; i < 4; i++)

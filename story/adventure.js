@@ -5,16 +5,15 @@ const Adventure = (() => {
  root.append(ui)
  const style=document.createElement('style')
  style.textContent=`
- #journey{position:absolute;inset:0;z-index:40;pointer-events:none;font:2cqw/1.08 Jersey10,monospace;color:#fff2ce}
+ #hud{z-index:42} main:has(iframe) #overlay:not(:empty){z-index:48} #journey{position:absolute;inset:0;z-index:40;pointer-events:none;font:2cqw/1.08 Jersey10,monospace;color:#fff2ce}
  #journey iframe{border:0;width:100%;height:100%;background:#14142a}
- #journey .notice,#journey .footer,#journey .choices,#journey .test{background:#18162af2;border:2px solid #ad895a;border-radius:.65cqw;padding:.65cqw 1cqw;position:absolute;box-shadow:0 3px 8px #05041080}
+ #journey .notice,#journey .choices,#journey .test{background:#18162af2;border:2px solid #ad895a;border-radius:.65cqw;padding:.65cqw 1cqw;position:absolute;box-shadow:0 3px 8px #05041080}
  #journey .notice{top:1.3%;left:1%;max-width:84%}
- #journey .footer{bottom:1%;left:1%;right:1%;font-size:1.7cqw}
  #journey button{font:inherit;padding:.34cqw .72cqw;margin:.23cqw;pointer-events:auto}
  #journey .choices{left:50%;top:50%;transform:translate(-50%,-50%);width:62%;max-height:88%;overflow:auto;pointer-events:auto;padding:1.5cqw}
  #journey .speech{top:auto;bottom:3%;transform:translateX(-50%);width:88%;min-height:10cqw}
  #journey img{width:7cqw;height:7cqw;float:left;margin-right:1.5cqw;image-rendering:pixelated}
- #journey strong{color:#ffd17d}#journey .test{right:1%;top:1%;color:#ffbd93;font-size:1.45cqw}
+ #journey strong{color:#ffd17d}#journey .test{right:1%;top:19%;color:#ffbd93;font-size:1.45cqw}
  #journey .mask{position:absolute;inset:0;background:#07062464;pointer-events:auto}
  #journey .card{text-align:center;background:#0b1020;inset:0;display:grid;place-content:center;font:4cqw Jersey10}
  #journey pre{font:1.15cqw/1 monospace;white-space:pre-wrap}
@@ -63,6 +62,7 @@ const Adventure = (() => {
   stage.replaceChildren()
   views.replaceChildren()
   field=null
+  ui.style.zIndex=''
   modal=''
   foes=[]
   party=[]
@@ -84,6 +84,7 @@ const Adventure = (() => {
  function close(){
   cloverSpeaker=null
   if(speakingResident){speakingResident.talk=null;speakingResident=null;if(field)paint()}
+  ui.style.zIndex=''
   modal=''
   views.replaceChildren()
   if(field)hudAct()
@@ -92,6 +93,8 @@ const Adventure = (() => {
  }
  function menu(title,items,exit=close,kind='menu',text='',speaker=''){
   stopWalking()
+  if(field)hud.hidden=true
+  ui.style.zIndex='52'
   modal=kind
   back=exit
   options=items
@@ -124,7 +127,7 @@ const Adventure = (() => {
  function film(kind,done){
   cancelAnimationFrame(drawing)
   const current=field
-  modal='film'
+  hud.hidden=true;stopWalking();modal='film'
   views.replaceChildren()
   refreshTest()
   let complete=false
@@ -148,7 +151,7 @@ const Adventure = (() => {
   }
   nextPage()
  }
- function checkpointAct(){
+ function capture(){
   if(!s)return
   if(field&&party.length){
    act().at=entry()
@@ -158,8 +161,8 @@ const Adventure = (() => {
    p.h=Math.max(1,tink.hp)
    s.mp=tink.mp
   }
-  save()
  }
+ function checkpointAct(){capture();save()}
  function healAll(){
   heal()
   for(const u of party){u.hp=u.max;u.mp=u.capacity}
@@ -210,7 +213,7 @@ const Adventure = (() => {
   foes=[]
   act().area=null
   enter(3)
-  if(side)Object.assign(p,{x:19+side*2,y:2,d:0})
+  if(side){Object.assign(p,{x:19+side*2,y:2,d:0});s.dir=0}
   resume()
   close()
   if(flags().harvest&&once('summons'))speak(['summons'])
@@ -221,6 +224,7 @@ const Adventure = (() => {
   const a=act()
   a.area=id
   a.from=from
+  if(from==="home")a.dir=id==="orchard"?1:3
   a.at=at||null
   a.order=['Tinkaton',...a.friends]
   load()
@@ -231,9 +235,11 @@ const Adventure = (() => {
   if(act().at)return act().at
   if(id==='mill')return from==='marsh'?[0,-16]:[-16,6]
   if(id==='market')return flags().market?[from==='pine'?-26:26,0]:[0,0]
-  if(id==='ruin'||id==='walls')return [0,from==='ruin'||from==='keep'?-12:11]
-  if(bosses[id]||id==='hill')return [0,0]
-  if(id==='dig')return from==='willow'?[0,-5]:[6,0]
+  if(id==='walls')return from==='ruin'?[0,-12]:[-15,0]
+  if(id==='ruin')return [0,from==='keep'?-12:11]
+  if(bosses[id])return [0,0]
+  if(id==='hill')return [from==='dig'?-6:6,0]
+  if(id==='dig')return from==='willow'?[0,-5]:[from==='pool'?-6:6,0]
   return [roadsGraph[id]?.[0]===from?-10:10,0]
  }
  function nearest(start,free){
@@ -248,7 +254,7 @@ const Adventure = (() => {
   throw Error('No clear landing')
  }
  async function load(){
-  field?.finale.stop()
+  hover=null;aim=null;message='';field?.finale.stop()
   const my=++serial
   stopWalking()
   screen('act')
@@ -314,11 +320,12 @@ const Adventure = (() => {
     enemy(name,await field.standee(name,0,0),at)
    }
    if(my!==serial)return
-   if(wild[id]){
+   {
     const current=field
-    await current.prepareMotion(foes.map(e=>[e.actor,e.name]),()=>field!==current||mode!=='act'||!!modal)
+    await current.prepareMotion(wild[id]?foes.map(e=>[e.actor,e.name]):[],{spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!!walk})
     if(my!==serial)return
    }
+   if(!Number.isInteger(act().dir)||!dirs[act().dir])act().dir=0
    if(active()){
     initial=copy(party)
     plan()
@@ -649,25 +656,33 @@ const Adventure = (() => {
   plan()
   hudAct()
  }
+ function aimCells(skill){
+  const v=dirs[act().dir]
+  const rays=skill===2?dirs:[v],cells=[]
+  for(const [dx,dz] of rays){
+   let [x,z]=entry()
+   for(let i=0;i<(skill===1?2:1);i++){
+    if(dx&&dz&&(!field.floor(x+dx,z)||!field.floor(x,z+dz)))break
+    x+=dx;z+=dz
+    if(!field.floor(x,z)&&!findEnemy([x,z]))break
+    cells.push([x,z])
+   }
+  }
+  return cells
+ }
  function attack(skill){
+  aim=null
   if(!active())return
   const u=party[0],cost=[0,3,5][skill]
   if(u.mp<cost){message='Low MP • Q waits';return hudAct()}
-  const distanceTo=e=>Math.min(...owned(e).map(v=>delta(v,entry())))
-  const targets=foes.filter(e=>e.hp).sort((a,b)=>distanceTo(a)-distanceTo(b))
-  // At the same tile distance prefer a straight or diagonal ray into the footprint.
-  const offRay=([x,y])=>{
-   const dx=Math.abs(x-entry()[0]),dy=Math.abs(y-entry()[1])
-   return Number(dx!==0&&dy!==0&&dx!==dy)
-  }
-  const nearestCell=owned(targets[0]).sort((a,b)=>delta(a,entry())-delta(b,entry())||offRay(a)-offRay(b))[0]
-  const v=nearestCell.map((x,i)=>Math.sign(x-entry()[i]))
-  const cells=skill===2?dirs.map(d=>plus(entry(),d)):[plus(entry(),v),...(skill?[plus(entry(),v,2)]:[])]
+  const v=dirs[act().dir]
+  const cells=aimCells(skill)
   const hits=new Set(cells.map(findEnemy).filter(Boolean))
-  if(!hits.size){message='Out of reach • step closer';return hudAct()}
+  message=hits.size?'':'Miss'
   if(u.name==="Tinkaton")field.motion?.play(field.player,"Attack",v)
+  tone(108,.3,.12)
   u.mp-=cost
-  if(partyModels[u.name])partyModels[u.name].userData.motion.attack=performance.now()
+  if(partyModels[u.name])Object.assign(partyModels[u.name].userData.motion,{attack:performance.now(),dir:act().dir})
   for(const e of hits){
    const counter=e.warnings.some(w=>w.name==='Metal Burst')
    const damage=Math.min(e.hp,Math.round(s.atk*(skill===1?1.2:1)*(counter?.5:1)))
@@ -751,14 +766,19 @@ const Adventure = (() => {
  }
  function interact(dest){
   if(active())return
-  const d=dest||destinations().sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]
-  if(!d||delta(d.at,entry())>1){message='Move beside a resident or exit • R for directions';return hudAct()}
+  const d=dest||destinations().filter(r=>r.name).sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]
+  if(!d||delta(d.at,entry())>1){message='Stand beside someone to talk. Walk onto a marked exit.';return hudAct()}
   if(d.name)return talkTo(d.name)
   checkpointAct()
   travelTo(d.to,areaId())
  }
  function step(v){
   const next=plus(entry(),v)
+  aim=null
+  act().dir=facing(...v)
+  if(partyModels[party[0].name])partyModels[party[0].name].userData.motion.dir=act().dir
+  else field.motion?.face(act().dir)
+  if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])))return false
   if(!passable(next)){
    const exit=routes().find(r=>sameCell(r.at,entry())&&sameCell(v,vectors[r.index]))
    if(exit&&!active())interact(exit)
@@ -777,7 +797,10 @@ const Adventure = (() => {
    party[0].at=next
   }
   act().step=(act().step||0)+1
-  act().dir=[1,3,2,0][vectors.findIndex(d=>sameCell(d,v))]
+  if(!active()&&walkingTo!==serial){
+   const crossing=routes().find(r=>sameCell(r.at,entry()))
+   if(crossing){checkpointAct();travelTo(crossing.to,areaId());return true}
+  }
   if(active()){
    const slowed=party.some(u=>mud.some(m=>sameCell(m.at,u.at)))
    if(slowed)message='Mud • movement stopped'
@@ -860,17 +883,18 @@ const Adventure = (() => {
    }
   }
  },1850)
- setInterval(()=>{
-  if(!field||mode!=='act'||modal||!Object.keys(partyModels).length)return
-  const now=performance.now()
+ let nextCompanionFrame=0
+ function companions(now){
+  if(now<nextCompanionFrame||!Object.keys(partyModels).length)return
+  nextCompanionFrame=now+100
   for(const actor of Object.values(partyModels)){
    const m=actor.userData.motion
    if(!m)continue
    const action=now-m.attack<550?'Attack':now-m.walk<260?'Walk':'Idle'
-   actor.pose(action,m.dir,action==='Attack'?now-m.attack:now)
+   actor.pose(action,m.dir,action==='Attack'?now-m.attack:now,spriteRow(m.dir))
   }
   paint()
- },145)
+ }
  function paint(){
   if(!field||!party.length)return
   for(const u of party){
@@ -884,7 +908,7 @@ const Adventure = (() => {
    if(pose){
     const dx=u.at[0]-actor.position.x/24,dz=u.at[1]-actor.position.z/24
     if((dx||dz)&&pose.ready){
-     pose.dir=Math.abs(dx)>Math.abs(dz)?(dx>0?3:1):(dz>0?0:2)
+     pose.dir=facing(dx,dz)
      pose.walk=performance.now()
     }
     pose.ready=true
@@ -904,65 +928,73 @@ const Adventure = (() => {
     for(const v of w.cells)tiles.push([...v,w.due>turn?0xeeba17:w.damage?0xf22537:0x157bff])
   }
   if(!active()&&!bosses[areaId()])for(const r of routes())tiles.push([...r.at,0xffc53b])
+  if(aim&&active())for(const at of aimCells(aim))tiles.push([...at,0x6afaff])
   if(testing&&collision){
    for(let i=-10;i<=10;i++)for(let j=-7;j<=7;j++){
     const at=plus(entry(),[i,j])
     if(!passable(at))tiles.push([...at,0xf87027])
    }
   }
+  field.player.userData.leading=party[0].name==='Tinkaton'
   field.drawState({x:entry()[0],z:entry()[1],dir:act().dir??0,step:act().step||0,tiles})
  }
  function hudAct(){
-  if(!field||modal)return
+  if(!field||modal||!party.length)return
   cancelAnimationFrame(drawing)
   drawing=requestAnimationFrame(paint)
-  views.innerHTML='<div class="notice"></div><div class="footer"></div>'
-  const info=views.firstChild,bar=views.lastChild
-  const title=document.createElement('strong')
-  title.textContent=namesById[areaId()]+'  •  '+objective()
-  info.append(title)
-  const line=document.createElement('div')
-  line.textContent=party.map(u=>u.name+' '+u.hp+'/'+u.max+' HP '+u.mp+' MP').join('   /   ')
-  info.append(line)
-  if(active()){
-   const boss=foes.find(e=>e.boss&&e.hp)
-   if(boss){
-    const bar=document.createElement('div')
-    bar.style.cssText='position:absolute;top:1%;right:1%;width:32%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
-    bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;margin-top:.4cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
-    bar.className='bossHP';views.append(bar);info.style.maxWidth='61%'
-   }
-   const warning=document.createElement('div')
-   warning.textContent=foes.filter(e=>e.hp).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join('  ·  ')
-   info.append(warning)
-   for(const [i,n] of ['Space • Attack','1 Rock Smash','2 Brutal Swing'].entries())button(bar,choice(n,()=>attack(i)))
-   button(bar,choice('Q Wait',resolve))
-  }else{
-   button(bar,choice('R Walk to',directory))
-   button(bar,choice('F Interact',()=>interact()))
+  if(mode!=='act')return
+  events.classList.remove('paused')
+  views.replaceChildren()
+  hud.hidden=false
+  const u=party[0]
+  const boss=foes.find(e=>e.boss&&e.hp)
+  if(boss){
+   const bar=document.createElement('div')
+   bar.className='bossHP'
+   bar.style.cssText='position:absolute;top:2%;left:30%;width:34%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
+   bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
+   views.append(bar)
   }
-  button(bar,choice('I Party',partyMenu))
-  if(party.length>1)button(bar,choice(team?'Shift • Team':'Shift • Follow',()=>{team=!team;hudAct()}))
-  button(bar,choice('Esc Menu',pauseAct))
-  if(message)bar.append(document.createTextNode('  '+message))
+  const warning=foes.filter(e=>e.hp).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join(' · ')
+  const near=destinations().find(r=>r.name&&delta(r.at,entry())<=1)
+  refresh({...u,title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
+   note:active()?[warning,message].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
+   combat:active(),controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
+   (party.length>1?key('Shift',team?'Team':'Follow','Adventure.team()'):'')})
   refreshTest()
  }
- function pauseAct(){
-  const actions=[choice('Resume',close),choice('Party',partyMenu)]
-  if(!active())actions.push(choice('Save game',()=>{checkpointAct();message=testing?'Playtest snapshot':'Save requested';close()}),choice('Hammercraft',()=>{
-   checkpointAct();close();stage.hidden=true;views.hidden=true;forge()
-  }))
-  if(unlocked)actions.push(choice('Debug Menu',debug))
-  actions.push(choice('Return to title',home))
-  menu('Adventure',actions,close,'pause',objective())
- }
  function exitForge(){
+  const prior=mode
   stage.hidden=views.hidden=false
   screen('act')
-  const u=party.find(u=>u.name==='Tinkaton')
-  u.max=p.max;u.hp=p.h;u.capacity=s.maxMP;u.mp=s.mp
-  checkpointAct()
+  if(prior==='forge'&&!active()){
+   const u=party.find(u=>u.name==='Tinkaton')
+   u.max=p.max;u.hp=p.h;u.capacity=s.maxMP;u.mp=s.mp
+   checkpointAct()
+  }
   close()
+ }
+ function face(d){
+  if(!field||modal||!party.length||d===act().dir)return
+  act().dir=d
+  if(partyModels[party[0].name])partyModels[party[0].name].userData.motion.dir=d
+  else field.motion?.face(d)
+  if(aim)hudAct()
+ }
+ let hover
+ function point(x,y){
+  if(!field||modal||!party.length)return
+  const camera=world.camera
+  const v=field.player.position.clone().set(x*2-1,1-y*2,.5).unproject(camera).sub(camera.position)
+  const q=camera.position.clone().addScaledVector(v,-camera.position.y/v.y)
+  const [a,b]=field.player.userData.leading&&field.player.userData.tile||entry()
+  facePointer((q.x/24-a)*64,(q.z/24-b)*55)
+  hover=null
+  for(const [name,o] of world.actors){
+   if(!o.visible)continue
+   const screen=o.position.clone().project(camera)
+   if(Math.abs((screen.x+1)*.5-x)*1152<32&&Math.abs((1-screen.y)*.5-y-16/648)*648<36)hover=name
+  }
  }
  function snapshot(){
   if(testing)return
@@ -1101,8 +1133,8 @@ const Adventure = (() => {
    if(modal!=='loading'&&modal!=='debug'){unlocked=true;debug()}
    return
   }
-  if(sequence===9||mode==='act'&&!modal&&k.startsWith('arrow')){e.stopImmediatePropagation();e.preventDefault();return}
-  if(!modal&&mode!=='act')return
+  if(sequence===9){e.stopImmediatePropagation();e.preventDefault();return}
+  if(!modal)return
   e.stopImmediatePropagation()
   if(k==='tab')return
   e.preventDefault()
@@ -1117,24 +1149,26 @@ const Adventure = (() => {
    }
    return
   }
-  serial++
-  const i=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].indexOf(k)
-  if(i>=0)step(vectors[i%4])
-  else if(k==='escape')pauseAct()
-  else if(k==='r')directory()
-  else if(k==='f'||k==='enter')interact()
-  else if(k==='i')partyMenu()
-  else if(k==='e'&&!active()){checkpointAct();stage.hidden=views.hidden=true;forge()}
-  else if(k==='shift'&&party.length>1){team=!team;hudAct()}
-  else if(k==='q'&&active())resolve()
-  else if([' ','1','2'].includes(k))attack([' ','1','2'].indexOf(k))
  },true)
  function pauseEntries(){
   const items=[]
-  if(s.finish&&s.map===3&&!s.room)items.push(['Travel','Adventure.roads'])
-  if(unlocked)items.push(['Debug Menu','Adventure.debug'])
+  if(field)items.push(['Party','Adventure.party'])
+  if(unlocked)items.push(['Debug Menu','Adventure.openDebug'])
   return items
  }
- return {branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,
+ return {
+  get roster(){return field?party:[]},
+  get ready(){return mode==='act'&&!!field&&!modal},
+  get fighting(){return !!field&&active()},
+  move(d){serial++;return step(dirs[d])},
+  capture,tick(t){if(this.ready){companions(t);field.motion?.tick()}},
+  point,face,click(){if(hover)interact(destinations().find(d=>d.name===hover))},
+  interact(){stopWalking();interact()},
+  party(){resume();partyMenu()},
+  openDebug(){if(field)resume();debug()},
+  team(){if(party.length>1){team=!team;hudAct()}},
+  refresh:hudAct,target(m){if(active()&&learned().includes(m)){aim=aim===m?null:m;hudAct()}},
+  wait(){aim=null;if(active())resolve()},strike:attack,
+  branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,
   get immune(){return testing&&immune},get testing(){return testing},get mounted(){return !!field}}
 })()

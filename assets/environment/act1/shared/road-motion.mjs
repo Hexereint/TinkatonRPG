@@ -1,7 +1,7 @@
 import * as T from '../../../../village/three.module.min.js'
 import {resolveSheet} from './local-sheet.mjs'
 
-const facing=([dx,dz])=>Math.abs(dx)>Math.abs(dz)?dx>0?6:2:dz>0?0:4
+
 async function atlas(loader,name){
  const root='assets/'+name+'/sprite/'
  const xml=new DOMParser().parseFromString(await (await fetch(root+'AnimData.xml')).text(),'application/xml')
@@ -22,7 +22,8 @@ async function atlas(loader,name){
 }
 
 // Logical tiles change immediately. Only the displayed pose travels between them.
-export async function roadMotion(loader,player,foes,render,paused){
+export async function roadMotion(loader,player,foes,render,core){
+ const facing=v=>core.spriteRow(core.facing(...v))
  const tracks=new Map()
  await Promise.all([[player,'Tinkaton'],...foes].map(async ([actor,name])=>{
   const clips=await atlas(loader,name)
@@ -35,7 +36,7 @@ export async function roadMotion(loader,player,foes,render,paused){
   const t=tracks.get(actor)
   if(!t)return
   if(action==='Walk'||t.queue.length>=3)t.queue.length=0
-  t.queue.push({action,row:facing(vector),elapsed:0,length:{Walk:185,Attack:410,Hurt:185}[action]})
+  t.queue.push({action,row:facing(vector),elapsed:0,length:action==='Walk'&&core.continuous()?core.stride:core.actionTicks[action]/.06})
   dirty=true
  }
  function advance(){
@@ -54,10 +55,10 @@ export async function roadMotion(loader,player,foes,render,paused){
    }
    const action=q?.action||'Idle'
    if(q)t.row=q.row
-   const {ticks,total,map,w,h,rows}=clips[action]
+   else if(actor===player&&t.intent!=null)t.row=t.intent
+   const {ticks,map,w,h,rows}=clips[action]
    t.idle+=dt*.06
-   let tick=q?total*q.elapsed/q.length:t.idle%total,col=0
-   while(col<ticks.length-1&&tick>=ticks[col])tick-=ticks[col++]
+   const col=core.spriteFrame(ticks,action,(q?.elapsed||0)*.06,t.idle/.06,t.at[0],action==='Walk'&&actor===player&&core.continuous())
    const row=rows===1?0:t.row
    if(actor.material.map!==map||actor.userData.frame!==col||actor.userData.row!==row){
     map.offset.set(col/ticks.length,1-(row+1)/rows)
@@ -80,7 +81,7 @@ export async function roadMotion(loader,player,foes,render,paused){
   for(const t of tracks.values()){
    const a=t.actor,at=a===player?a.userData.tile:[a.position.x/24,a.position.z/24]
    if(!at)continue
-   if(!t.at)t.row=a===player?dir*2:facing(player.userData.tile.map((v,i)=>v-at[i]))
+   if(!t.at)t.row=a===player?core.spriteRow(dir):facing(player.userData.tile.map((v,i)=>v-at[i]))
    else if(at.some((v,i)=>v!==t.at[i])){
     const d=at.map((v,i)=>v-t.at[i])
     if(Math.max(...d.map(Math.abs))===1)play(a,'Walk',d)
@@ -93,12 +94,12 @@ export async function roadMotion(loader,player,foes,render,paused){
   }
   advance()
  }
- let timer
- const step=()=>{
-  if(!document.hidden&&!paused()&&advance())render()
-  timer=setTimeout(step,40)
+ function face(d){
+  const t=tracks.get(player)
+  t.intent=t.row=core.spriteRow(d)
+  if(t.queue[0]?.action==='Walk')t.queue[0].row=t.row
+  dirty=true
  }
- timer=setTimeout(step,40)
- window.addEventListener('pagehide',()=>clearTimeout(timer),{once:true})
- return {sync,play}
+ function tick(){if(!document.hidden&&advance())render()}
+ return {sync,play,face,tick}
 }

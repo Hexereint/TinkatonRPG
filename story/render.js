@@ -112,33 +112,28 @@ function illuminate(q, t) {
   glow(q.x, q.y, 200 + 6 * Math.sin(t * 0.003), '#ffba6d46')
   g.restore()
 }
+// Gameplay directions are S W N E SW NW NE SE. PMD sheets start south and turn southeast.
+const spriteRow=d=>[0,6,4,2,7,5,3,1][d]??0
+const actionTicks={Walk:10,Attack:19,Hurt:9}
+function spriteFrame(d,a,dt,t,x,continuous){
+  const total=d.reduce((sum,v)=>sum+v,0)
+  let tick=continuous?(t*.085)%total:a==='Idle'?((t*.06+x*3)%total+total)%total:Math.min(total-.01,dt*total/actionTicks[a])
+  let f=0
+  while(f<d.length-1&&tick>=d[f])tick-=d[f++]
+  return f
+}
 function actor(u, t, delta, collect = false) {
   let a = u.a || 'Idle',
     dt = (t - u.start) * 0.06
-  if (!u.start || dt < 0 || dt > ({ Walk: 10, Attack: 19, Hurt: 9 }[a] || 0))
+  if (!u.start || dt < 0 || dt > (actionTicks[a] || 0))
     a = 'Idle'
   if (u === p && walk) a = 'Walk'
   const [w, h, d] = cast[u.n][a],
     im = frames[u.n + a]
   if (!im.naturalWidth) return
-  let f = 0,
-    total = d.reduce((a, b) => a + b)
-  let v =
-    a === 'Walk' && u === p && walk
-      ? (t * 0.085) % total
-      : a === 'Idle'
-        ? (t * 0.06 + u.x * 3) % total
-        : Math.min(
-            total - 0.01,
-            (dt * total) / { Walk: 10, Attack: 19, Hurt: 9 }[a],
-          )
-  while (v >= d[f] && f < d.length - 1) v -= d[f++]
-  let q = coords(u, delta),
-    x = Math.round(q.x),
-    y = Math.round(q.y),
-    scale = 2
-  // Sprite sheets start at south and advance toward southeast.
-  const row = im.height >= 8 * h ? [0, 6, 4, 2, 7, 5, 3, 1][u.d] : 0
+  const f=spriteFrame(d,a,dt,t,u.x,u===p&&walk)
+  let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
+  const row=im.height>=8*h?spriteRow(u.d):0
   if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt' }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
@@ -749,7 +744,8 @@ const castColors = {
 function draw(t) {
   requestAnimationFrame(draw)
   if (mode === 'title') return morning(t)
-  if (mode==='act' || !s || !maps[s.map]?.naturalWidth) return
+  if (mode==='act') {walkingFrame(t);Adventure.tick(t);return}
+  if (!s || !maps[s.map]?.naturalWidth) return
   walkingFrame(t)
   const W = s.room ? 1152 : (outdoors[s.map]?.width ?? 1472),
     H = s.room ? 648 : (outdoors[s.map]?.height ?? 828)
@@ -864,7 +860,13 @@ function draw(t) {
     text('✦', x + (width * size) / 2, y - (height * size) / 2 + 5)
   }
   const exit = gate()
-  if (
+  if(s.map===3&&s.finish&&!s.room&&p.y<12){
+    for(const [x,label,side] of [[16,'Orchard Road',-1],[22,'Old King’s Road',1]]){
+      const marker=onMap(pos(x,2))
+      text(label,marker.x+side*45,marker.y-30,'#ffdf90',18)
+      text('▲',marker.x,marker.y-4,'#ffdf90',17)
+    }
+  }else if (
     !s.room &&
     (!s.foes.length || s.map === 2) &&
     (s.map === 2 || cam.y < 130)

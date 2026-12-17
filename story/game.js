@@ -259,7 +259,7 @@ function floor(x, y) {
     return x >= 1 && x <= 59 && y >= 9 && y <= 12 && (x < 58 || y === 10)
   if (s.map === 3) {
     if (y >= 33) return y <= 44 && Math.abs(x - 19) <= 2
-    if (y <= 3) return s.finish ? (y===3&&Math.abs(x-19)<=1)||(y===2&&[16,17,18,20,21,22].includes(x)) : y >= 2 && x === 19
+    if (y <= 3) return s.finish ? (y===3&&Math.abs(x-19)<=3)||(y===2&&[16,17,18,20,21,22].includes(x)) : y >= 2 && x === 19
     if (x < 2 || x > 36) return false
     return !villageSolids.some(
       ([l, r, top, bottom]) => x >= l && x <= r && y >= top && y <= bottom,
@@ -562,7 +562,9 @@ function back() {
 }
 const gear = ['None', 'Muscle Band', 'Wise Glasses']
 function inventory(tab = 'party', slot = -1) {
+  if(Adventure.mounted&&!battle())Adventure.capture()
   aim = null
+  const hero=Adventure.roster.find(u=>u.name==='Tinkaton')
   const rows = s.bag
     .map(
       (b) =>
@@ -585,14 +587,19 @@ function inventory(tab = 'party', slot = -1) {
   const bar = (name, v, max, color) =>
     `<div class="bar"><i style="width:${(100 * v) / max}%;background:${color}"></i><span>${name}<span>${v} / ${max}</span></span></div>`
   const portrait = btn(
-    `<img src="story/Tinkatonface.png"><div><b>Tinkaton</b>　Lv. ${s.level}${bar('HP', p.h, p.max, '#b84060')}${bar('MP', s.mp, s.maxMP, '#3877bb')}</div>›`,
+    `<img src="story/Tinkatonface.png"><div><b>Tinkaton</b>　Lv. ${s.level}${bar('HP', hero?.hp??p.h, hero?.max??p.max, '#b84060')}${bar('MP', hero?.mp??s.mp, hero?.capacity??s.maxMP, '#3877bb')}</div>›`,
     "inventory('member')",
     'member',
   )
   let detail = ''
-  if (tab === 'party')
+  if (tab === 'party') {
     detail = `<div class="attributes">ATK ${s.atk}　 DEF ${bonus(0)}　 XP ${s.xp}<br>Crit ${5 + bonus(5)}%　 Crit damage ${150 + bonus(4)}%</div><p class="vacancy">◇　Open party slot</p><p class="vacancy">◇　Open party slot</p><small>Select Tinkaton to manage moves and gear.</small>`
-  else if (tab === 'member') {
+    if(Adventure.mounted){
+      const team=Adventure.roster.filter(u=>u.name!=='Tinkaton')
+      const slots=team.map(u=>'<p>'+u.name+'　HP '+u.hp+'/'+u.max+'　MP '+u.mp+'/'+u.capacity+'</p>').join('')
+      detail=detail.replace(/(<p class="vacancy">.*?<\/p>){2}/,slots)+btn('Party and equipment','Adventure.party()')
+    }
+  } else if (tab === 'member') {
     detail =
       btn('Moves', "inventory('moves')") +
       btn(
@@ -670,7 +677,7 @@ function inventory(tab = 'party', slot = -1) {
     )
   screen(
     'inventory',
-    `<div class="panel satchel"><div class="columns">${bag}<div class="roster"><h2>Party　<small>1 / 3</small></h2>${portrait}${detail}</div></div>${btn('I　Close', 'resume()')}</div>`,
+    `<div class="panel satchel"><div class="columns">${bag}<div class="roster"><h2>Party　<small>${Adventure.roster.length||1} / 3</small></h2>${portrait}${detail}</div></div>${btn('I　Close', 'resume()')}</div>`,
   )
 }
 function assignMove(slot, id) {
@@ -711,6 +718,7 @@ function berry(amount) {
   inventory('berry')
 }
 function pause() {
+  if(Adventure.mounted&&!battle())Adventure.capture()
   aim = null
   screen(
     'pause',
@@ -722,7 +730,7 @@ function pause() {
           ...Adventure.pauseEntries(),
           ['Journal', 'journal'],
           ['Inventory', 'inventory'],
-          ['Hammercraft', 'forge'],
+          ['Hammercraft', 'openHammer'],
           ['Settings', 'prefs'],
           ['Save game', 'manual'],
           ['Export .sav', 'download'],
@@ -772,11 +780,13 @@ function save(anchor = false) {
   persist(slot, data())
 }
 function manual() {
+  if(Adventure.mounted&&!battle())Adventure.capture()
   if (battle()) return toast('Finish the encounter first')
   resume()
   save()
 }
 function download() {
+  if(Adventure.mounted&&!battle())Adventure.capture()
   if (battle()) return toast('Finish the encounter first')
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data())]))
@@ -1160,7 +1170,7 @@ function returnToRoad() {
 }
 function advance() {
   if (s.foes.length && s.map !== 2) return toast('Clear the passage first')
-  if(s.map===3 && s.finish)return Adventure.roads()
+  if(s.map===3 && s.finish)return
   if (s.map === 3)
     return say([
       [
@@ -1495,7 +1505,7 @@ function talk(u = nearby()) {
           '',
           'From somewhere beyond the orchard comes the sound of metal dragging across stone.',
         ],
-        ['', 'Press R outside to travel west to Orchard Road or east to Old King’s Road.'],
+        ['', 'Follow the north fork. The west path leads to Orchard Road, the east to Old King’s Road.'],
       ],
       () => {
         resume()
@@ -1519,7 +1529,7 @@ function talk(u = nearby()) {
   say(lines.map((line, i) => [u.n === 'Swablu' && i === 1 ? '' : u.n, line]))
 }
 const awake = (e) => e.active || dist(e, p) <= (s.map === 2 ? 3 : 6)
-const battle = () => s.foes.some((e) => e.active)
+const battle = () => Adventure.mounted ? Adventure.fighting : s.foes.some((e) => e.active)
 function goal() {
   if (s.room) return 'Speak to ' + houses[s.room].host + ' • Exit south'
   if (s.map === 0)
@@ -1530,7 +1540,7 @@ function goal() {
   if (s.map === 3 && p.y >= 42) return 'Walk south to Clover Road'
   if (s.map === 3)
     return s.finish
-      ? 'R • Travel west or east'
+      ? 'North fork • West to Orchard Road • East to Old King’s Road'
       : s.doctor
         ? 'Find Torkoal north of the clinic'
         : 'Visit the clinic west of the bridge'
@@ -1538,17 +1548,18 @@ function goal() {
     ? 'Clear the way • ' + s.foes.length + ' left'
     : 'Take the north passage'
 }
-function refresh() {
+function refresh(area=null) {
+  if(mode==='act'&&!area)return Adventure.refresh()
   events.classList.toggle('aiming', !!aim)
-  hud.classList.toggle('quiet', s.map === 3)
-  hud.classList.toggle('inside', !!s.room)
+  hud.classList.toggle('quiet', area ? area.safe : s.map === 3)
+  hud.classList.toggle('inside', !area&&!!s.room)
   totals()
   let bar = (n, a, b, c) =>
     `<div class="bar"><i style="width:${(100 * a) / b}%;background-color:${c}"></i><span>${n}<span>${a} / ${b}</span></span></div>`
   const key = (k, t, a, m) =>
     btn('<kbd>' + k + '</kbd>' + t, a, aim === m ? 'active' : '')
-  const passage = door()
-  let note = passage
+  const passage = !area&&door()
+  let note = area ? (aim?'Left click to cast • Right click to cancel':area.note) : passage
     ? 'F　' + (s.room ? 'Leave' : 'Enter ' + houses[passage].name)
     : nearby()
       ? 'F　Talk to ' + nearby().n
@@ -1557,10 +1568,10 @@ function refresh() {
         : s.foes.some((e) => e.warn)
           ? warningHint()
           : ''
-  const markup = `<div class="status"><img src="story/Tinkatonface.png"><div>Tinkaton　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', p.h, p.max, '#cb4960')}${bar('MP', s.mp, s.maxMP, '#377ebb')}</div></div><div class="goal"><b>${houses[s.room]?.name ?? names[s.map]}</b><br>${goal()}</div><div class="skills">${
+  const markup = `<div class="status"><img src="${area&&area.name!=='Tinkaton'?expression(area.name,''):'story/Tinkatonface.png'}"><div>${area?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', area?.hp??p.h, area?.max??p.max, '#cb4960')}${bar('MP', area?.mp??s.mp, area?.capacity??s.maxMP, '#377ebb')}</div></div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="skills">${
     key('I', 'Inventory', 'inventory()') +
-    key('E', 'Hammer', 'forge()') +
-    (s.map !== 3
+    key('E', 'Hammer', 'openHammer()') +
+    ((area ? area.combat : s.map !== 3)
       ? key('Space', 'Attack', 'strike(0)') +
         moves()
           .map((id, i) =>
@@ -1576,7 +1587,7 @@ function refresh() {
           .join('') +
         key('Q', 'Wait', 'waitTurn()')
       : '') +
-    (passage
+    (area ? area.controls(key) : passage
       ? key('F', s.room ? 'Leave' : 'Enter', 'crossDoor()')
       : nearby()
         ? key('F', 'Talk', 'talk()')
@@ -1587,7 +1598,9 @@ function refresh() {
     hud.lastMarkup = markup
   }
 }
+function openHammer(){if(Adventure.fighting)return;if(Adventure.mounted)Adventure.capture();forge()}
 function waitTurn() {
+  if(mode==='act'){stopWalking();return Adventure.wait()}
   aim = null
   endTurn()
 }
@@ -1650,6 +1663,7 @@ function area(u, r) {
 }
 function target(m) {
   stopWalking()
+  if(mode==='act')return Adventure.target(m)
   if ((m === 2 && s.level < 5) || s.map === 3) return
   aim = aim === m ? null : m
   refresh()
@@ -1663,6 +1677,7 @@ function effect(z, c, t = '') {
 }
 function strike(m, sweep=false) {
   stopWalking()
+  if(mode==='act')return Adventure.strike(m)
   if (s.map === 3) return
   let cost = [0, 3, 5][m]
   if (s.mp < cost) return toast('Low MP • Q to wait')
@@ -1852,7 +1867,17 @@ function facing(x, y) {
 function cardinalFacing(x, y) {
   return Math.abs(x) > Math.abs(y) ? (x > 0 ? 3 : 1) : y > 0 ? 0 : 2
 }
+function facePointer(x,y){
+  if(Math.hypot(x,y)<=10)return
+  const d=facing(x/64,y/55)
+  if(mode==='act')Adventure.face(d)
+  else p.d=s.dir=d
+}
 canvas.onpointermove = (e) => {
+  if(mode==='act'){
+    const r=canvas.getBoundingClientRect()
+    return Adventure.point((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+  }
   if (mode !== 'play') return
   let r = canvas.getBoundingClientRect(),
     x = ((e.clientX - r.left) * 1152) / r.width + cam.x - X(p),
@@ -1862,16 +1887,21 @@ canvas.onpointermove = (e) => {
     x = point.x - X(p)
     y = point.y - Y(p)
   }
-  if (Math.hypot(x, y) > 10) p.d = s.dir = facing(x / 64, y / 55)
+  facePointer(x,y)
 }
 canvas.oncontextmenu = (e) => {
   e.preventDefault()
-  if (mode === 'play') {
+  if (mode === 'play'||mode==='act'&&Adventure.ready) {
     aim = null
     refresh()
   }
 }
 canvas.onclick = (e) => {
+  if(mode==='act'&&Adventure.ready){
+    canvas.onpointermove(e)
+    if(aim)return strike(aim)
+    return Adventure.click()
+  }
   if (mode === 'play') {
     canvas.onpointermove(e)
     if (aim) return strike(aim)
@@ -1909,7 +1939,7 @@ function step() {
   clearTimeout(pending)
   pending = null
   const d = heading()
-  if (d !== null && mode === 'play') travel(d, performance.now())
+  if (d !== null && (mode === 'play'||Adventure.ready)) travel(d, performance.now())
 }
 function stopWalking() {
   clearTimeout(pending)
@@ -1918,6 +1948,12 @@ function stopWalking() {
   walk = null
 }
 function travel(d, time) {
+  if(Adventure.ready){
+    const moved=Adventure.move(d)
+    if(!moved||!Adventure.ready||battle())return stopWalking()
+    walk={time}
+    return
+  }
   const from = pos(X(p), Y(p)),
     room = s.room,
     map = s.map
@@ -1933,20 +1969,20 @@ function travel(d, time) {
   walk = { from, time }
 }
 function walkingFrame(t) {
-  if (!walk || mode !== 'play') return
+  if (!walk || mode !== 'play'&&!Adventure.ready) return
   if (battle()) {
     stopWalking()
     return
   }
   if (t >= walk.time + stride) {
     if (heading() === null) {
-      motion.set(p, pos(X(p), Y(p)))
+      if(mode==='play')motion.set(p, pos(X(p), Y(p)))
       walk = null
       return
     }
     travel(heading(), Math.max(walk.time + stride, t - stride + 1))
   }
-  if (walk) {
+  if (walk && mode==='play') {
     const k = Math.max(0, (t - walk.time) / stride)
     motion.set(
       p,
@@ -1987,7 +2023,7 @@ window.onkeydown = (e) => {
     return
   }
 
-  if (mode !== 'play') {
+  if (mode !== 'play'&&!Adventure.ready) {
     if (mode === 'pause' && ['arrowup', 'arrowdown', 'w', 's'].includes(k)) {
       const set = [...overlay.querySelectorAll('button')]
       const d = k === 'w' || k === 'arrowup' ? -1 : 1
@@ -2005,12 +2041,14 @@ window.onkeydown = (e) => {
     else if (ok && e.target.tagName === 'BUTTON') e.target.click()
     return
   }
-  if(k==='r' && s.map===3 && s.finish && !s.room)return Adventure.roads()
+  
   if (k === 'escape') {
     pause()
   } else if (k === 'i') inventory()
-  else if (k === 'e') forge()
-  else if ((k === 'f' || k === 'enter') && door()) crossDoor()
+  else if (k === 'e') openHammer()
+  else if (Adventure.ready && (k==='f'||k==='enter'&&!aim)) Adventure.interact()
+  else if (Adventure.ready && k==='shift') Adventure.team()
+  else if (!Adventure.ready&&(k === 'f' || k === 'enter') && door()) crossDoor()
   else if (k === 'f' || (k === 'enter' && nearby() && !aim)) talk()
   else if (k === 'q') waitTurn()
   else if (k === ' ') strike(0)
