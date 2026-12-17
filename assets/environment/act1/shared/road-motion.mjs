@@ -88,7 +88,8 @@ export async function roadMotion(loader,player,foes,render,core){
     else t.queue.length=0
    }
    if(!t.at||at.some((v,i)=>v!==t.at[i])){
-    t.delta=at.map((v,i)=>v-(t.xy?.[i]??v))
+    // Bound visual lag during held input to the current logical stride.
+    t.delta=at.map((v,i)=>Math.max(-1,Math.min(1,v-(t.xy?.[i]??v))))
     t.at=[...at]
    }
   }

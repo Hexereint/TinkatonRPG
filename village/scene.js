@@ -247,12 +247,12 @@ house(47, 201, 158, 292, 240, -15)
 house(438, 211, 151, 291, 241, -14)
 house(60, 312, 138, 425, 357, -7)
 house(446, 315, 137, 425, 360, -7)
-for (const x of [55, 440]) {
+for (const x of [-95, 553]) {
   const i = scene.children.length
   house(54, 34, 180, 181, 98, -3)
   solids.pop()
   for (const o of scene.children.slice(i)) {
-    o.position.z -= 226
+    o.position.z -= 319
     o.position.x += x - 54
   }
 }
@@ -348,24 +348,88 @@ for (let i = 0; i < 110; i++)
     74 + random() * 110,
   )
 for (let i = 0; i < 42; i++)
-  tree(random() * 850 - 80, -94 - random() * 90, 120 + random() * 100)
-// Cloverbridge north fork. Tile centers follow worldPoint, with an approach
-// from row 9 and a visible continuation past both row-2 transitions.
-for(const side of [-1,1]){
- const clay=grain(0xe5ba7a,2,5,.48)
- const verge=new T.MeshStandardMaterial({color:side<0?0x814733:0x464160})
- const lane=(x,z,width,length,angle)=>{
-  box(x,.36,z,width+5,.7,length,verge).rotation.y=angle
-  box(x,.75,z,width,.4,length,clay).rotation.y=angle
- }
- if(side<0)lane(320,160,27,75,0)
- lane(320+side*24.62,91.44,24,104,-side*.555)
- lane(320+side*49.23,25,24,58,0)
- const post=320+side*35
- box(post,10,45,3,20,3,bark)
- box(post,20,45,21,8,3,timber)
- for(let i=-3;i<=3;i++)box(post+side*(8-Math.abs(i)*2),20+i,47,3,1,1,verge)
+  tree(random() * 850 - 80, -327 - random() * 92, 120 + random() * 100)
+// The original plaza ends at z=0. Build a second terrace north of it.
+const townSeed=seed
+const turf=grain(0x748748,13,15,.56)
+const gravel=grain(0xbe9462,5,5,.45)
+const dust=surface(256,256)
+dust.fillStyle='#d9b283'
+dust.fillRect(0,0,256,256)
+for(let i=0;i<4800;i++){
+ const a=random()*256,b=random()*256,k=1+random()*4
+ dust.fillStyle=i%3?'#81482c37':'#ffeebc55'
+ dust.fillRect(a,b,k*1.2,k*.72)
+ if(i%8===0){dust.fillStyle='#ffda994f';dust.fillRect(a,b-1,k,1)}
 }
+const soil=tex(dust)
+soil.wrapS=soil.wrapT=T.RepeatWrapping
+soil.repeat.set(4,4)
+gravel.color.setHex(0xf4e7d9)
+gravel.map=gravel.bumpMap=soil
+const edging=grain(0x786748,4,17,.8)
+box(320,-10,-325,980,20,650,turf)
+const northX=(side,row)=>320+side*64/3.9*Math.max(0,Math.min(10,4-row))
+const northZ=row=>12.24+19.8*row
+function ribbon(side,margin,h,material){
+ const pts=[],uv=[],indices=[]
+ for(let i=0;i<=160;i++){
+  const row=10-i/4
+  const x=northX(side,row)+(row< -7?side*3*(-7-row):0)
+  const z=northZ(row)
+  const radius=margin+(row>4?39:row< -6?38:43)+Math.sin(i*.47)*1.4
+  for(const j of [-1,1]){
+   pts.push(x+j*radius,h,z)
+   uv.push((x+j*radius)/640,z/670)
+  }
+  const k=2*i
+  if(i)indices.push(k-2,k-1,k,k,k-1,k+1)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const m=new T.Mesh(geo,material);m.receiveShadow=true;scene.add(m)
+}
+const stones=[],flowers=[]
+for(const side of [-1,1]){
+ ribbon(side,4,.15,edging)
+ ribbon(side,0,.32,gravel)
+ for(let i=0;i<175;i++){
+  const row=9-random()*24,x=northX(side,row)+(row< -7?side*3*(-7-row):0)
+  const dx=(random()-.5)*73
+  stones.push([x+dx,.36,northZ(row),1+random()*3,.28,1.3+random()*1.8,[0xa47e56,0xcca676,0xd7ba8c,0x947654][i%4]])
+ }
+ for(let i=0;i<24;i++){
+  const z=-i*11+62,x=northX(side,(z-12.24)/19.8)+side*(54+random()*7+Math.max(0,-z-126)*.16)
+  stones.push([x,2,z,8+random()*5,4+random()*7,9,side<0?0x817956:0x596064])
+  for(let k=0;k<5;k++)flowers.push([x+random()*10,6+random()*5,z+random()*9,3,5,3,k?0x708436:side<0?0xf6c360:0x9992bd])
+ }
+ for(let i=0;i<5;i++){
+  const x=320+side*(75+i*10),z=-85-i*30
+  tree(x,z,47+random()*20,side<0)
+ }
+ for(let i=0;i<4;i++)tree(320+side*(263+i*14),-154-i*27,62+i*8,side<0)
+}
+// Raised central garden physically divides the two walks.
+box(320,2,-207,212,4,184,turf)
+for(let i=0;i<12;i++){
+ const z=38-i*15,span=Math.min(112,7+i*12)
+ box(320,2.5,z,span*2,5,16,turf)
+ for(const side of [-1,1]){
+  stones.push([320+side*span,3,z,8,7,12,0x7b7254])
+  for(let k=0;k<9;k++)flowers.push([320+side*random()*span,6+random()*4,z+random()*13,4,4,5,k%4?0x728d38:0xf3b54c])
+ }
+}
+for(let i=0;i<8;i++)tree(320+Math.sin(i*2.31)*48,-58-i*32,53+random()*36,i%2===0)
+for(let i=0;i<240;i++){
+ const z=-215+random()*230
+ const span=Math.min(92,(35-z)*.71)
+ flowers.push([320+span*(2*random()-1),6,z,2+random()*3,3+random()*3,3,[0x65782b,0x738a29,0x809339,0xd1904e][i%4]])
+}
+batch(new T.IcosahedronGeometry(1),stones)
+batch(new T.IcosahedronGeometry(0),flowers)
+seed=townSeed
 box(495, 0, 119, 202, 2, 239, grass)
 for (let i = 0; i < 4; i++)
   for (let j = 0; j < 3; j++)
@@ -1107,10 +1171,20 @@ const finish = new T.ShaderMaterial({
 })
 const passQuad = new T.Mesh(new T.PlaneGeometry(2, 2), finish)
 screen.add(passQuad)
+// Keep F8 in the top game session across same-origin campaign fields.
+const gameHost=integrated&&new URLSearchParams(location.search).get('campaign')==='1'?parent:window
+const graphics=gameHost.tinkatonGraphics??={level:2,pinned:false}
+export function qualityLevel(cycle=false){
+ if(cycle){graphics.level=(graphics.level+1)%3;graphics.pinned=true}
+ document.body.dataset.lighting=['Base','Soft','Full'][graphics.level]
+ return graphics.level
+}
+let applied=-1
 function resizeView() {
+  applied=graphics.level
   const w = integrated ? 1152 : innerWidth,
     h = integrated ? 648 : innerHeight,
-    r = integrated ? 1 : Math.min(1.5, 1600 / w, devicePixelRatio)
+    r = integrated ? [5/9,.75,1][applied] : Math.min(1.5, 1600 / w, devicePixelRatio)
   renderer.setPixelRatio(r)
   renderer.setSize(w, h, !integrated)
   buffer.setSize(Math.round(w * r), Math.round(h * r))
@@ -1188,6 +1262,7 @@ export function reviewFrame(world, view, depth) {
 }
 export { renderer }
 function composite(world = scene, view = camera) {
+  if(integrated&&applied!==graphics.level)resizeView()
   if (world === scene) reflectBank()
   renderer.setRenderTarget(buffer)
   renderer.render(world, view)
@@ -1496,11 +1571,10 @@ function buildRoad(image, light) {
   return world
 }
 
-let earlyQuality=2
+if(integrated)qualityLevel()
 if(integrated)window.addEventListener('keyup',e=>{
  if(e.key==='F8'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('#journey iframe')){
-  earlyQuality=(earlyQuality+1)%3
-  document.body.dataset.lighting=['Base','Soft','Full'][earlyQuality]
+  qualityLevel(true)
  }
 })
 function earlyLighting(world,key){
@@ -1888,7 +1962,7 @@ function renderGame(
   )
   bright.uniforms.threshold.value = road ? roadLook.bloom : 0.85
   const rig=scene.userData.daylight??earlyLighting(scene,key)
-  rig.quality=earlyQuality;rig.seconds=motionAllowed?t*.001:0;rig.combat=fighting||tilt>.25
+  rig.quality=graphics.level;rig.seconds=motionAllowed?t*.001:0;rig.combat=fighting||tilt>.25
   bright.uniforms.threshold.value=scene.userData.bloomThreshold
   scene.userData.tick?.(t, footPos, tilt)
   scene.fog.near = distance + 85

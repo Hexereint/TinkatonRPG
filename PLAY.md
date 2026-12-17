@@ -1,12 +1,13 @@
 # Tinkaton • Fragments of Memory
 
-See [Core game engine](CORE-GAME-ENGINE.md) for shared prologue controls, animation, HUD, saves, map exits and acceptance checks.
+See [Core game engine](CORE-GAME-ENGINE.md) for the shared prologue controls, animation, HUD, saves, map exits and acceptance checks.
+
 
 Extract the archive and run `python3 -m http.server 8000` in the extracted folder. Open http://localhost:8000/ in a WebGL 2 desktop browser. Keep the same browser and address to retain local saves. Opening the HTML directly can prevent the Three.js module from loading and leave the game in its older Canvas view.
 
 The camera follows the player and rises from 45° to 72° during combat. In Cloverbridge, foreground buildings open a circular view around the player. The separate /village/ study is for free walking only.
 
-After Torkoal, follow the north fork in Cloverbridge: west to Orchard Road, or east toward the castle with Pelipper’s letter. Walk onto marked exits after clearing encounters. Use F for deliberate interactions such as conversations and boarding.
+After Torkoal, walk through the north fork in Cloverbridge. Take the west path to Orchard Road or the east path toward the castle. Follow the path across the boundary after clearing encounters. Use F for conversations and boarding.
 
 ## Controls
 
@@ -26,8 +27,10 @@ See story/credits.txt and story/license.md for sprite attribution and terms. Thi
 
 ## Party and Journal
 
-Press Esc and select Journal to review objectives and tutorials. Press I to inspect the party and assign learned moves to keys 1–4.
+Press Esc and select Journal to review objectives and tutorials. Press I and select Tinkaton to assign learned moves to keys 1–4. Choosing an occupied key swaps the two assignments. Tinkaton is the only recruit in this chapter.
+
+The orchard and Act 2 unlocks are beyond this chapter. After completing the prologue with Torkoal, choose Try demo equipment on Tinkaton’s page for a Muscle Band (+3 ATK), Wise Glasses (+5 maximum MP), and three Oran Berries. Equip one item at a time. Pack berries before using them. Each restores 10 HP without spending a turn.
 
 ## Rendering
 
-Campaign 02.11 uses the [approved HD-2D lighting benchmark](LIGHTING.md) across the prologue and Act 1. F8 cycles Full, Base and Soft; try Soft or Base if Full runs slowly. Three.js is bundled and the game needs no external asset service.
+Edit roadLook in village/scene.js to tune Clover Road. Motion-reduction preferences freeze the wind, cloud lighting and waterfall animation. Three.js and its license ship in village/ and the game requires no external asset service.
