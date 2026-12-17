@@ -1,0 +1,83 @@
+// A turn is the warning displayed before one committed player action.
+export const moves={
+ Bisharp:{'Psycho Cut':[4,22],Slash:[3,27],'Crosscut Command':[7,12],Guillotine:[9,45]},
+ Swampert:{'Muddy Water':[6,12],'Mud Bomb':[3,0],'Rock Slide':[4,15], // provisional CD
+ 'Hammer Arm':[4,24],'Reckless Charge':[9,29]},
+ Dhelmise:{'Anchor Shot':[7,15],'Iron Head':[5,20],'Power Whip':[3,18],'Brutal Swing':[7,28]}
+}
+const add=([x,y],[a,b],i=1)=>[x+a*i,y+b*i]
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+const offsets=[-1,0,1]
+export const tint=(w,t)=>w.due-t>=2?0xffdc23:w.due>t?0xff8617:0xf22537
+export function pattern(name,{body,target,guards=[],floor,empty=floor,random=Math.random},pass=1){
+ const [x,y]=body[0],dx=target[0]-x,dy=target[1]-y
+ const f=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)||1]
+ const side=[-f[1],f[0]],dot=p=>p[0]*f[0]+p[1]*f[1]
+ const face=body.filter(p=>dot(p)===Math.max(...body.map(dot)))
+ const row=(i,lanes=offsets)=>lanes.map(j=>add(add(face[0],f,i),side,j))
+ const valid=p=>floor(p)&&!body.some(q=>same(q,p))
+ const rows=[1,2,3,4].map(i=>row(i).filter(valid))
+ let cells=[],lanes=[]
+ switch(name){
+ case 'Psycho Cut':cells=[1,2,3,4].map(i=>add(face[0],f,i));break
+ case 'Slash':cells=row(1,[-1,1]);break
+ case 'Guillotine':cells=row(1,[0]);break
+ case 'Crosscut Command':
+  for(const g of guards){
+   const dir=g.post.map(n=>Math.sign(n)*(pass===1?-1:1))
+   const line=[-3,-2,-1,0,1,2].map(i=>add(target,dir,i))
+   // Stop at the first obstruction on either side of the snapshot.
+   let lo=3,hi=3
+   if(!valid(target))continue
+   while(lo>0&&valid(line[lo-1]))lo--
+   while(hi<5&&valid(line[hi+1]))hi++
+   lanes.push({key:g.key,dir,cells:line.slice(lo,hi+1)})
+  }
+  cells=lanes.flatMap(l=>l.cells);break
+ case 'Muddy Water':cells=rows[pass-1];break
+ case 'Mud Bomb':{
+  const pool=offsets.flatMap(a=>offsets.map(b=>add(target,[a,b]))).filter(p=>!same(p,target)&&valid(p)&&empty(p))
+  while(pool.length&&cells.length<4)cells.push(...pool.splice(Math.floor(random()*pool.length),1))
+  break
+ }
+ case 'Rock Slide':cells=[target,...[[1,0],[-1,0],[0,1],[0,-1]].map(v=>add(target,v))];break
+ case 'Hammer Arm':cells=rows.slice(0,2).flat();break
+ case 'Reckless Charge':cells=rows.flat();break
+ case 'Anchor Shot':cells=row(4).concat(row(3,[-2,2]));break
+ case 'Brutal Swing':
+  cells=body.flatMap(p=>offsets.flatMap(a=>offsets.map(b=>add(p,[a,b]))));break
+ case 'Iron Head':cells=face.map(p=>add(p,f));break
+ case 'Power Whip':cells=[1,2,3,4,5].flatMap(i=>row(i,[-1,1]));break
+ }
+ return {name,pass,lanes,forward:f,move:name==='Reckless Charge'?4:0,
+  cells:[...new Map(cells.filter(valid).map(p=>[String(p),p])).values()]}
+}
+export function schedule(clock,kind,t,ctx){
+ if(clock.turn===t)return clock.warning
+ clock.turn=t
+ const last=clock.warning,table=moves[kind],used=clock.used??={}
+ if(last?.due>=t)return last
+ const ready=n=>used[n]==null||t>=used[n]+table[n][0]
+ function select(w,delay=0){
+  return clock.warning={...w,due:t+delay,damage:table[w.name][1]}
+ }
+ if(last?.name==='Muddy Water'&&last.pass<4){
+  const w=pattern(last.name,clock.wave,last.pass+1)
+  if(w.cells.length)return select(w)
+ }
+ if(last?.name==='Crosscut Command'&&last.pass===1&&ctx.guards.length){
+  const w=pattern(last.name,ctx,2)
+  if(w.cells.length)return select(w)
+ }
+ const candidates=Object.keys(table).filter(n=>n!=='Brutal Swing'&&ready(n))
+ candidates.sort((a,b)=>(used[a]??-1)-(used[b]??-1))
+ if(last?.name==='Anchor Shot'&&ready('Brutal Swing'))candidates.unshift('Brutal Swing')
+ for(const name of candidates){
+  const w=pattern(name,ctx)
+  if(!w.cells.length)continue
+  if(name==='Muddy Water')clock.wave={...ctx,target:[...ctx.target]}
+  used[name]=t
+  return select(w,name==='Reckless Charge'?2:0)
+ }
+ return clock.warning=null
+}

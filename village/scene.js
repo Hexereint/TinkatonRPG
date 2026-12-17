@@ -797,14 +797,15 @@ const obstacles = scene.children.filter(
 const ray = new T.Raycaster(),
   sample = new T.Vector3()
 // Only cut surfaces closer than the player. Keep ground, actors and shadows intact.
-for (const mat of new Set(obstacles.map((o) => o.material))) {
+for (const mat of new Set(obstacles.map((o) => o.material))) installReveal(mat,cutCenter,radius)
+export function installReveal(mat,cutCenter,radius,instanced=false){
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { cutCenter, radius })
     shader.vertexShader =
       'varying vec3 worldPos;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nworldPos=(modelMatrix*vec4(transformed,1.)).xyz;',
+        instanced?'#include <project_vertex>\nworldPos=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;':'#include <project_vertex>\nworldPos=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     shader.fragmentShader =
       'varying vec3 worldPos; uniform mat4 projectionMatrix; uniform vec3 cutCenter; uniform float radius;\n' +
@@ -812,7 +813,7 @@ for (const mat of new Set(obstacles.map((o) => o.material))) {
         '#include <clipping_planes_fragment>',
         `
     #include <clipping_planes_fragment>
-    if(worldPos.y>0.5 && worldPos.z>cutCenter.z-45. && radius>0.){
+    if(worldPos.y>0.5 && ${instanced?'worldPos.z>cutCenter.z && (viewMatrix*vec4(worldPos,1.)).z>(viewMatrix*vec4(cutCenter,1.)).z':'worldPos.z>cutCenter.z-45.'} && radius>0.){
       vec4 center=projectionMatrix*viewMatrix*vec4(cutCenter,1.);
       vec4 pt=projectionMatrix*viewMatrix*vec4(worldPos,1.);
       vec2 offset=(pt.xy/pt.w-center.xy/center.w)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);

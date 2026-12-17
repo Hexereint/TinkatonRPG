@@ -1,6 +1,6 @@
 import * as T from '../../../../village/three.module.min.js'
 // Scenery only. Both walkable maps and their boundary cells remain authoritative.
-export function forestLink(id,prop,floor,thaw){
+export function forestLink(id,prop,floor,thaw,detailedFir=null){
  const west=id==='market',sign=west?-1:1,edge=west?660:300
  let seed=1357
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -36,6 +36,12 @@ export function forestLink(id,prop,floor,thaw){
   const t=14+rand()*370,x=X(t),side=i%2?1:-1
   const z=center(t)+side*(side===1?111:78)+side*rand()*237
   const h=(side===1?49:69)+rand()*57,w=h*.52
+  if(detailedFir){
+   // Leave the path lane clear and keep the distant bank as forest.
+   if(i%3!==1)detailedFir(x,z,h/100)
+   for(let k=0;k<2;k++)rand()
+   continue
+  }
   prop('pole',x,0,z,8,h*.76,8,0x493830)
   for(let k=0;k<5;k++){
    const size=w*(1-k*.15),y=h*(.16+k*.15)

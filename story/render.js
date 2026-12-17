@@ -122,18 +122,56 @@ function spriteFrame(d,a,dt,t,x,continuous){
   while(f<d.length-1&&tick>=d[f])tick-=d[f++]
   return f
 }
+// Rendering-only state. Dead units leave the turn and collision lists at once.
+let coreTracks=new WeakMap()
+const departing=new Set()
+function clearCoreArt(){coreTracks=new WeakMap();departing.clear()}
+function queueCoreArt(u,key){
+ const clips=combatArt.moves(u.n,key).map(k=>combatArt.request(u.n,k)).filter(Boolean)
+ if(!clips.length)return
+ const q=coreTracks.get(u)||[]
+ if(key==='KO'){q.length=0;if(u!==p)departing.add(u)}
+ else if(q.some(c=>c.ko))return
+ const steps=clips.map(c=>({c,ko:key==='KO',dir:u.d,age:0,last:null}))
+ if(key==='Hurt')q.unshift(...steps)
+ else q.push(...steps)
+ if(q.length>5)q.length=5
+ coreTracks.set(u,q)
+}
+function sampleCoreArt(u,t){
+ const q=coreTracks.get(u)
+ while(q?.length){
+  const part=q[0],{c}=part,ms=combatArt.duration(c.key)
+  if(!c.im.complete)return null
+  if(!c.im.naturalWidth){q.shift();continue}
+  if(part.last!=null)part.age+=Math.min(ms*.46,Math.max(0,t-part.last))
+  part.last=t
+  if(part.age>=ms){q.shift();continue}
+  return {c,dir:part.dir,col:combatArt.frame(c.ticks,part.age/ms)}
+ }
+ return null
+}
 function actor(u, t, delta, collect = false) {
   let a = u.a || 'Idle',
     dt = (t - u.start) * 0.06
   if (!u.start || dt < 0 || dt > (actionTicks[a] || 0))
     a = 'Idle'
   if (u === p && walk) a = 'Walk'
-  const [w, h, d] = cast[u.n][a],
+  const native=sampleCoreArt(u,t)
+  if(!native&&departing.has(u)){
+   if(!coreTracks.get(u)?.length)departing.delete(u)
+   return
+  }
+  let [w, h, d] = cast[u.n][a],
     im = frames[u.n + a]
+  if(native){
+   const c=native.c
+   im=c.im;w=c.w;h=c.h;a=c.key
+  }
   if (!im.naturalWidth) return
-  const f=spriteFrame(d,a,dt,t,u.x,u===p&&walk)
+  const f=native?native.col:spriteFrame(d,a,dt,t,u.x,u===p&&walk)
   let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
-  const row=im.height>=8*h?spriteRow(u.d):0
+  const row=im.height>=8*h?spriteRow(native?.dir??u.d):0
   if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt' }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
@@ -784,7 +822,7 @@ function draw(t) {
       g.restore()
       return
     }
-    actors = [p, ...s.foes, ...residents()]
+    actors = [p, ...s.foes, ...residents(), ...departing]
       .map((u) => actor(u, t, delta, true))
       .filter(Boolean)
     view3d.renderGame(
@@ -885,11 +923,12 @@ function draw(t) {
     tile(p, '#fff0a21c', '#ffe89586')
   if (view3d) {
     for (const a of actors) {
+      if(departing.has(a.u))continue
       const pt = view3d.project(a.x, a.y)
       actorLabel(a.u, pt.x, pt.y - (a.u === p ? 10 : 18))
     }
   } else
-    [p, ...s.foes, ...residents()]
+    [p, ...s.foes, ...residents(), ...departing]
       .sort((a, b) => a.y - b.y)
       .forEach((u) => actor(u, t, delta))
   if (s.map === 3 && !s.room) {

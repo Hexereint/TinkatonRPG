@@ -913,6 +913,7 @@ function importFile(i) {
   input.click()
 }
 function bind(state) {
+  clearCoreArt()
   if (state.map === 3 && state.villageVersion === 2) {
     if (state.p.y >= 31) state.p.y++
     state.villageVersion = 3
@@ -1115,6 +1116,7 @@ function next() {
   tone(520, 0.07)
 }
 function enter(m) {
+  clearCoreArt()
   motion.delete(p)
   delete s.room
   s.map = m
@@ -1618,6 +1620,7 @@ function move(d) {
     y = p.y + b,
     z = pos(x, y)
   if (door() && d === (s.room ? 0 : 2)) return crossDoor()
+  if(a&&b&&s.map===3&&residents().some(r=>same(r,pos(p.x,y))||same(r,pos(x,p.y))))return refresh()
   if (a && b && !clear(p, z)) return refresh()
   if(s.map===3&&!s.room&&s.finish&&y===-7&&floor(x,y))return Adventure.branch(x>19)
   if (same(z, gate())&&!(s.map===3&&s.finish)) return advance()
@@ -1675,8 +1678,9 @@ function target(m) {
   refresh()
 }
 function animate(u, a) {
-  u.a = a
+  u.a = a==='Move'?'Attack':a==='KO'?'Hurt':a
   u.start = performance.now()
+  if(a!=='Walk')queueCoreArt(u,a)
 }
 function effect(z, c, t = '') {
   fx.push({ ...pos(z.x, z.y), c, t, time: performance.now() })
@@ -1689,7 +1693,7 @@ function strike(m, sweep=false) {
   if (s.mp < cost) return toast('Low MP • Q to wait')
   s.mp -= cost
   aim = null
-  animate(p, 'Attack')
+  animate(p, m?'Move':'Attack')
   tone(108, 0.3, 0.12)
   let cells = targets(m)
   cells.forEach((z) => effect(z, m === 2 ? '#de93ff' : '#ffe1a0'))
@@ -1701,7 +1705,7 @@ function strike(m, sweep=false) {
       )
       e.h -= sweep ? e.h : hit
       e.active = true
-      animate(e, 'Hurt')
+      animate(e, e.h<=0?'KO':'Hurt')
       effect(e, '#fff3a7', (crit ? '★ ' : '') + hit)
       if (e.h <= 0) {
         const xp =
@@ -1817,7 +1821,7 @@ function enemyTurn(e) {
   // Wind-up and release both consume a turn. Never retarget after committing.
   if (e.warn) {
     if (--e.remaining > 0) return 0
-    animate(e, 'Attack')
+    animate(e, e.melee?'Attack':'Move')
     tone(e.melee ? 122 : 78, 0.2)
     const hit = e.warn.some((z) => same(z, p))
     const damage = e.melee ? attacks.normal : attacks.skill
@@ -1854,7 +1858,7 @@ function endTurn() {
       if(!Adventure.immune)p.h -= hit
       if (hit) {
         effect(p, '#ff9393', '−' + hit)
-        animate(p, 'Hurt')
+        if(!Adventure.immune)animate(p,p.h<=0?'KO':'Hurt')
       } else effect(p, '#b6e5ff', 'Blocked')
     }
   }
@@ -1953,11 +1957,16 @@ function stopWalking() {
   held.clear()
   walk = null
 }
+function townStride(d){
+  const town=mode==='play'?s.map===3&&!s.room:['market','mill'].includes(s.act?.area)
+  return town&&d>=4&&!battle()?stride*Math.SQRT2:stride
+}
 function travel(d, time) {
+  const duration=townStride(d)
   if(Adventure.ready){
     const moved=Adventure.move(d)
     if(!moved||!Adventure.ready||battle())return stopWalking()
-    walk={time}
+    walk={time,duration}
     return
   }
   const from = pos(X(p), Y(p)),
@@ -1972,7 +1981,7 @@ function travel(d, time) {
     walk = null
     return
   }
-  walk = { from, time }
+  walk = { from, time, duration }
 }
 function walkingFrame(t) {
   if (!walk || mode !== 'play'&&!Adventure.ready) return
@@ -1980,16 +1989,16 @@ function walkingFrame(t) {
     stopWalking()
     return
   }
-  if (t >= walk.time + stride) {
+  if (t >= walk.time + walk.duration) {
     if (heading() === null) {
       if(mode==='play')motion.set(p, pos(X(p), Y(p)))
       walk = null
       return
     }
-    travel(heading(), Math.max(walk.time + stride, t - stride + 1))
+    travel(heading(), Math.max(walk.time + walk.duration, t - walk.duration + 1))
   }
   if (walk && mode==='play') {
-    const k = Math.max(0, (t - walk.time) / stride)
+    const k = Math.max(0, (t - walk.time) / walk.duration)
     motion.set(
       p,
       pos(

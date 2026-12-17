@@ -1,10 +1,13 @@
+import * as bossTurns from './boss-turns.mjs'
 import {lightMap} from '../../../../village/act-light.mjs'
 import {resident} from './resident.mjs'
 import {forestLink} from './forest-link.mjs'
 import {plant} from '../greenware/trees.mjs'
+import {plantTrailFirs} from './trail-fir.mjs'
+import {paintThaw,addDrizzle,addOvercast} from './arena-weather.mjs'
 import {winter,channel} from './orchard-weather.mjs'
 let irrigation
-const orchardTrees=[]
+const orchardTrees=[],trailFirs=[]
 import {makeFinale} from './finale.mjs'
 import * as T from '../../../../village/three.module.min.js'
 import { palaceArchitecture, palaceStone, palaceLight, palaceGround } from '../palace/architecture.mjs'
@@ -12,7 +15,7 @@ import { bakePalaceIrradiance, updatePracticalFlicker } from '../palace/indirect
 import { hammerRoad } from '../palace/hammer-road.mjs'
 import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
 import { willowbankLight, willowbankBoard, setupWillowbank } from '../willowbank/willowbank.mjs'
-import { renderer, reviewFrame, qualityLevel } from '../../../../village/scene.js'
+import { installReveal, renderer, reviewFrame, qualityLevel } from '../../../../village/scene.js'
 const asset = path => new URL(path, import.meta.url)
 const main = document.querySelector('main')
 renderer.domElement.style.pointerEvents = 'auto'
@@ -127,6 +130,13 @@ const box=(...args)=>prop('box',...args)
 const wood=0x674733,stone=cold?0x646775:0x89715b
 function tree(x,z,s){
  if(id==='market'){orchardTrees.push([x,z,s]);return}
+ if(id==='orchard'){
+  // Keep the exact scenery random stream so unrelated props don't move.
+  for(let i=0;i<70;i++)random()
+  orchardTrees.push([x,z,s*1.20])
+  return
+ }
+ if(id==='pine'){trailFirs.push([x,z,s]);return}
  prop('pole',x,0,z,10*s,58*s,10*s,wood)
  const fir=tile==='frost'
  for(let j=0;j<5;j++){
@@ -160,6 +170,7 @@ import {generate} from './layout.mjs'
 const network=variants[0]==='17'?generate(seed,id):null
 // Non-walkable road scenery. Keep the collision field and procedural RNG intact.
 function continuation(x,z){
+ if(id==='orchard')return z>6&&Math.abs(x-7-Math.round((z-6)*.35))<=1
  if(id!=='king'||Math.abs(x)<=12)return false
  const i=Math.abs(x)-12
  return Math.abs(z-Math.round(Math.sign(x)*Math.sin(i*.23)*1.5))<=1
@@ -245,6 +256,10 @@ function villageFloor(x,z){
  return !groves.some(([u,v])=>Math.abs(x-u)<=1 && Math.abs(z-v)<=1)
 }
 function path(x,z){
+ if(id==='orchard'){
+  // Keep the old east approach as a walkable spur for existing save positions.
+  if(x>=5&&x<=9&&z>=0&&z<=4||Math.abs(x-7)<=1&&z>=5&&z<=6)return true
+ }
  if(network)return network.has(x+','+z)
  const a=Math.abs(x),b=Math.abs(z)
  if(id==='dig')return a<9&&b<=3||a<=1&&z<0&&(z>=-4||state==='cleared')
@@ -380,9 +395,42 @@ if(village){
   if(verge&&i%7===0){ctx.fillStyle='#c6b4928c';ctx.fillRect(px,py-2,2,2)}
  }
  winter(ctx,prop,scene,params.get('irrigation')==='restored')
- const texture=new T.CanvasTexture(field)
+ // Extend both entrances on the same plane so a gateway never
+ // exposes the edge of the painted town. Collision stays on the authored grid.
+ const apron=document.createElement('canvas'),west=620,east=1000
+ const thawed=params.get('irrigation')==='restored'
+ apron.width=west+2200+east;apron.height=2200
+ const brush=apron.getContext('2d')
+ brush.drawImage(field,west,0)
+ let grain=7293
+ const roll=()=>((grain=grain*16807%2147483647)/2147483647)
+ const curve=(u,side)=>(side===1?-.23:.12)*u+26*Math.sin(u*.012)
+ for(const side of [-1,1]){
+  const length=side===1?east:west
+  const cold=side===-1&&!thawed
+  const seam=west+(side===1?2200:0)
+  for(let u=0;u<length;u+=2){
+   const bend=curve(u,side),dest=side===1?seam+u:seam-u-2
+   brush.drawImage(field,side===1?2198-u%120:u%120,0,2,2200,dest,0,2,2200)
+   for(let v=0;v<2200;v+=3){
+    const d=Math.abs(v-1100-bend),w=92-43*u/length+10*Math.sin(v*.06+u*.034)+roll()*16
+    brush.globalAlpha=Math.min(1,u/(68+22*Math.sin(v*.011)))*(.63+roll()*.28)
+    brush.fillStyle=d<w?(cold?(roll()<.5?'#b3bfb5':'#8caaa1'):(roll()<.5?'#cc975d':'#bf8749')):
+     cold?(roll()<.55?'#668177':'#8ba19a'):(roll()<.55?'#607435':'#758237')
+    brush.fillRect(dest,v,2,3)
+   }
+   brush.globalAlpha=1
+  }
+  for(let i=0;i<(side===1?96:68);i++){
+   const t=roll()*length*.59,z=curve(t/.6,side)*.6+(i%2?1:-1)*(57+roll()*142)
+   const x=side*(664+t)
+   prop('rock',x,-6,z,19+roll()*29,7+roll()*10,18+roll()*17,cold?0x8fa9a8:i%4?0x657839:0x8a774c,t)
+   if(i%13===0&&Math.abs(z)>83)tree(x,z,.64+roll()*.39)
+  }
+ }
+ const texture=new T.CanvasTexture(apron)
  texture.colorSpace=T.SRGBColorSpace
- floor(0,0,0,new T.MeshStandardMaterial({map:texture}),1320,1320)
+ floor((east-west)*.3,0,0,new T.MeshStandardMaterial({map:texture}),apron.width*.6,1320)
  const fringe=under.clone()
  fringe.repeat.set(16,22);fringe.needsUpdate=true
  floor(0,0,-1,new T.MeshStandardMaterial({map:fringe,color:0x879363}),2500,2500)
@@ -430,7 +478,7 @@ if(village){
   lantern(postX,54,postZ)
  }
 }
-if(village||id==='pine')forestLink(id,prop,floor,params.get('irrigation')==='restored')
+if(village||id==='pine')forestLink(id,prop,floor,params.get('irrigation')==='restored',id==='pine'?(x,z,s)=>trailFirs.push([x,z,s]):null)
 if(!village&&!palace) scene.add(horizon)
 let palaceTerrain=null
 if(palace){
@@ -894,6 +942,7 @@ if(id==='pool'||id==='gate'){
  }
  const pools=mud?[[-177,-62,30],[85,67,32],[184,-91,21],[-42,112,19],[-129,60,16],[12,-158,24],[227,92,24],[-213,207,45],[142,-219,28],[48,226,37]]:[[-171,-56,27],[94,79,15],[188,-92,24],[-83,127,21],[248,26,18],[-236,89,13]]
  for(const [x,z,r] of pools)pool(x,z,r)
+ if(mud)paintThaw(ink,pools)
  if(mud){
   // Occupancy is authored by cell. Every raised cluster uses the same cells as movement.
   const clusters=[
@@ -1045,7 +1094,8 @@ if(village){
  }
 
 }
-if(village)await plant(scene,'orchard-broadleaf',orchardTrees)
+if(village||id==='orchard')await plant(scene,'orchard-broadleaf',orchardTrees)
+if(id==='pine')plantTrailFirs(scene,trailFirs)
 const mosaic=document.createElement('canvas')
 mosaic.width=mosaic.height=48
 const leafInk=mosaic.getContext('2d')
@@ -1063,6 +1113,25 @@ patina.needsUpdate=true
 const leaves=under.clone()
 leaves.repeat.set(1,1)
 leaves.needsUpdate=true
+const sight={center:{value:new T.Vector3()},radius:{value:0},trees:[],ray:new T.Raycaster(),last:new T.Vector3(Infinity,0,0)}
+function revealKing(){
+ if(id!=='king')return
+ if(!player.visible||!player.userData.leading){sight.radius.value=0;sight.last.x=Infinity;return}
+ const foot=player.userData.tile
+ if(!foot)return
+ const center=sight.center.value.set(foot[0]*24,14,foot[1]*24)
+ if(center.equals(sight.last))return
+ sight.last.copy(center)
+ camera.updateMatrixWorld()
+ const blocked=[[0,0],[-7,0],[7,0],[0,8],[0,-7]].some(([dx,dy])=>{
+  const p=center.clone();p.x+=dx;p.y+=dy
+  sight.ray.far=camera.position.distanceTo(p)-.2
+  sight.ray.setFromCamera(p.project(camera),camera)
+  return sight.ray.intersectObjects(sight.trees,false).some(hit=>hit.point.z>center.z&&hit.point.y>1)
+ })
+ sight.radius.value=blocked?35:0
+ document.body.dataset.reveal=String(sight.radius.value)
+}
 for(const [kind,list] of Object.entries(groups)){
  if(hammerOnly&&kind==='lamp')continue
  const mesh=new T.InstancedMesh(forms[kind],new T.MeshStandardMaterial({flatShading:true,map:kind==='foliage'?foliageMap:kind==="pine"||kind==="box"||kind==="rock"?patina:null}),list.length)
@@ -1078,6 +1147,11 @@ for(const [kind,list] of Object.entries(groups)){
   mesh.material.emissiveIntensity=kind==='lamp'?(village?6.6:id==='mill'?5.8:.62):.38
  }else if(kind!=='hoop')mesh.material.color.setRGB(...(village?[1.05,1.13,1.16]:(palace||id==='mill')?[1.07,1.04,1.05]:[2.35,2.55,2.55]))
  mesh.castShadow=mesh.receiveShadow=true
+ if(id==='king'&&['pole','foliage','rock','box'].includes(kind)){
+  installReveal(mesh.material,sight.center,sight.radius,true)
+  mesh.material.customProgramCacheKey=()=> 'king-foreground'
+  sight.trees.push(mesh)
+ }
  scene.add(mesh)
 }
 walk.magFilter=walk.minFilter=T.NearestFilter
@@ -1097,6 +1171,7 @@ if(!village&&id!=='mill'){
   water.color.setHex(({marsh:0x164942,willow:0x46354f,sluice:state==='flowing'?0x297080:0x203853,gate:0x17364a,pool:0x694529})[id])
   water.roughness=id==='pool'?.55:id==='marsh'?.29:.2
  }
+ if(id==='gate')addOvercast(scene,water)
  if(id==='king'||id==='walls'){
   // Only the carried hammer and weak skylight illuminate these paths.
   for(const obj of scene.children)if(obj.isInstancedMesh&&obj.material.emissiveIntensity===2.45)obj.material.emissiveIntensity=0
@@ -1318,51 +1393,24 @@ if(cast.length){
   render()
  }
 }
-const bisharpPatterns=[
- ['Night Slash',[[-1,-2],[0,-2],[1,-2]]],
- ['Iron Head',[[0,-2],[0,-1],[0,0]]],
- ['Psycho Cut',[[0,-2],[0,-1],[0,0],[0,1]]],
- ['Guillotine',[[0,-2]]],
- ['Metal Burst',[]]
-]
+const reviewClock={}
 let stage=0
-function showBisharp(){
- previews.clear()
- const [move,cells]=bisharpPatterns[stage]
- for(const [a,b] of cells){
-  const rim=floor(a*24,b*24,.83,new T.MeshBasicMaterial({color:0xffdbc9}),22.7,22.7)
-  const tile=floor(a*24,b*24,.91,new T.MeshBasicMaterial({color:0xd92b44,transparent:true,opacity:.79}),20.7,20.7)
-  // Flat red damage warnings independent of the level's light and props.
-  rim.renderOrder=21;tile.renderOrder=22
-  previews.add(rim,tile)
- }
- if(move==='Metal Burst'){
-  const halo=new T.Mesh(new T.RingGeometry(11.1,12,28),new T.MeshBasicMaterial({color:0xefd9a4,transparent:true,opacity:.82}))
-  halo.rotation.x=-Math.PI/2;halo.position.set(0,.95,-72);previews.add(halo)
- }
- report.textContent=move+' · '+(cells.length?'Red tiles take damage':'Self stance · no damage tiles')+' · N cycles patterns (preview)'
- document.body.dataset.bisharpMove=move
-}
 function showPattern(){
+ if(storyMode)return
  previews.clear()
- if(!arena)return
- const wave=id==='pool'
- const cells=[]
- if(wave){
-  for(let a=-1;a<=1;a++)cells.push([a,-2+stage])
- }else if(stage===0){
-  for(let a=-2;a<=2;a++)cells.push([a,Math.abs(a)===2?0:1])
- }else{
-  for(let a=-1;a<=2;a++)for(let b=-5;b<=-2;b++)if(!owner(a,b))cells.push([a,b])
- }
- for(const [a,b] of cells){
-  const m=new T.Mesh(plane,new T.MeshBasicMaterial({color:wave?0x1b7eff:0xe93447,transparent:true,opacity:.74}))
-  m.rotation.x=-Math.PI/2
-  m.scale.set(.92,.92,1)
-  m.position.set(a*24,1,b*24)
+ const kind=bisharp?'Bisharp':boss.name
+ const body=bisharp?[[0,-3]]:boss.cells
+ const target=stage?[Math.round(x/24),Math.round(z/24)]:[0,0]
+ const w=bossTurns.schedule(reviewClock,kind,stage,{body,target,
+  guards:bisharpParty.map(g=>({key:g.id,post:g.entry})),
+  floor:([u,v])=>path(u,v)&&!blocked.has(u+','+v)})
+ for(const [a,b] of w?.cells||[]){
+  const m=new T.Mesh(plane,new T.MeshBasicMaterial({color:bossTurns.tint(w,stage),transparent:true,opacity:.78}))
+  m.rotation.x=-Math.PI/2;m.scale.set(.92,.92,1);m.position.set(a*24,1,b*24)
   previews.add(m)
  }
- report.textContent=boss.name+' • 2×2 • '+(wave?'Muddy Water '+(stage+1)+'/4':stage?'Brutal Swing':'Anchor Shot')+' · N advances · T tests area · Click a tile to target'
+ report.textContent=kind+' · '+(w?.name||'Wait')+' · '+stage+' · N advances warnings only (fixed actors)'
+ if(bisharp)document.body.dataset.bisharpMove=w?.name||'Wait'
 }
 if(arena){
  for(const [a,b] of boss.cells){
@@ -1389,7 +1437,7 @@ if(arena){
  window.probe={blocked,footprint,previews,canStep,owner,targets,boss,proxy}
 }
 
-if(bisharp)showBisharp()
+if(bisharp)showPattern()
 const markers=[]
 for(const [x,color] of arena||palace?[]:[[48,0xee1835],[72,0x1170ff]]){
  for(const [s,c] of [[23,0xffecd2],[21,color]])markers.push(floor(x,0,s===23?.7:1,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.86}),s,s))
@@ -1452,12 +1500,37 @@ if(Object.keys(exits).length){
  guide.textContent=[exits.west && '← '+manifest.find(m=>m.id===exits.west).name,'WASD · arrows',exits.east && manifest.find(m=>m.id===exits.east).name+' →'].filter(Boolean).join('   /   ')
 }
 // Keep a stable light count as the player crosses the village.
+// Separate static instances into local batches so Three can cull them in both
+// shadow and camera passes. Dynamic fine sprays keep their own distance sampler.
+if(village)for(const mesh of [...scene.children]){
+ if(!mesh.isInstancedMesh||mesh.count<24||mesh.name.endsWith('fine sprays'))continue
+ const bins=new Map(),m=new T.Matrix4(),color=new T.Color()
+ for(let i=0;i<mesh.count;i++){
+  mesh.getMatrixAt(i,m)
+  const key=[12,14].map(j=>Math.floor(m.elements[j]/180)).join()
+  if(!bins.has(key))bins.set(key,[])
+  bins.get(key).push(i)
+ }
+ if(bins.size<2)continue
+ for(const ids of bins.values()){
+  const part=new T.InstancedMesh(mesh.geometry,mesh.material,ids.length)
+  part.name=mesh.name;part.castShadow=mesh.castShadow;part.receiveShadow=mesh.receiveShadow
+  part.renderOrder=mesh.renderOrder;part.applyMatrix4(mesh.matrix)
+  ids.forEach((i,j)=>{
+   mesh.getMatrixAt(i,m);part.setMatrixAt(j,m)
+   if(mesh.instanceColor){mesh.getColorAt(i,color);part.setColorAt(j,color)}
+  })
+  scene.add(part)
+ }
+ scene.remove(mesh)
+}
+const drizzle=id==='gate'?addDrizzle(scene):null
 const practicals=village?scene.children.filter(o=>o.isPointLight):[]
 // Ordinary campaign trails render once, at the end of the parent's frame.
-const ownedTrail=storyMode&&['king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice'].includes(id)
-let needsFrame=true,lastAmbient=0
+const ownedTrail=storyMode&&['market','king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice','gate'].includes(id)
+let needsFrame=true,lastAmbient=0,lastFlush=-Infinity
 function render(){
- if(ownedTrail&&window.field?.motion){needsFrame=true;return}
+ if(ownedTrail&&window.field?.motion&&(!drizzle||performance.now()-lastFlush<150)){needsFrame=true;return}
  drawScene()
 }
 function drawScene(){
@@ -1492,6 +1565,7 @@ function drawScene(){
  if(roadHammer&&window.field?.motion&&player.userData.row!=null){
   walk.offset.set((player.userData.frame%4)/4,(7-player.userData.row)/8)
  }
+ revealKing()
  roadHammer?.update()
  if(scene.userData.daylight){
   scene.userData.daylight.subject=player
@@ -1513,11 +1587,11 @@ onkeydown=e=>{
  if(arena&&e.key==='t')report.textContent='Four cells · '+targets(boss.cells).size+' boss hit'
  if(bisharp&&e.key.toLowerCase()==='e'){e.preventDefault();if(!e.repeat)setBisharpEntry(!bisharpEngaged);return}
  if(bisharp&&e.key.toLowerCase()==='n'){
-  stage=(stage+1)%bisharpPatterns.length
-  showBisharp();combat(true);render();return
+  stage++
+  showPattern();combat(true);render();return
  }
  if(arena&&e.key==='n'){
-  stage=(stage+1)%(id==='pool'?4:2)
+  stage++
   showPattern()
   combat(true)
   render()
@@ -1564,7 +1638,10 @@ function loop(){
  if(!reduced && state==='flowing')surfaceMap.offset.y+=.006
  if(!reduced && state==='flowing')for(const m of currents)m.position.z=(m.position.z+231)%460-230
  render()
- if(!reduced && (state==="flowing"||restored)&&!document.body.dataset.cut)setTimeout(loop,145)
+ if(!ownedTrail&&!document.body.dataset.cut){
+  if(drizzle&&!drizzle.reduced.matches)setTimeout(loop,document.hidden?700:48)
+  else if(!reduced&&(state==="flowing"||restored))setTimeout(loop,145)
+ }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 if(!storyMode&&cast.length)picker.onchange()
@@ -1620,12 +1697,22 @@ if(storyMode){
  }
  function flush(t){
   if(!ownedTrail||document.hidden)return
-  const ambient=!reduced&&quality&&daylight?.shade&&t-lastAmbient>=180
+  lastFlush=performance.now()
+  const ambient=drizzle&&!drizzle.reduced.matches?t-lastAmbient>=45:
+   !reduced&&(village||quality&&daylight?.shade)&&t-lastAmbient>=180
   if(!needsFrame&&!ambient)return
   if(daylight)daylight.seconds=reduced?0:t*.001
+  if(village&&!reduced)irrigation?.update(t*.001)
   needsFrame=false;lastAmbient=t;drawScene()
  }
- window.field={flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ const {perform,crosscut}=(await import('./crosscut.mjs')).combatStage(actorShadows,drawScene)
+ for(const {actor} of bisharpParty){
+  actor.userData.facePost=at=>{
+   const im=actor.material.map
+   im.offset.y=1-((at[0]<0?2:6)+1)*im.repeat.y
+  }
+ }
+ window.field={bossTurns,perform,crosscut,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   floor:(a,b)=>Math.abs(a)<=(id==='mill'?24:palace?19:extent)&&Math.abs(b)<=(village?27:id==='mill'?20:palace?14:arena?11:6)&&path(a,b)&&!blocked.has(a+','+b)}
 }

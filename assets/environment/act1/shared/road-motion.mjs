@@ -36,7 +36,7 @@ export async function roadMotion(loader,player,foes,render,core){
   const t=tracks.get(actor)
   if(!t)return
   if(action==='Walk'||t.queue.length>=3)t.queue.length=0
-  t.queue.push({action,row:facing(vector),elapsed:0,length:action==='Walk'&&core.continuous()?core.stride:core.actionTicks[action]/.06})
+  t.queue.push({action,row:facing(vector),elapsed:0,length:action==='Walk'&&core.town?core.stride*Math.hypot(...vector):action==='Walk'&&core.continuous()?core.stride:core.actionTicks[action]/.06})
   dirty=true
  }
  function advance(){
@@ -49,7 +49,8 @@ export async function roadMotion(loader,player,foes,render,core){
    if(!actor.visible||!t.at)continue
    let q=queue[0]
    if(q){
-    if(q.started)q.elapsed+=dt
+    if(q.started)q.elapsed+=core.town&&q.action==="Walk"?now-q.previous:dt
+    q.previous=now
     q.started=true
     if(q.elapsed>=q.length){queue.shift();q=queue[0]}
    }
@@ -102,5 +103,12 @@ export async function roadMotion(loader,player,foes,render,core){
   dirty=true
  }
  function tick(){if(!document.hidden&&advance())render()}
- return {sync,play,face,tick}
+ async function finishStep(){
+  while([...tracks.values()].some(t=>t.actor.visible&&t.at&&t.queue[0]?.action==='Walk')){
+   await new Promise(r=>requestAnimationFrame(r))
+   advance()
+   render()
+  }
+ }
+ return {sync,play,face,tick,finishStep}
 }
