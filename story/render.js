@@ -49,6 +49,31 @@ function text(t, x, y, c = '#fff0ce', size = 19) {
   g.fillStyle = c
   g.fillText(t, x, y)
 }
+// Each row is an inclusive span of a hand-drawn, right-leaning spark.
+// Its middle row stays horizontal. The number has no skew or rotation.
+const sparkRows=[[9,9],[8,8],[8,8],[7,8],[5,8],[4,9],[0,12],[3,8],[4,7],[4,5],[4,4],[4,4],[3,3]]
+function drawDamage(label,x,y){
+  const first=!label.frames
+  label.frames=(label.frames||0)+1
+  g.save()
+  text(String(label.amount),Math.round(x),Math.round(y),'#fff0ba',27)
+  if(label.critical){
+    const left=Math.round(x-g.measureText(String(label.amount)).width/2-33)
+    const top=Math.round(y-24)
+    for(const pad of [2,0]){
+      g.fillStyle=pad?'#301b29':first?'#ffffff':'#ffb751'
+      sparkRows.forEach(([a,b],i)=>g.fillRect(left+a*2-pad,top+i*2-pad,(b-a+1)*2+2*pad,2+2*pad))
+    }
+    if(!first){
+      g.fillStyle='#fff6c1'
+      g.fillRect(left+12,top+8,4,4)
+      g.fillRect(left+8,top+10,8,6)
+      g.fillRect(left+6,top+12,12,2)
+      g.fillRect(left+10,top+16,2,2)
+    }
+  }
+  g.restore()
+}
 let view3d
 function onMap(z) {
   return view3d ? view3d.project(X(z), Y(z)) : pos(X(z), Y(z))
@@ -162,17 +187,22 @@ function actor(u, t, delta, collect = false) {
    if(!coreTracks.get(u)?.length)departing.delete(u)
    return
   }
-  let [w, h, d] = cast[u.n][a],
-    im = frames[u.n + a]
+  const name=u===p?NativeParty.look():u.n
+  const baked=cast[name]?.[a]
+  const c=baked||native?null:combatArt.request(name,a)||combatArt.request(name,'Idle')
+  if(!baked&&!c&&!native)return
+  let [w,h,d]=baked||(c?[c.w,c.h,c.ticks]:[native.c.w,native.c.h,native.c.ticks]),
+    im=baked?frames[name+a]:c?.im
+  if(c?.key==='Idle')a='Idle'
   if(native){
    const c=native.c
    im=c.im;w=c.w;h=c.h;a=c.key
   }
-  if (!im.naturalWidth) return
+  if (!im?.naturalWidth) return
   const f=native?native.col:spriteFrame(d,a,dt,t,u.x,u===p&&walk)
   let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
   const row=im.height>=8*h?spriteRow(native?.dir??u.d):0
-  if (collect) return { u, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
+  if (collect) return { u, species:name, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
   const blit = (src = im) =>
@@ -822,7 +852,7 @@ function draw(t) {
       g.restore()
       return
     }
-    actors = [p, ...s.foes, ...residents(), ...departing]
+    actors = [p, ...NativeParty.actors(), ...s.foes, ...residents(), ...departing]
       .map((u) => actor(u, t, delta, true))
       .filter(Boolean)
     view3d.renderGame(
@@ -928,7 +958,7 @@ function draw(t) {
       actorLabel(a.u, pt.x, pt.y - (a.u === p ? 10 : 18))
     }
   } else
-    [p, ...s.foes, ...residents(), ...departing]
+    [p, ...NativeParty.actors(), ...s.foes, ...residents(), ...departing]
       .sort((a, b) => a.y - b.y)
       .forEach((u) => actor(u, t, delta))
   if (s.map === 3 && !s.room) {
@@ -943,13 +973,16 @@ function draw(t) {
         text('▼', x, y + 3 * Math.sin(t / 440), '#ffdf90', 17)
     }
   }
-  fx = fx.filter((f) => t - f.time < (f.t ? 750 : 300))
+  fx = fx.filter(f=>f.amount!=null&&(!f.frames||f.frames===1)||t-f.time<(f.t?750:300))
   for (let f of fx) {
+    if(f.amount!=null&&!f.frames)f.time=t
     let k = Math.max(0, (t - f.time) / (f.t ? 750 : 300)),
       x = onMap(f).x,
       y = onMap(f).y
+    if(f.amount!=null&&f.frames===1)k=Math.min(k,.16)
     g.globalAlpha = 1 - k
-    if (f.t) text(f.t, x, y - 38 - k * 48, f.c, 27)
+    if(f.amount!=null)drawDamage(f,x,y-38-k*48)
+    else if (f.t) text(f.t, x, y - 38 - k * 48, f.c, 27)
     else {
       glow(x, y, 55, f.c + 'b0')
       g.strokeStyle = f.c

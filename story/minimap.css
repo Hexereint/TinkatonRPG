@@ -1,4 +1,5 @@
-#minimap .map-open{pointer-events:auto;position:absolute;right:-1px;top:100%;min-width:32px;min-height:31px;padding:0;background:#15192c;color:#ffda88;border:1px solid #c09a63;font:18px/1 Jersey10,monospace;touch-action:manipulation}
+#minimap .map-open{pointer-events:auto;display:block;position:static;width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none;cursor:pointer;touch-action:manipulation}
+#minimap .map-open:focus-visible{outline:2px solid #e6bc83;outline-offset:0}
 #map-expanded[hidden]{display:none}
 #map-expanded{position:absolute;inset:0;z-index:120;display:grid;place-items:center;background:#0b0d1ce0;touch-action:none;color:#fff2ce;font:clamp(12px,1.8cqw,20px)/1.15 Jersey10,monospace}
 #map-expanded .map-window{width:min(92%,88cqw);max-height:96%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.65cqw;padding:.7cqw 1cqw;background:#16182a;border:1px solid #c09a63;box-shadow:0 4px 20px #0009;overflow:hidden}
@@ -11,4 +12,4 @@
 #map-expanded .map-help{white-space:nowrap}
 #map-expanded .map-legend{color:#ffda88}
 #map-expanded .map-scale{min-width:2ch;text-align:center}
-@media(pointer:coarse){#minimap .map-open,#map-expanded button{min-width:44px;min-height:44px}}
+@media(pointer:coarse){#map-expanded button{min-width:44px;min-height:44px}}

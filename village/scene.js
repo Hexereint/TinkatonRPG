@@ -1,3 +1,4 @@
+import {crossingLightStage} from './crossing-light.mjs'
 import {hammerGlow} from './hammer-glow.mjs'
 import {lightMap} from './act-light.mjs'
 import * as T from './three.module.min.js'
@@ -1774,7 +1775,11 @@ function buildArea(key, image) {
     for (const x of [139, 443]) box(x, 19, 379, 175, 38, 12, wood)
     return scene
   }
-  if (trail) return buildRoad(image, light)
+  if (trail) {
+    const world=buildRoad(image,light)
+    crossingLightStage(world,'clover-road',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[3,10]},{at:[59,10]}])
+    return world
+  }
   const width = 736,
     depth = 482
   const texture = new T.Texture(image)
@@ -1845,6 +1850,7 @@ function buildArea(key, image) {
     }
     box(368, 68, 46, 138, 10, 13, wood)
     light(368, 61, key === 1 ? 0xffdb9e : 0x77edff, 6200, 151)
+    if(key===1||key===4)crossingLightStage(scene,'mine',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[11,12]}])
     const lamp = new T.PointLight(0xffcb8e, 5000, 172)
     scene.add(lamp)
     scene.userData.lamp = lamp
@@ -2064,7 +2070,7 @@ function renderGame(
   const sprites=slots.slice(0,actors.length).map(item=>item.o)
   rig.protected=sprites.filter(o=>!o.userData.fieldEnemy&&!o.userData.villageResident)
   rig.subject=sprites[0]
-  hammerGlow(scene,key,scene.userData.lamp).update(rig.subject)
+  hammerGlow(scene,key,scene.userData.lamp).update(sprites[actors.findIndex(a=>a.species==='Tinkaton')])
   // Repaint the existing key shadow as enemies move or change native cels.
   // Share the key map and bound refresh cadence; never allocate one per enemy.
   if(t-(scene.userData.enemyShadowTick??-Infinity)>82){
