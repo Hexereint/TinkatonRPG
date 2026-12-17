@@ -2024,10 +2024,12 @@ function renderGame(
   up.set(0, 1, 0).applyQuaternion(camera.quaternion)
   actors.forEach(({ x, y, w, h, im, f, row, hurt, hostile }, i) => {
     const { o, contact, textures,flat,lit } = (slots[i] ??= spriteSlot())
+    const villageResident=(inTown||room)&&i>0&&!hostile
     o.castShadow = road || hostile
-    o.receiveShadow = !!hostile
+    o.receiveShadow = !!hostile||villageResident
     o.userData.fieldEnemy=!!hostile
-    o.material=hostile?lit:flat
+    o.userData.villageResident=villageResident
+    o.material=hostile||villageResident?lit:flat
     o.visible = contact.visible = !!im.naturalWidth
     if (!o.visible) return
     let map = textures.get(im)
@@ -2060,7 +2062,7 @@ function renderGame(
   for (let i = actors.length; i < slots.length; i++)
     slots[i].o.visible = slots[i].contact.visible = false
   const sprites=slots.slice(0,actors.length).map(item=>item.o)
-  rig.protected=sprites.filter(o=>!o.userData.fieldEnemy)
+  rig.protected=sprites.filter(o=>!o.userData.fieldEnemy&&!o.userData.villageResident)
   rig.subject=sprites[0]
   hammerGlow(scene,key,scene.userData.lamp).update(rig.subject)
   // Repaint the existing key shadow as enemies move or change native cels.

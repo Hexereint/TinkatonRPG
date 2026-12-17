@@ -10,7 +10,7 @@ Applies to the five procedural dungeon expeditions. Chests are placed by the exi
 
 Each roll is independent. **7% Super Rare**, **13% Rare**; current tuning defaults are 20% Uncommon and 60% Common. A Common roll can be a consumable, **one Oran Berry**, or **two Plate Fragments**. Other rarity buckets choose eligible consumables. After the post-Dhelmise equipment unlock, the Super Rare bucket also includes **all 21 held items**. No held items can drop before unlock. The guaranteed Hard Stone from Drednaw is unchanged.
 
-The seed and chest index determine tier and contents. An opened chest cannot pay twice in the same run, including after reload. A fresh expedition has fresh chest rolls.
+Closed chests block a tile. Tinkaton can shatter them with an attack, leaving loot on the floor. Step onto the loot to collect it. A chest cannot pay twice, including after reload. The floor seed and chest index determine the contents. The floor can refresh only after all chest loot has been collected and the party leaves; this does not revive defeated enemies. Each enemy in a procedural dungeon rolls once at 60% for a Plate Fragment.
 
 ## Use in campaign
 

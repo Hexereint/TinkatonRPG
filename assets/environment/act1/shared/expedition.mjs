@@ -11,15 +11,21 @@ const layoutNumber=seed=>Math.max(1,Math.min(999999,Math.trunc(Number(seed))||17
 export function openRun(act,id,randomSeed){
  const flags=act.flags,layouts=act.layouts??={},runs=act.runs??={}
  let r=runs[id]
- if(r?.departed&&r.complete){
+ if(r?.departed&&r.chestCount>0&&r.loot.length>=r.chestCount){
   const candidate=layoutNumber(randomSeed())
-  r=runs[id]={number:r.number+1,seed:candidate===r.seed?candidate%999999+1:candidate,won:[],loot:[],complete:false,departed:false}
+  r=runs[id]={number:r.number+1,seed:candidate===r.seed?candidate%999999+1:candidate,won:[...r.won],defeated:{...r.defeated},rosters:r.rosters,loot:[],broken:[],complete:r.complete,departed:false}
  }else if(!r){
   const seed=layoutNumber(layouts[id]??((id==='pine'&&act.at)?17:randomSeed()))
   // Saves from before repeatable runs keep permanent quest status.
-  const won=flags[id]?[]:id==='dig'?[0,1,2].filter(i=>flags['excavation'+i]):id==='pine'?[0,1].filter(i=>flags['frostwood'+i]):[]
+  const won=flags[id]?(id==='dig'?[0,1,2]:id==='pine'?[0,1]:[0]):id==='dig'?[0,1,2].filter(i=>flags['excavation'+i]):id==='pine'?[0,1].filter(i=>flags['frostwood'+i]):[]
   r=runs[id]={number:flags[id]?2:1,seed,won,loot:[],complete:false,departed:false}
  }
+ // Preserve existing quest clears from pre-expedition and older reset saves.
+ const required=flags[id]?(id==='dig'?[0,1,2]:id==='pine'?[0,1]:[0]):[]
+ r.won=[...new Set([...r.won,...required])]
+ r.defeated??={}
+ r.broken??=[]
+ r.rosters??=[]
  layouts[id]=String(r.seed)
  return r
 }
@@ -27,24 +33,24 @@ export function applyVictory(act,id,run,index,count){
  if(run.won.includes(index))return null
  run.won.push(index)
  run.complete=run.won.length>=count
- const f=act.flags,first=run.number===1
+ const f=act.flags
  // Keep original story rewards and quest flags separate from run rewards.
- if(id==='dig'&&first&&!f['excavation'+index]){
+ if(id==='dig'&&!f.dig&&!f['excavation'+index]){
   f['excavation'+index]=true
   if(run.complete)f.dig=true
   return {xp:100,story:true,label:'Gallery clear'}
  }
- if(id==='pine'&&first){
+ if(id==='pine'&&!f.pine){
   f['frostwood'+index]=true
   if(run.complete&&!f.pine){f.pine=true;return {xp:100,story:true,label:'Route clear'}}
   return {xp:0,story:true,label:'Patrol clear'}
  }
- if(first&&index===0&&!f[id]){
+ if(index===0&&!f[id]){
   f[id]=true
   return {xp:100,story:true,label:'Route clear'}
  }
  const xp={king:16,pine:24,dig:32,keep:34,marsh:40}[id]
- return {xp,story:false,label:run.complete?'Expedition cleared':'Patrol clear'}
+ return {xp,story:false,label:run.complete?'Expedition cleared':'Encounter cleared'}
 }
 function randomIndex(seed,index,max){
  let n=Math.imul(seed^(index+1),0x45d9f3b)
@@ -66,4 +72,15 @@ export function campsFor(id,d,run,legacy){
    choices[randomIndex(run.seed,i,choices.length)]
   return {x,z,names}
  })
+}
+
+// Identity survives changes to the floor seed; partial clears use enemy slots.
+export function rememberDefeat(run,key,random=Math.random){
+ if(Object.hasOwn(run.defeated,key))return null
+ const fragment=random()<.60
+ run.defeated[key]=fragment
+ return {fragment}
+}
+export function canReset(run){
+ return !!(run?.chestCount>0&&run.loot.length>=run.chestCount)
 }

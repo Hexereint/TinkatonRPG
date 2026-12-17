@@ -567,6 +567,7 @@ kbd {
   color: #c5bddc;
 }
 #events {
+  z-index: 44;
   position: absolute;
   left: 1.5%;
   top: 20%;
@@ -587,7 +588,8 @@ kbd {
 #events:empty {
   display: none;
 }
-#events.paused {
+#events.paused,
+#hud[hidden] + #events {
   visibility: hidden;
 }
 #events.aiming {
@@ -596,6 +598,7 @@ kbd {
 #events > div {
   animation: fadeEntry 5s linear forwards;
 }
+#events > div:nth-last-child(-n+4) { animation:none;opacity:.9; }
 #events.paused > div {
   animation-play-state: paused;
 }
@@ -758,3 +761,10 @@ kbd {
   #minimap { width: 16cqw; font-size: 1.48cqw; }
   #hud .goal { right: 18.1%; max-width: 17cqw; }
 }
+
+.inventory-tabs{display:flex;flex-wrap:wrap;gap:.35cqw;justify-content:flex-start;margin:.55cqw 0 .8cqw}
+.inventory-tabs button,#journey .inventory-tabs button{border:1px solid #6f5d85;background:#211c38;padding:.42cqw .68cqw;margin:0;color:#e6ddfb;font-size:clamp(10px,1.25cqw,17px);line-height:1.1}
+.inventory-tabs button[aria-pressed=true],#journey .inventory-tabs button[aria-pressed=true]{background:#493654;border-color:#c9995c;color:#ffe8ad}
+.inv-item-list{display:grid;gap:.35cqw;max-height:21cqw;overflow:auto;margin:.45cqw 0;text-align:left}
+.inv-item{display:flex;justify-content:space-between;gap:.6cqw;background:#15152b;border:1px solid #534975;padding:.55cqw .75cqw}
+.inv-item small{display:block;color:#c5bddc;font-size:.77em;margin-top:.15cqw}
