@@ -320,7 +320,7 @@ const Adventure = (() => {
   partyModels={}
   mud=[]
   trace=[]
-  turn=0;resetArts()
+  turn=0;resetArts();hammerWalls.clear();lastGigaton=-Infinity
   team=false
   initial=null
   message=''
@@ -341,7 +341,7 @@ const Adventure = (() => {
    if(flags().gate&&!testing&&act().waterGem===undefined)act().waterGem=1
    gear=gearModule.createHeldRules(act)
    items=toolsModule.createConsumables({
-    ice:icy,party:()=>party,foes:()=>foes,turn:()=>turn,origin:()=>party[0],
+    ice:at=>icy(at)||!!hammerWall(at),party:()=>party,foes:()=>foes,turn:()=>turn,origin:()=>party[0],
     floor:at=>field.floor(...at)&&!closedChestAt(at),vacant,owned,canSee:at=>field.visibleTile(...at),
     tileWet:at=>mud.some(m=>sameCell(m.at,at))||(['marsh','gate','sluice','pool'].includes(areaId())&&vectors.some(v=>!field.floor(...plus(at,v)))),
     element:e=>e.element||creatureTypes[e.name]?.[0],
@@ -726,6 +726,7 @@ const Adventure = (() => {
   return sets[name]=[...new Set([...valid,...pool])].slice(0,4)
  }
  function kit(name){
+  if(name==='Tinkaton')return {basic:{name:'Hammer'},bar:moves().map(id=>id?{...moveInfo[id],mp:gear?.cost({name},moveInfo[id].mp,id)??moveInfo[id].mp}:null)}
   if(!books[name])return null
   const info=id=>({...spells[id],mp:gear.cost({name},spells[id].mp,id)})
   return {basic:spells[name==='Aegislash'?10:20],bar:slots(name).map(info)}
@@ -737,6 +738,35 @@ const Adventure = (() => {
   })
  }
  let cursor=null,ice=[],storms=[],guard=-1,iron=-1,shield=null,effects=[]
+ const hammerWalls=new Map()
+ let lastGigaton=-Infinity
+ function hammerWall(at){
+  const wall=hammerWalls.get(String(at))
+  if(wall?.until<turn){hammerWalls.delete(String(at));return null}
+  return wall
+ }
+ function fieldWall(at){
+  return hammerWall(at)||(icy(at)?{kind:'screen'}:items?.ownWall?.(at)?{kind:'block'}:null)
+ }
+ function breakFieldWall(at){
+  const wall=fieldWall(at)
+  if(!wall)return
+  if(wall.kind==='screen')ice=ice.map(z=>({...z,cells:z.cells.filter(v=>!sameCell(v,at))})).filter(z=>z.cells.length)
+  else if(wall.kind==='block')items?.removeWall?.(at)
+  else hammerWalls.delete(String(at))
+  Music.cue('break')
+ }
+ function hammerPlan(id){
+  const dormant=at=>camps.some(c=>c.units.some(e=>sameCell(e.at,at)))
+  return TinkatonMoves.plan(id,{
+   at:entry(),dir:dirs[act().dir??0],cursor,
+   floor:at=>field.floor(...at)&&field.visibleTile(...at),
+   blocked:at=>field.occupied.has(String(at))&&!dormant(at),
+   terrain:fieldWall,
+   unit:at=>findEnemy(at)||(dormant(at)?{dormant:true}:null)||(closedChestAt(at)?{chest:true}:null),
+   occupied:at=>party.slice(1).some(u=>sameCell(u.at,at))||(!active()&&routes().some(r=>sameCell(r.at,at))),
+   large:e=>e?.large||e?.boss||e?.post||e?.dormant||e?.chest})
+ }
  function resetArts(){cursor=shield=null;ice=[];storms=[];effects=[];guard=iron=-1}
  const atRange=(p,d,k)=>p.map((v,i)=>v+d[i]*k)
  const icy=p=>ice.some(z=>z.end>=turn&&z.cells.some(c=>sameCell(c,p)))
@@ -1043,7 +1073,7 @@ const Adventure = (() => {
  const announced=new WeakMap()
  function plan(){
   for(const e of foes){
-   if(!e.hp||e.post)continue
+   if(!e.hp||e.post||e.hammerStun===turn)continue
    if(items&&!items.enemyCanAct(e)){e.warnings=e.warnings.filter(w=>w.due>=turn);continue}
    if(e.warnings.some(w=>w.due>=turn&&w.itemDelayed))continue
    if(!e.boss){
@@ -1160,9 +1190,9 @@ const Adventure = (() => {
   return hit
  }
  const creatureTypes={Tinkaton:['Fairy','Steel'],Froslass:['Ice','Ghost'],Aegislash:['Steel','Ghost'],Swampert:['Water','Ground'],Dhelmise:['Ghost','Grass'],Bisharp:['Dark','Steel'],Pawniard:['Dark','Steel'],Aron:['Steel','Rock'],Lairon:['Steel','Rock'],Carbink:['Rock','Fairy'],Durant:['Bug','Steel'],Beedrill:['Bug','Poison'],Ariados:['Bug','Poison'],Nuzleaf:['Grass','Dark'],Mudkip:['Water'],Marshtomp:['Water','Ground'],Wooper:['Water','Ground'],Poliwag:['Water'],Poliwhirl:['Water'],Barboach:['Water','Ground'],Whiscash:['Water','Ground']}
- const strong={Steel:['Ice','Rock','Fairy'],Fairy:['Dark','Fighting','Dragon'],Ice:['Flying','Ground','Grass','Dragon'],Ghost:['Ghost','Psychic'],Dark:['Ghost','Psychic'],Fire:['Grass','Ice','Bug','Steel'],Electric:['Water','Flying'],Flying:['Grass','Bug','Fighting'],Rock:['Fire','Ice','Flying','Bug']}
+ const strong={Ground:['Electric','Fire','Poison','Rock','Steel'],Grass:['Water','Ground','Rock'],Water:['Fire','Ground','Rock'],Fighting:['Normal','Ice','Rock','Dark','Steel'],Dragon:['Dragon'],Steel:['Ice','Rock','Fairy'],Fairy:['Dark','Fighting','Dragon'],Ice:['Flying','Ground','Grass','Dragon'],Ghost:['Ghost','Psychic'],Dark:['Ghost','Psychic'],Fire:['Grass','Ice','Bug','Steel'],Electric:['Water','Flying'],Flying:['Grass','Bug','Fighting'],Rock:['Fire','Ice','Flying','Bug']}
  const resisted={Steel:['Fire','Water','Electric','Steel'],Fairy:['Fire','Poison','Steel'],Ice:['Fire','Water','Ice','Steel'],Ghost:['Dark'],Dark:['Fighting','Dark','Fairy'],Fire:['Fire','Water','Rock','Dragon'],Electric:['Electric','Grass','Dragon'],Flying:['Rock','Steel','Electric'],Rock:['Fighting','Ground','Steel']}
- const immuneType={Electric:['Ground'],Ghost:['Normal']}
+ const immuneType={Ground:['Flying'],Dragon:['Fairy'],Fighting:['Ghost'],Normal:['Ghost'],Electric:['Ground'],Ghost:['Normal']}
  function isStrong(element,e){
   const types=e.types||creatureTypes[e.name]||[]
   return !types.some(type=>immuneType[element]?.includes(type))&&types.filter(type=>strong[element]?.includes(type)).length>types.filter(type=>resisted[element]?.includes(type)).length
@@ -1236,12 +1266,12 @@ const Adventure = (() => {
   }
  }
  function screened(e,p,v){
-  if(!v||!ice.length)return false
+  if(!v||(!ice.length&&!hammerWalls.size&&!items?.hazardTiles().some(h=>h.kind==='wall')))return false
   const dir=v.map(Math.sign)
   for(let i=1;i<=6;i++){
    const q=atRange(p,dir,-i)
    if(owned(e).some(t=>sameCell(q,t)))break
-   if(icy(q)||icy(p))return true
+   if(fieldWall(q)||fieldWall(p))return true
   }
   return false
  }
@@ -1264,7 +1294,7 @@ const Adventure = (() => {
   items?.onTurn()
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
   for(const e of foes.filter(e=>e.hp)){
-   if(!e.hp||items&&!items.enemyCanAct(e))continue
+   if(!e.hp||e.hammerStun===turn||items&&!items.enemyCanAct(e))continue
    for(const w of e.warnings.filter(w=>w.due===turn)){
     if(!e.hp)break
     if(['Anchor Shot','Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
@@ -1342,67 +1372,106 @@ const Adventure = (() => {
   hudAct()
  }
  function aimCells(skill){
-  if(spells[skill])return areaFor(skill)
+   if(party[0].name==='Tinkaton'&&moveInfo[skill])return hammerPlan(skill).cells
+   if(spells[skill])return areaFor(skill)
   const v=dirs[act().dir]
   const rays=skill===2?dirs:[v],cells=[]
   for(const [dx,dz] of rays){
    let [x,z]=entry()
    for(let i=0;i<(skill===1?2:1);i++){
-    if(dx&&dz&&(!field.floor(x+dx,z)||!field.floor(x,z+dz)))break
+    if(dx&&dz&&(!field.floor(x+dx,z)||!field.floor(x,z+dz)||fieldWall([x+dx,z])||fieldWall([x,z+dz])))break
     x+=dx;z+=dz
-    if(items?.blocked([x,z])||!field.visibleTile(x,z)||!field.floor(x,z)&&!findEnemy([x,z]))break
+    if(items?.blocked([x,z])&&hammerWall([x,z])?.kind!=='wood'||!field.visibleTile(x,z)||!field.floor(x,z)&&!findEnemy([x,z]))break
     cells.push([x,z])
-    if(closedChestAt([x,z]))break
+    if(closedChestAt([x,z])||hammerWall([x,z]))break
    }
   }
   return cells
  }
- async function attack(skill){
-  if(modal||mode!=='act')return
-  aim=null
-  if(itemAim)return useKit()
-  if(!armed())return
-  if(books[party[0].name])return companionCast(party[0],skill||kit(party[0].name).basic.id)
-  if(skill>2)return
-  const u=party[0],baseCost=[0,3,5][skill],cost=gear?.cost(u,baseCost,skill)??baseCost
-  if(!u.hp)return
-  if(u.mp<cost){message='Low MP • Q to Brace';return hudAct()}
-  const v=dirs[act().dir]
-  const cells=aimCells(skill)
-  const hits=new Set(cells.map(findEnemy).filter(Boolean))
-  const struckChests=u.name==='Tinkaton'?[...new Set(cells.map(closedChestAt).filter(Boolean))]:[]
-  message=hits.size||struckChests.length?'':'Miss'
-  const reactions=[]
-  Music.cue('cast',Music.skill[skill])
-  u.mp-=cost
-  const hammer=job(u,v,skill?'Move':'Attack')
-  hammer.effect=k=>{if(!hammer.sent&&k>=.2){hammer.sent=true;CombatFX.emit(Music.skill[skill],u.at,cells)}}
-  if(!await present([hammer]))return
-  for(const cache of struckChests)breakCache(cache)
-  if(!hits.size&&!struckChests.length)Music.cue('miss')
-  const actionId=skill,element=skill===1?'Rock':skill===2?'Dark':creatureTypes[u.name]?.[0],criticalRoll=Math.random()
-  let dealt=0,killed=false
-  for(const e of hits){
-   const base=Math.round(memberStats(u.name).atk*(moveInfo[skill]?.power??1))
-   let confirmed=false
-   const damage=damageEnemy(e,gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll,criticalChance:u.name==='Tinkaton'?(5+bonus(5))/100:.05,criticalMultiplier:u.name==='Tinkaton'?(150+bonus(4))/100:1.5})??base,{critical:confirmed})
-   dealt+=damage
-   if(damage&&!e.hp)killed=true
-   if(damage){
-    const at=cells.find(c=>owned(e).some(p=>sameCell(p,c)))
-    if(at)CombatFX.emit('contact',at,[at])
-    reactions.push(reaction(e,v))
+  async function attack(skill){
+   if(modal||mode!=='act')return
+   if(itemAim)return useKit()
+   if(!armed())return
+   if(books[party[0].name]){aim=null;return companionCast(party[0],skill||kit(party[0].name).basic.id)}
+   if(skill&&!moves().includes(skill))return
+   const u=party[0],meta=moveInfo[skill],baseCost=meta?.mp??0,cost=gear?.cost(u,baseCost,skill)??baseCost
+   if(!u.hp)return
+   if(u.mp<cost){message='Low MP • Q to Brace';return hudAct()}
+   if(skill===38&&turn<=lastGigaton+1){message='Gigaton Hammer needs a turn between uses';return hudAct()}
+   const origin=[...u.at],plan=skill?hammerPlan(skill):null
+   if(skill>=3&&!plan.cells.length&&!plan.landing){message='Choose a valid target';return hudAct()}
+   aim=null;cursor=null
+   const v=plan?.dir||dirs[act().dir],cells=plan?.cells??aimCells(0),splash=plan?.splash??[]
+   if(!active()&&skill){
+    const group=camps.find(c=>c.units.some(e=>!e.corner&&[...cells,...splash].some(t=>sameCell(t,e.at))))
+    if(group)beginCamp(group,false)
    }
-   message=e.name+' −'+damage
-   if(damage)logEvent(u.name+' hit '+e.name+' for '+damage,'cast')
+   const hits=new Set(cells.map(findEnemy).filter(Boolean)),splashHits=new Set(splash.map(findEnemy).filter(Boolean))
+   const pushes=(plan?.pushes??[]).map(v=>({...v,foe:findEnemy(v.from)}))
+   if(skill===38)lastGigaton=turn
+   const struckChests=[...new Set(cells.map(closedChestAt).filter(Boolean))]
+   const breaks=plan?.breaks??cells.filter(at=>hammerWall(at)?.kind==='wood')
+   message=meta?.name??''
+   const reactions=[]
+   const fxName=meta?.fx??'Hammer'
+   Music.cue('cast',meta?.name||fxName)
+   u.mp-=cost
+   const actor=partyModels[u.name]||field.player
+   if(plan?.landing){
+    if(!await moveBoss({actor,name:u.name,at:u.at},[plan.landing],v,meta.shape==='leap'?'LeapForth':'Strike'))return
+    items?.noteMove(u,plan.landing);u.at=plan.landing
+    act().step=(act().step||0)+1
+    paint()
+   }
+   const hammer=job(u,v,skill?'Move':'Attack')
+   hammer.effect=k=>{if(!hammer.sent&&k>=.2){hammer.sent=true;CombatFX.emit(fxName,origin,cells)}}
+   if(!await present([hammer]))return
+   for(const c of breaks)breakFieldWall(c)
+   for(const cache of struckChests)breakCache(cache)
+   if(splash.length)CombatFX.emit('Shatter',origin,splash)
+   if(!hits.size&&!splashHits.size&&!struckChests.length&&!breaks.length&&!plan?.walls.length){
+    message=meta?meta.name+' • Miss':'Miss';Music.cue('miss')
+   }
+   const actionId=skill,element=meta?.type||creatureTypes[u.name]?.[0]
+   const rolls=[Math.random(),Math.random(),Math.random()]
+   let dealt=0,killed=false
+   for(const e of new Set([...hits,...splashHits])){
+    let damage=0
+    const powers=[...(hits.has(e)?Array(skill===37?2:1).fill(meta?.power??1):[]),...(splashHits.has(e)?[.8]:[])]
+    for(let i=0;i<powers.length&&e.hp;i++){
+     const base=Math.round(memberStats(u.name).atk*powers[i])
+     let confirmed=false
+     const amount=gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll:rolls[i],criticalChance:(5+bonus(5)+(skill===36?15:0))/100,criticalMultiplier:(150+bonus(4))/100})??base
+     damage+=damageEnemy(e,amount,{critical:confirmed})
+    }
+    dealt+=damage
+    if(damage&&!e.hp)killed=true
+    if(damage){
+     const at=[...cells,...splash].find(c=>owned(e).some(p=>sameCell(p,c)))
+     if(at)CombatFX.emit('contact',at,[at])
+     reactions.push(reaction(e,v))
+     logEvent(u.name+' • '+(meta?.name??'Hammer')+' • '+e.name+' −'+damage,'cast')
+    }
+    message=(meta?.name?meta.name+' • ':'')+e.name+' −'+damage
+   }
+   for(const {foe,to,stun} of pushes)if(foe?.hp){
+    foe.at=to
+    if(stun&&!foe.boss&&!foe.post){
+     foe.hammerStun=turn;foe.warnings=[]
+     logEvent(foe.name+' hit a wall · Stunned','cast')
+    }
+   }
+   if(plan?.walls.length){
+    for(const at of plan.walls)hammerWalls.set(String(at),{at,kind:meta.shape,until:turn+(skill===9?3:4)-1})
+   }
+   const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
+   if(aftermath){const prior=u.hp;u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0));if(prior>u.hp)Music.impact(true,!u.hp)}
+   if(reactions.length&&!await present(reactions))return
+   if(plan?.landing)collectCache()
+   if(reactions.some(r=>r.dead))paint()
+   if(foes.length)await resolve()
+   else freeTurn()
   }
-  const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
-  if(aftermath){const prior=u.hp;u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0));if(prior>u.hp)Music.impact(true,!u.hp)}
-  if(reactions.length&&!await present(reactions))return
-  if(reactions.some(r=>r.dead))paint()
-  if(foes.length)resolve()
-  else freeTurn()
- }
  async function brace(){
   if(mode!=='act'||modal||bracedLeader||!party[0]?.hp||!armed())return
   const u=party[0]
@@ -1472,14 +1541,16 @@ const Adventure = (() => {
   return true
  }
  function giveFieldXP(gain){
-  if(!gain)return
-  s.xp+=gain
+  const earned = Math.min(gain, XP_CAP - s.xp)
+  if(earned <= 0)return 0
+  s.xp+=earned
   levelUp()
   for(const u of party){
    const stat=memberStats(u.name)
    if(u.hp>0)u.hp=Math.min(stat.max,u.hp+Math.max(0,stat.max-u.max))
    u.max=stat.max;u.capacity=stat.capacity
   }
+  return earned
  }
  function recordDungeonDefeat(e){
   if(!run||!e.runKey)return
@@ -1519,6 +1590,8 @@ const Adventure = (() => {
   checkpointAct()
  }
  function victory(){
+  // A finishing cast used the turn even though there is no enemy phase.
+  if(lastGigaton===turn)lastGigaton=turn-1
   resetArts()
   act().blade=!!party.find(u=>u.name==="Aegislash")?.blade
   Music.cue("win")
@@ -1528,15 +1601,18 @@ const Adventure = (() => {
    enemyDirty=false
    const award=runRules.applyVictory(act(),id,run,camp,runCount)
    if(award){
-    giveFieldXP(award.xp)
+    // The complete persistent roster includes enemies defeated before a save
+    // or reload, so partial clears do not change the group's EXP value.
+    const roster=run.rosters[camp]?.length?run.rosters[camp]:foes.map(e=>e.name)
+    const earned=giveFieldXP(award.story?award.xp:runRules.encounterXP(award.xp,s.level,id,roster))
     const fieldTier={king:1,pine:2,dig:2,keep:2,marsh:3}[id]
     const gold=award.xp?(award.story?(Math.random()<.5?fieldTier+Math.floor(Math.random()*2):0):fieldTier+camp%2):0
     s.coins+=gold
-    message=award.label+(award.xp?' • +'+award.xp+' XP':'')+(gold?' • +'+gold+' gold':'')
+    message=award.label+(earned?' • +'+earned+' XP':'')+(gold?' • +'+gold+' gold':'')
     logEvent(message)
    }
   }else once(id,()=>{
-   giveFieldXP(bosses[id]?200:100)
+   const earned=giveFieldXP(bosses[id]?200:100)
    if(bosses[id]){
     for(let i=0;i<3;i++)s.bag.push(fragment())
     message='Received three Plate Fragments'
@@ -1552,7 +1628,7 @@ const Adventure = (() => {
     const drop=Math.random()<.33
     s.coins+=gold
     if(drop)s.bag.push(fragment())
-    message='Route clear • +100 XP'+(gold?' • +'+gold+' gold':'')+(drop?' • Fragment':'')
+    message='Route clear'+(earned?' • +'+earned+' XP':'')+(gold?' • +'+gold+' gold':'')+(drop?' • Fragment':'')
     logEvent(message,'xp')
    }
   })
@@ -1881,7 +1957,16 @@ const Adventure = (() => {
   CombatFX.paint(g,project,performance.now())
   for(const d of dashes)if(d.guard.hp)CombatFX.draw(g,project,'dash',d.cells[0],d.cells,d.t,d.pass)
   if(itemAim)for(const [x,z] of items.preview(itemAim,itemTile||entry()))if(field.visibleTile(x,z))tile(pos(x,z),'#83e8a080','#b6ffd2',project)
-  if(aim&&armed())for(const [x,z] of aimCells(aim))tile(pos(x,z),'#6afaff70','#b6ffff',project)
+  for(const wall of hammerWalls.values())if(hammerWall(wall.at)&&field.visibleTile(...wall.at))TinkatonMoves.draw(g,project,wall.at,wall.kind)
+   if(aim&&armed()){
+    for(const [x,z] of aimCells(aim))tile(pos(x,z),'#6afaff70','#b6ffff',project)
+    if(party[0].name==='Tinkaton'&&moveInfo[aim]){
+     const plan=hammerPlan(aim)
+     if(plan.landing)tile(pos(...plan.landing),'#f8d86890','#fff2aa',project)
+     for(const push of plan.pushes)if(!sameCell(push.from,push.to))tile(pos(...push.to),'#f8d86890','#fff2aa',project)
+     for(const at of plan.walls)TinkatonMoves.draw(g,project,at,moveInfo[aim].shape,true)
+    }
+   }
   const actor=partyModels[party[0].name]||field.player
   const pt=project(actor.position.x/24,actor.position.z/24)
   actorLabel(p,pt.x,pt.y-10,act().dir)
@@ -1918,7 +2003,7 @@ const Adventure = (() => {
   const q=camera.position.clone().addScaledVector(v,-camera.position.y/v.y)
   const [a,b]=field.leader?.userData.tile||entry()
   facePointer((q.x/24-a)*64,(q.z/24-b)*55)
-  if(targeted(aim))cursor=[Math.round(q.x/24),Math.round(q.z/24)]
+  if(targeted(aim)||party[0].name==='Tinkaton'&&TinkatonMoves.targeted(aim))cursor=[Math.round(q.x/24),Math.round(q.z/24)]
   if(itemAim)itemTile=[Math.round(q.x/24),Math.round(q.z/24)]
   hover=null
   for(const [name,o] of world.actors){
@@ -2111,7 +2196,7 @@ const Adventure = (() => {
   },
   bagSkills(name){
    if(!books[name]){
-    const available=[1,2].map(id=>({...moveInfo[id],id,level:id===2?5:1}))
+    const available=TinkatonMoves.all
     return {known:available.filter(v=>v.level<=s.level),available,set:moves(),basic:'Hammer'}
    }
    return {known:known(name),available:Object.values(spells).filter(m=>m.who===name&&m.id%10),set:slots(name),basic:books[name][0][0]}
@@ -2128,7 +2213,7 @@ const Adventure = (() => {
   get grid(){return !!run&&!!field},get roster(){return field?party:[]},
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
-  move(d){if(targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
+  move(d){if(targeted(aim)||party[0]?.name==='Tinkaton'&&TinkatonMoves.targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
   capture,tick(t){
    if(!this.ready)return
    if(pendingTrail){pendingTrail=false;paint()}

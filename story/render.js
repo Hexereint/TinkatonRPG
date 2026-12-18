@@ -233,6 +233,7 @@ function actor(u, t, delta, collect = false) {
   if (collect) return { u, species:name, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
+  const scale=h>=80?1.25:h<=36?1.9:1.6
   const blit = (src = im) =>
     g.drawImage(
       src,
@@ -915,7 +916,15 @@ function draw(t) {
       )
         if (floor(x, y)) floorLine(x,y,(q.x-32)/64,tileRow(q.y,true))
   }
-  if (aim) targets(aim).forEach((z) => tile(z, '#6afaff70', '#b6ffff'))
+  const projectMove=(x,y)=>onMap(pos(x,y))
+  for(const wall of nativeArt()?.walls.values()??[])if(nativeWall(...wall.at))TinkatonMoves.draw(g,projectMove,wall.at,wall.kind)
+  if (aim){
+    targets(aim).forEach((z)=>tile(z,'#6afaff70','#b6ffff'))
+    const plan=nativeMovePlan(aim)
+    if(plan.landing)tile(pos(...plan.landing),'#f8d86890','#fff2aa')
+    for(const push of plan.pushes)if(String(push.from)!==String(push.to))tile(pos(...push.to),'#f8d86890','#fff2aa')
+    for(const at of plan.walls)TinkatonMoves.draw(g,projectMove,at,moveInfo[aim].shape,true)
+  }
   if (!view3d)
     for (const { e, z } of marked.values())
       tile(z, ...castColors[e.melee ? 1 : e.remaining])
@@ -1060,6 +1069,7 @@ function draw(t) {
   vignette.addColorStop(1, s.map === 3 ? '#080816b5' : '#0c081dbc')
   g.fillStyle = vignette
   g.fillRect(0, 0, 1152, 648)
+  if(!view3d)Trip.paint()
   Adventure.nativePainted?.()
 }
 requestAnimationFrame(draw)

@@ -4,7 +4,7 @@ In Act 1, open **Esc → Party → Moves** beside a recruited member. Choose a m
 
 **Tab** exchanges the controlled leader's tile and control with the next conscious member. With Tinkaton, Aegislash and Froslass recruited in that order, the first three presses change ABC → BAC → CAB → ACB. Only the selected pair trades slots. The leader stays at the front and the third actor stays on its tile. The former once-per-turn restriction is gone. Repeat as often as desired before acting. Held key repeats are ignored. Swaps never trigger attack clocks, movement effects or MP regeneration. Eject Button is retained for save compatibility and its extra swaps are redundant.
 
-All members use Tinkaton's current level. Existing saves and new recruits immediately know eligible moves. No companion XP is stored. The Act 1 level and import ceiling is now 40 for this playtest. XP awards, thresholds and the prologue cap are unchanged. This does not guarantee reaching 40 on a single story run.
+All members use Tinkaton's current level. Existing saves and new recruits immediately know eligible moves. No companion XP is stored. The global level cap and save import ceiling are 50. See [progression rules](PROGRESSION.md). Act I alone is not intended to provide enough EXP to reach Lv. 50.
 
 ## Move and cue checklist
 

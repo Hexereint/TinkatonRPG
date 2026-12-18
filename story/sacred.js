@@ -256,6 +256,42 @@ const CombatFX=(()=>{
    }
    case 'Quake':points.forEach((p,i)=>stones(p,i%4,1.27));break
    case 'Boulder': stones(B,0,1.45);break
+   case 'Steel Slash':points.forEach(p=>arc('steel',p,theta+.55,.83));break
+   case 'Double Iron Bash':points.forEach((p,i)=>{
+    const first=clamp(t*2),second=clamp(t*2-0.68)
+    arc('steel',at(p,-11,-4),theta+.62,.99,first)
+    if(second>0)arc('steel',at(p,11,-12),theta-.48,.89,second)
+    if(i%2===0)sprite('spark',at(p,0,-8),.71,frame,theta)
+   });break
+   case 'Dragon Hammer':{
+    const tip=at(mix(A,B,front),0,-23)
+    sprite('crest',tip,1.29,frame,theta+.47)
+    streak('lilac',A,B,front,1.3)
+    points.forEach((p,i)=>stones(p,i%3,.97));break
+   }
+   case 'Shadow Claw':points.forEach(p=>arc('lilac',p,theta+.48,.8));break
+   case 'Flash Cannon':{
+    const end=at(mix(A,B,front),0,-18)
+    ray(z,end,'#5eafdf',14);ray(z,end,'#cadaff',8);ray(z,end,'#ffffff',3)
+    ring(B,18+25*t,'#d4ebff');break
+   }
+   case 'Ice Beam':points.forEach((p,i)=>{
+    sprite('crystal',at(p,0,-16),.9,Math.max(0,frame-i*1.7))
+    sprite('snow',at(p,0,-20-18*t),.6,frame,theta+i*.3)
+   });break
+   case 'Heavy Slam':case 'Gigaton Hammer':{
+    const great=id==='Gigaton Hammer',lead=points[Math.floor(points.length/2)]
+    ring(lead,(great?85:55)*front,great?'#ffdf8d':'#ffb988')
+    ring(lead,(great?65:38)*front,'#fff0ca')
+    if(great){ray(at(lead,0,-102*(1-front)),lead,'#ffd789',8);sprite('crest',at(lead,0,-20),1.36,frame)}
+    points.forEach((p,i)=>stones(p,(i*3)%7,great?1.22:.92))
+    break
+   }
+   case 'Water Hammer':
+    points.forEach((p,i)=>{sprite('spray',at(p,0,-14),.94,frame-i*1.2,theta);ring(p,17+24*t,'#aaf4ff')});break
+   case 'Shatter':
+    points.forEach((p,i)=>{sprite('shard',at(p,0,-7-29*t*(1-t)),.56,frame,i*.8);ring(p,13+18*t,'#ffc78c')});break
+
    case 'contact':case 30:sprite('spark',B,id===30?1.28:.86,frame);break
    case 10:arc('steel',B,theta+.7,.69);break
    case 11:case 14:case 15:
