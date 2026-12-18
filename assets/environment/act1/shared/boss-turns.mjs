@@ -65,6 +65,7 @@ export function schedule(clock,kind,t,ctx){
   const w=pattern(last.name,ctx,2)
   if(w.cells.length)return select(w)
  }
+ if(ctx.disabled)return clock.warning=null
  const candidates=Object.keys(table).filter(n=>n!=='Brutal Swing'&&ready(n))
  candidates.sort((a,b)=>(used[a]??-1)-(used[b]??-1))
  if(last?.name==='Anchor Shot'&&ready('Brutal Swing'))candidates.unshift('Brutal Swing')

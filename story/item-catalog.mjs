@@ -23,7 +23,7 @@ export const heldCatalog = indexByName([
   held('Big Root', 'defense', 'Receive 25% more healing.'),
   held('Air Balloon', 'defense', 'Immune to Ground attacks until hit; resets each encounter.'),
   held('Quick Claw', 'utility', 'On a KO, 25% chance to gain a free one-tile move, once per turn.'),
-  held('Eject Button', 'utility', 'Taking damage as leader refreshes free swap next turn and grants an extra free swap, once per encounter.'),
+  held('Eject Button', 'utility', 'Legacy swap accessory. All leaders now swap freely without an item.'),
   held('Protective Goggles', 'utility', 'Prevents hazardous terrain damage, but not damage from direct attacks.'),
 ])
 

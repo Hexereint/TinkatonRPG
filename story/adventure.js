@@ -64,7 +64,9 @@ const Adventure = (() => {
  const safe=()=>!active()&&!!field
  function storeTest(v){sessionStorage.setItem(testKey,JSON.stringify(v))}
  const damageLabels=[]
+ let sword=null,dashes=[],swordLast=null,swordAge=0
  function leave(){
+  sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
   Music.bench=false;Music.scene=''
   field?.finale.stop()
@@ -173,6 +175,7 @@ const Adventure = (() => {
   if(!s)return
   if(field&&party.length){
    act().at=entry()
+   act().blade=!!party.find(u=>u.name==='Aegislash')?.blade
    act().order=party.map(u=>u.name)
    for(const u of party)act().health[u.name]=[u.hp,u.mp]
    const tink=party.find(u=>u.name==='Tinkaton')
@@ -294,6 +297,7 @@ const Adventure = (() => {
   throw Error('No clear landing')
  }
  async function load(){
+  sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
   hover=null;aim=null;message='';field?.finale.stop()
   cancelAnimationFrame(drawing);drawing=0
@@ -310,7 +314,7 @@ const Adventure = (() => {
   partyModels={}
   mud=[]
   trace=[]
-  turn=0;lastSwap=-1
+  turn=0;resetArts()
   team=false
   initial=null
   message=''
@@ -331,7 +335,7 @@ const Adventure = (() => {
    if(flags().gate&&!testing&&act().waterGem===undefined)act().waterGem=1
    gear=gearModule.createHeldRules(act)
    items=toolsModule.createConsumables({
-    party:()=>party,foes:()=>foes,turn:()=>turn,origin:()=>party[0],
+    ice:icy,party:()=>party,foes:()=>foes,turn:()=>turn,origin:()=>party[0],
     floor:at=>field.floor(...at)&&!closedChestAt(at),vacant,owned,canSee:at=>field.visibleTile(...at),
     tileWet:at=>mud.some(m=>sameCell(m.at,at))||(['marsh','gate','sluice','pool'].includes(areaId())&&vectors.some(v=>!field.floor(...plus(at,v)))),
     element:e=>e.element||creatureTypes[e.name]?.[0],
@@ -394,7 +398,7 @@ const Adventure = (() => {
     }
     const max=p.max,capacity=s.maxMP
     const [hp,mp]=act().health[name]||[name==='Tinkaton'?p.h:max,name==='Tinkaton'?s.mp:capacity]
-    party.push({name,at,max,capacity,hp,mp})
+    party.push({name,at,max,capacity,hp,mp,blade:name==='Aegislash'&&!!act().blade})
     if(name!=='Tinkaton')partyModels[name]=await field.standee(name,0,0)
    }
    if(bosses[id]&&!flags()[id]){
@@ -449,6 +453,7 @@ const Adventure = (() => {
      foot:(a,action)=>a===partyModels.Froslass&&action==='Walk'?-4:null,spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!!walk,town:['market','mill'].includes(id)})
     if(my!==serial)return
    }
+   if(partyModels.Aegislash&&act().blade)field.motion.form(partyModels.Aegislash,true)
    if(active()){
     initial=copy(party)
     plan()
@@ -671,18 +676,212 @@ const Adventure = (() => {
   }
   draw()
  }
- let lastSwap=-1
- function control(u){
-  if(!u||!u.hp||u===party[0])return
-  const current=party[0]
-  if(active()){
-   const gearSwap=gear?.spendSwap(current,turn)||gear?.spendSwap(u,turn)
-   if(!gearSwap&&lastSwap===turn){message='Free Swap already used this turn';hudAct();return}
-   lastSwap=turn
+ const books={
+ Aegislash:[
+ ['Steel Slash',0,0,1,'Steel','Adjacent strike','Attack'],
+ ['King’s Shield',0,10,0,'Steel','Halve next hit • counter adjacent','Charge','Rotate'],
+ ['Shadow Sneak',0,3,1.15,'Ghost','First enemy in 3 tiles','Charge','Shoot'],
+ ['Shadow Claw',15,4,1.25,'Ghost','Three tiles across front','Charge','Swing'],
+ ['Wide Guard',18,12,0,'Steel','Party damage −40% this phase','Charge','Double'],
+ ['Iron Defense',28,5,0,'Steel','Party DEF +4 for 3 turns','Rotate'],
+ ['Sacred Sword',35,10,2.4,'Fighting','Pierce 6 tiles','Charge','Attack']],
+ Froslass:[
+ ['Ice Shard',0,0,1,'Ice','First enemy in 2 tiles','Shoot'],
+ ['Icy Wind',0,3,.9,'Ice','2×2 within 3 • push 1','Charge','Shoot'],
+ ['Ice Beam',0,5,1.3,'Ice','Pierce 4 • 20% freeze','Charge','Shoot'],
+ ['Hex',18,4,1.1,'Ghost','Range 3 • +50% vs status','Twirl','Shoot'],
+ ['Frost Breath',26,5,1.15,'Ice','2×3 within 4 • 20% freeze','Charge','Strike'],
+ ['Ice Screen',36,7,0,'Ice','Wall ahead • 3 tiles for 2 turns','Twirl'],
+ ['Blizzard',40,14,.95,'Ice','4×4 within 5 • two ticks • delay movement','Charge','Twirl','Shoot']]}
+ const spells={}
+ for(const [who,list] of Object.entries(books))list.forEach(([name,level,mp,power,type,desc,...clips],i)=>{
+  const id=(who==='Aegislash'?10:20)+i
+  spells[id]={id,who,name,level,mp,power,type,desc,clips}
+ })
+ const known=name=>Object.values(spells).filter(m=>m.who===name&&m.id%10&&s.level>=m.level)
+ function slots(name){
+  const pool=known(name).map(m=>m.id),sets=act().loadouts??={}
+  const valid=(Array.isArray(sets[name])?sets[name]:[]).filter(id=>pool.includes(id))
+  return sets[name]=[...new Set([...valid,...pool])].slice(0,4)
+ }
+ function kit(name){
+  if(!books[name])return null
+  const info=id=>({...spells[id],mp:gear.cost({name},spells[id].mp,id)})
+  return {basic:spells[name==='Aegislash'?10:20],bar:slots(name).map(info)}
+ }
+ function manage(name){
+  const set=slots(name)
+  menu(name+' • Lv. '+s.level,known(name).map(m=>choice(m.name+' · '+m.mp+' MP',()=>{
+   menu(m.name,set.map((id,i)=>choice((i+1)+' • '+spells[id].name,()=>{
+    const j=set.indexOf(m.id)
+    if(j>=0)set[j]=id
+    set[i]=m.id;act().loadouts[name]=set;aim=null;cursor=null
+    if(!active())checkpointAct()
+    manage(name)
+   })),()=>manage(name),'menu',m.desc)
+  })),partyMenu,'menu',set.map((v,i)=>(i+1)+' '+spells[v].name).join(' / '))
+ }
+ let cursor=null,ice=[],storms=[],guard=-1,iron=-1,shield=null,effects=[]
+ function resetArts(){cursor=shield=null;ice=[];storms=[];effects=[];guard=iron=-1}
+ const atRange=(p,d,k)=>p.map((v,i)=>v+d[i]*k)
+ const icy=p=>ice.some(z=>z.end>=turn&&z.cells.some(c=>sameCell(c,p)))
+ const targeted=id=>[21,23,24,26].includes(id)
+ function areaFor(id){
+  const a=entry(),d=dirs[act().dir],side=[-d[1],d[0]]
+  const open=p=>field.visibleTile(...p)&&!items.blocked(p)&&!closedChestAt(p)&&(field.floor(...p)||findEnemy(p))
+  if(id===11)return [a]
+  if(id===14||id===15)return party.filter(u=>u.hp).map(u=>u.at)
+  if(id===13||id===25){
+   const row=d[0]&&d[1]?[[d[0],0],d,[0,d[1]]].map(v=>plus(a,v)):[-1,0,1].map(i=>atRange(plus(a,d),side,i))
+   return id===25?(row.every(p=>open(p)&&vacant(p))?row:[]):row.filter(open)
   }
-  stopWalking();aim=null;hover=null
-  const others=party.filter(v=>v!==u).sort((a,b)=>delta(a.at,u.at)-delta(b.at,u.at))
-  party=[u,...others]
+  if(targeted(id)){
+   const r=id===26?5:id===24?4:3,c=cursor||atRange(a,d,2)
+   if(delta(a,c)>r||!open(c))return []
+   if(id===23)return [c]
+   const w=id===26?4:2,h=id===24?3:w,out=[]
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+    const p=[c[0]+i-Math.floor((w-1)/2),c[1]+j-Math.floor((h-1)/2)]
+    if(open(p))out.push(p)
+   }
+   return out
+  }
+  const cells=[]
+  for(let i=1;i<=({10:1,12:3,16:6,20:2,22:4}[id]||0);i++){
+   const p=atRange(a,d,i),prev=atRange(a,d,i-1)
+   if(!open(p)||d[0]&&d[1]&&(!open([prev[0],p[1]])||!open([p[0],prev[1]])))break
+   cells.push(p)
+   if([12,20].includes(id)&&(findEnemy(p)||!active()&&camps.some(c=>c.units.some(e=>e.actor.material.visible&&sameCell(e.at,p)))))break
+  }
+  return cells
+ }
+ const disabled=e=>e.silencedUntil>=turn
+ const stalled=e=>e.holdUntil>=turn
+ function statusRoll(e,id,roll=Math.random){
+  if(id<=20||!e.hp)return
+  if(!disabled(e)&&roll()<.45){e.silencedUntil=turn+5;burst(31,[e.at]);Music.cue('cast','Disable')}
+  if([22,24].includes(id)&&!e.boss&&!e.post&&roll()<.2){
+   items.freeze(e);burst(32,[e.at]);Music.cue('cast','Freeze')
+  }
+ }
+ function burst(id,cells){effects.push({id,origin:[...entry()],cells:cells.map(c=>[...c]),start:performance.now(),frames:0})}
+ function strikeCells(m,cells,u,storm=null){
+  const hits=new Set(cells.map(findEnemy).filter(Boolean)),reactions=[]
+  let dealt=0,killed=false
+  const criticalRoll=Math.random()
+  for(const e of hits){
+   const hex=m.id===23&&(disabled(e)||stalled(e)||items.ailing(e))?1.5:1
+   let critical=false
+   const amount=gear.outgoing(u,e,Math.round(s.atk*m.power*hex),{element:m.type,skill:m.id%10?m.id:0,actionId:m.id,superEffective:isStrong(m.type,e),criticalChance:.05,criticalRoll,onCritical:v=>critical=v})
+   const hit=damageEnemy(e,amount,{critical})
+   if(!hit)continue
+   const cell=cells.find(c=>owned(e).some(p=>sameCell(p,c)))
+   if(m.id===16&&sword)sword.contacts.push(cell)
+   else CombatFX.emit('contact',cell,[cell])
+   dealt+=hit;killed||=!e.hp
+   const dir=e.at.map((x,i)=>Math.sign(x-u.at[i]))
+   reactions.push(reaction(e,dir))
+   logEvent(m.name+' • '+e.name+' −'+hit,'cast')
+   if(e.hp){
+    if(m.id===21&&!e.post&&!e.large){
+     const p=plus(e.at,dir)
+     if(vacant(p)&&(!dir[0]||!dir[1]||passable([p[0],e.at[1]])&&passable([e.at[0],p[1]])))e.at=p
+    }
+    const first=!storm||!storm.delayed.has(e)
+    if(storm&&first){
+     storm.delayed.add(e);e.holdUntil=Math.max(turn-1,e.holdUntil??-1)+1
+    }
+    if(first)statusRoll(e,m.id)
+   }
+  }
+  if(!dealt)Music.cue('miss')
+  return {dealt,killed,reactions}
+ }
+ async function companionCast(u,id){
+  const m=spells[id]
+  if(!m||m.who!==u.name||!u.hp||id%10&&!slots(u.name).includes(id))return
+  const cost=id%10?gear.cost(u,m.mp,id):0,cells=areaFor(id)
+  if(u.mp<cost||!cells.length||id===23&&!findEnemy(cells[0])&&!(!active()&&camps.some(c=>c.units.some(e=>e.actor.material.visible&&sameCell(cells[0],e.at))))){
+   message=u.mp<cost?'Low MP':'No valid target';Music.cue('miss');hudAct();return
+  }
+  if(!active()&&m.power){
+   const campInRange=camps.find(c=>c.units.some(enemy=>enemy.actor.material.visible&&cells.some(t=>sameCell(t,enemy.at))))
+   if(campInRange)beginCamp(campInRange,false)
+  }
+  cursor=null;u.mp-=cost
+  if(u.name==='Aegislash'&&(id===11||id!==10&&m.power)){
+   u.blade=id!==11
+   field.motion.form(partyModels[u.name],u.blade)
+  }
+  message=m.name
+  hudAct()
+  const action=job(u,dirs[act().dir],...m.clips)
+  if(id===16){
+   swordLast=null;swordAge=0
+   sword=Sacred.create([...u.at],cells)
+   action.phase=sword.advance
+   action.assets=Sacred.ready
+  }else action.effect=k=>{if(!action.sent&&k>=.35){action.sent=true;Music.cue('cast',m.name);burst(id,cells)}}
+  if(!await present([action])){if(id===16)sword=null;return}
+  message=m.name
+  let result={dealt:0,killed:false,reactions:[]}
+  if(id===11)shield={owner:u,at:turn}
+  else if(id===14)guard=turn
+  else if(id===15)iron=turn+2
+  else if(id===25)ice.push({cells,end:turn+1})
+  else{
+   const storm=id===26?{cells,u,delayed:new Set(),next:turn+1}:null
+   if(storm)storms.push(storm)
+   if(id===16)Music.cue('cast',m.name)
+   result=strikeCells(m,cells,u,storm)
+   if(result.dealt&&id!==16){effects=effects.filter(e=>e.id!==id);burst(id,cells)}
+   if(!result.dealt)message+=' • Miss'
+  }
+  const post=gear.afterAction(u,result.dealt,{skill:id%10?id:0,actionId:id,connected:!!result.dealt,killed:result.killed,attacked:!!m.power,turn})
+  const prior=u.hp
+  if(post)u.hp=Math.max(0,Math.min(u.max,u.hp+(post.heal||0))-(post.recoil||0))
+  if(u.hp<prior){Music.impact(true,!u.hp);result.reactions.push(reaction(u,dirs[act().dir]))}
+  hudAct()
+  if(id===16){swordLast=performance.now();sword.finish(0)}
+  if(result.reactions.length&&!await present(result.reactions))return
+  paint()
+  if(foes.length)await resolve()
+  else freeTurn()
+ }
+ function drawArts(project){
+  const now=performance.now()
+  g.save()
+  function particles(id,cells,t,origin=entry()){
+   CombatFX.draw(g,project,id,origin,cells,t)
+   if(id===31||id===32){
+    g.font='bold 13px monospace';g.fillStyle=id===31?'#df92ff':'#99edff'
+    for(const c of cells){const p=project(...c);g.fillText(id===31?'DISABLE':'FREEZE',p.x-25,p.y-(id===31?65:80))}
+   }
+  }
+  for(const wall of ice)if(wall.end>=turn)particles(25,wall.cells,0)
+  for(const z of storms)if(!effects.some(e=>e.id===26&&e.cells.length===z.cells.length&&e.cells.every((c,i)=>sameCell(c,z.cells[i]))))CombatFX.draw(g,project,26,entry(),z.cells,0,0)
+  effects=effects.filter(e=>{
+   const t=e.t??.09
+   if(t>=1)return false
+   if(e.id===26&&t>.55&&!storms.length)return false
+   particles(e.id,e.cells,t,e.origin)
+   e.t=t+Math.min(.27,Math.max(0,now-e.start)/490);e.start=now
+   return true
+  })
+  g.restore()
+ }
+ function control(u){
+  const slot=party.indexOf(u),current=party[0]
+  if(slot<1||u.hp<=0)return
+  stopWalking();aim=null;hover=null;itemAim=null;itemTile=null
+  // Slots keep their geography. Units keep their own gear, effects and resources.
+  cursor=null
+  const front=current.at
+  current.at=u.at
+  u.at=front
+  party[slot]=current
+  party[0]=u
+  field.motion.exchange(partyModels[current.name]||field.player,partyModels[u.name]||field.player)
   paint();field.motion.face(act().dir)
   if(!modal)hudAct()
  }
@@ -691,6 +890,7 @@ const Adventure = (() => {
   items.push(choice('Consumables and loot',packMenu))
   if(run?.revealed)items.push(choice('Dungeon map',showMap))
   for(const u of party){
+   if(books[u.name])items.push(choice('Moves • '+u.name,()=>manage(u.name)))
    if(u!==party[0]&&u.hp>0)items.push(choice('Lead • '+u.name,()=>{control(u);close()}))
    if(flags().stone)items.push(choice((gearModule.heldFor(act(),u.name)||'Held item')+' • '+u.name,()=>equipMenu(u)))
    if(flags().harvest){
@@ -865,7 +1065,7 @@ const Adventure = (() => {
    }
    const goal=items?.decoy()||party.find(u=>u.hp&&!items?.hidden(u))?.at
    if(!goal){e.warnings=e.warnings.filter(w=>w.due>=turn);continue}
-   const ctx={body:owned(e),target:[...goal],guards:guards(),
+   const ctx={disabled:disabled(e),body:owned(e),target:[...goal],guards:guards(),
     floor:p=>field.floor(...p)&&!items?.blocked(p),empty:p=>vacant(p)&&!mud.some(m=>sameCell(m.at,p))}
    let w=field.bossTurns.schedule(e.clock,e.name,turn,ctx)
    if(w?.lanes.length&&w.pass===1&&vacant([0,-4])){
@@ -883,7 +1083,7 @@ const Adventure = (() => {
   }
  }
  function job(u,dir,...actions){
-  return {actor:u.actor||partyModels[u.name]||field.player,name:u.name,actions,dir,dead:!u.hp}
+  return {actor:u.actor||partyModels[u.name]||field.player,name:u.blade?"Aegislash/Blade":u.name,actions,dir,dead:!u.hp}
  }
  function reaction(u,v){return job(u,v.map(n=>-n),u.hp?'Hurt':'KO')}
  async function present(jobs){
@@ -937,10 +1137,11 @@ const Adventure = (() => {
     for(const {guard,lane} of pair)if(guard.hp)for(const u of party){
      if(u.hp&&lane.cells.some(p=>sameCell(p,u.at))&&hurt(u,w.damage,{source:guard,melee:true,cells:lane.cells}))reactions.set(u,reaction(u,lane.dir))
     }
-   })
+   },(pair,t)=>{if(field===here)dashes=pair.map(({lane,guard})=>({cells:lane.cells,guard,t,pass:w.pass}))})
    if(field===here&&modal==='crosscut'&&reactions.size)await here.perform([...reactions.values()],overlayField)
   }finally{
    hud.inert=false
+   dashes=[]
    if(field===here&&modal==='crosscut')modal=''
   }
  }
@@ -972,10 +1173,17 @@ const Adventure = (() => {
  function hurt(u,amount,info={}){
   info={...info,terrain:!!(info.terrain||info.hazard),attacker:info.attacker||info.source}
   if(immune||!u?.hp||gear?.immune(u,info)){if(u?.hp)Music.cue('blocked');return false}
-  const before=u.hp,base=4+(u.name==='Tinkaton'?bonus(0):2)
+  const before=u.hp,base=4+(u.name==='Tinkaton'?bonus(0):2)+(iron>=turn?4:0)
+  const parry=shield?.owner===u&&shield.at===turn&&!info.terrain&&info.attacker
+  if(parry)shield=null
   const defense=gear?.defense(u,base)??base
   const hit=braceDamage(Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6)),u===bracedLeader)
-  const mitigated=items?.modifyIncoming(u,hit,info)??hit
+  const reduced=Math.round(hit*(guard===turn?.6:1)*(parry?.5:1))
+  const mitigated=items?.modifyIncoming(u,reduced,info)??reduced
+  if(parry&&info.attacker.hp&&owned(info.attacker).some(t=>delta(t,u.at)<=1)){
+   burst(30,[info.attacker.at]);Music.cue('cast','Counter')
+   damageEnemy(info.attacker,s.atk,{reflected:true})
+  }
   u.hp=Math.max(0,u.hp-(gear?.incoming(u,mitigated,info)??mitigated))
   Music.impact(before>u.hp,!u.hp)
   if(before>u.hp){
@@ -992,7 +1200,7 @@ const Adventure = (() => {
   const queue=[[e.at,null]],seen=new Set([String(e.at)])
   for(const [at,first] of queue){
    if(delta(at,goal)<=1&&field.canSeeThrough(at,goal))return first||at
-   const next=dirs.map(d=>plus(at,d)).filter(v=>vacant(v)&&field.canSeeThrough(at,v)).sort((a,b)=>delta(a,goal)-delta(b,goal))
+   const next=dirs.map(d=>plus(at,d)).filter(v=>vacant(v)&&field.canSeeThrough(at,v)&&!icy([v[0],at[1]])&&!icy([at[0],v[1]])).sort((a,b)=>delta(a,goal)-delta(b,goal))
    for(const v of next){
     if(seen.has(String(v)))continue
     seen.add(String(v))
@@ -1026,6 +1234,16 @@ const Adventure = (() => {
    if(field===here&&modal==='art')modal=prev
   }
  }
+ function screened(e,p,v){
+  if(!v||!ice.length)return false
+  const dir=v.map(Math.sign)
+  for(let i=1;i<=6;i++){
+   const q=atRange(p,dir,-i)
+   if(owned(e).some(t=>sameCell(q,t)))break
+   if(icy(q)||icy(p))return true
+  }
+  return false
+ }
  async function resolve(){
   if(modal||mode!=='act')return
   if(!active()||foes.some(e=>e.boss&&!e.hp)){
@@ -1035,6 +1253,12 @@ const Adventure = (() => {
    }
    return victory()
   }
+  for(const zone of storms.filter(z=>z.next===turn)){
+   storms=storms.filter(z=>z!==zone)
+   Music.cue('cast','Blizzard');burst(26,zone.cells)
+   const {reactions}=strikeCells(spells[26],zone.cells,zone.u,zone)
+   if(reactions.length&&!await present(reactions))return
+  }
   mud=mud.filter(m=>m.expire>turn)
   items?.onTurn()
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
@@ -1042,11 +1266,20 @@ const Adventure = (() => {
    if(!e.hp||items&&!items.enemyCanAct(e))continue
    for(const w of e.warnings.filter(w=>w.due===turn)){
     if(!e.hp)break
+    if(['Anchor Shot','Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
     if(w.ambush){e.cornerOpening=null;e.actor.userData.ambushHidden=false}
     if(w.lanes?.length&&!guards().length)continue
     paint()
     Music.cue('cast',w.name,w.pass||1)
-    if(!w.continuation&&!await present([job(e,w.forward,...castKeys(e,w))]))return
+    const cue=e.name==='Dhelmise'&&w.name==='Brutal Swing'?'Undertow':w.name
+    const origin=e.large?plus(e.at,[.5,.5]):e.at
+    if(!w.continuation){
+     const action=job(e,w.forward,...castKeys(e,w))
+     if(e.boss&&!w.lanes?.length)action.effect=k=>{
+      if(k>=.24&&!action.sent){action.sent=true;CombatFX.emit(cue,origin,w.cells,w.pass)}
+     }
+     if(!await present([action]))return
+    }else CombatFX.emit(cue,origin,w.cells,w.pass)
     if(w.lanes?.length){
      const here=field
      await crosscut(w)
@@ -1059,7 +1292,7 @@ const Adventure = (() => {
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
      const hit=hurt(u,w.damage,{source:e,element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
-     if(hit)reactions.push(reaction(u,w.forward))
+     if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
      if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
      if(w.name==='Anchor Shot'&&!items?.mitigatePush(u)){
       const best=ring(e).filter(vacant).sort((a,b)=>delta(a,u.at)-delta(b,u.at))[0]
@@ -1070,22 +1303,23 @@ const Adventure = (() => {
       if(vacant(next))u.at=next
      }
     }
+    if(!e.hp)reactions.push(reaction(e,w.forward))
     if(reactions.length&&!await present(reactions))return
-    if(w.move&&(!items||items.enemyCanMove(e))){
+    if(e.hp&&w.move&&(!items||items.enemyCanMove(e))){
      const path=field.bossTurns.chargePath(e.at,w.forward,w.move,at=>bossCanOccupy(e,at))
      if(path.length){
       if(!await moveBoss(e,path,w.forward,'Strike'))return
      }else if(!await present([job(e,w.forward,'Strike')]))return
     }
    }
-   if(e.hp&&(!items||items.enemyCanMove(e))&&e.name==='Swampert'&&party.some(u=>u.hp)&&!e.warnings.some(w=>!w.continuation)){
+   if(e.hp&&!stalled(e)&&(!items||items.enemyCanMove(e))&&e.name==='Swampert'&&party.some(u=>u.hp)&&!e.warnings.some(w=>!w.continuation)){
     const goal=items?.decoy()||party.find(u=>u.hp&&!items?.hidden(u))?.at
     if(!goal)continue
     const reach=at=>Math.min(...owned(e,at).map(v=>delta(v,goal)))
     const step=field.bossTurns.approachStep(e.at,reach,at=>bossCanOccupy(e,at))
     if(step&&!await moveBoss(e,[step],step.map((n,i)=>n-e.at[i]),'Walk'))return
    }
-   if(e.hp&&(!items||items.enemyCanMove(e))&&!e.boss&&!e.post&&!e.warnings.length){
+   if(e.hp&&!stalled(e)&&(!items||items.enemyCanMove(e))&&!e.boss&&!e.post&&!e.warnings.length){
     e.at=pursue(e)
    }
   }
@@ -1098,11 +1332,13 @@ const Adventure = (() => {
   for(const u of party)if(u.hp)u.mp=Math.min(u.capacity,u.mp+(u===party[0]?2:1))
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
   turn++
+  ice=ice.filter(z=>z.end>=turn)
   plan()
   if(enemyDirty){enemyDirty=false;checkpointAct()}
   hudAct()
  }
  function aimCells(skill){
+  if(spells[skill])return areaFor(skill)
   const v=dirs[act().dir]
   const rays=skill===2?dirs:[v],cells=[]
   for(const [dx,dz] of rays){
@@ -1122,6 +1358,8 @@ const Adventure = (() => {
   aim=null
   if(itemAim)return useKit()
   if(!armed())return
+  if(books[party[0].name])return companionCast(party[0],skill||kit(party[0].name).basic.id)
+  if(skill>2)return
   const u=party[0],baseCost=[0,3,5][skill],cost=gear?.cost(u,baseCost,skill)??baseCost
   if(!u.hp)return
   if(u.mp<cost){message='Low MP • Q to Brace';return hudAct()}
@@ -1133,7 +1371,9 @@ const Adventure = (() => {
   const reactions=[]
   Music.cue('cast',Music.skill[skill])
   u.mp-=cost
-  if(!await present([job(u,v,skill?'Move':'Attack')]))return
+  const hammer=job(u,v,skill?'Move':'Attack')
+  hammer.effect=k=>{if(!hammer.sent&&k>=.2){hammer.sent=true;CombatFX.emit(Music.skill[skill],u.at,cells)}}
+  if(!await present([hammer]))return
   for(const cache of struckChests)breakCache(cache)
   if(!hits.size&&!struckChests.length)Music.cue('miss')
   const actionId=skill,element=skill===1?'Rock':skill===2?'Dark':creatureTypes[u.name]?.[0],criticalRoll=Math.random()
@@ -1144,7 +1384,11 @@ const Adventure = (() => {
    const damage=damageEnemy(e,gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll,criticalChance:u.name==='Tinkaton'?(5+bonus(5))/100:.05,criticalMultiplier:u.name==='Tinkaton'?(150+bonus(4))/100:1.5})??base,{critical:confirmed})
    dealt+=damage
    if(damage&&!e.hp)killed=true
-   if(damage)reactions.push(reaction(e,v))
+   if(damage){
+    const at=cells.find(c=>owned(e).some(p=>sameCell(p,c)))
+    if(at)CombatFX.emit('contact',at,[at])
+    reactions.push(reaction(e,v))
+   }
    message=e.name+' −'+damage
    if(damage)logEvent(u.name+' hit '+e.name+' for '+damage,'cast')
   }
@@ -1173,7 +1417,9 @@ const Adventure = (() => {
  }
  function freeTurn(){
   items?.onTurn()
+  storms=storms.filter(z=>z.next>turn)
   turn++
+  ice=ice.filter(z=>z.end>=turn)
   for(const member of party)if(member.hp)member.mp=Math.min(member.capacity,member.mp+1)
   message=''
   hudAct()
@@ -1205,7 +1451,7 @@ const Adventure = (() => {
  function beginCamp(group,ambusher){
   const at=entry()
   camps.splice(camps.indexOf(group),1)
-  camp=group.i;gear?.reset();lastSwap=-1
+  camp=group.i;gear?.reset()
   for(const u of group.units){
    const e=enemy(u.name,u.actor,u.at)
    e.runKey=u.runKey
@@ -1269,6 +1515,8 @@ const Adventure = (() => {
   checkpointAct()
  }
  function victory(){
+  resetArts()
+  act().blade=!!party.find(u=>u.name==="Aegislash")?.blade
   Music.cue("win")
   const id=areaId()
   if(run&&camp>=0){
@@ -1326,6 +1574,7 @@ const Adventure = (() => {
  function restart(){
   if(!initial)return close()
   party=copy(initial)
+  act().blade=!!party.find(u=>u.name==="Aegislash")?.blade
   act().at=entry()
   act().order=party.map(u=>u.name)
   act().health=Object.fromEntries(party.map(u=>[u.name,[u.hp,u.mp]]))
@@ -1370,6 +1619,7 @@ const Adventure = (() => {
   aim=null
   act().dir=facing(...v)
   field.motion?.face(act().dir)
+  if(v[0]&&v[1]&&(icy(plus(entry(),[v[0],0]))||icy(plus(entry(),[0,v[1]]))))return false
   if(v[0]&&v[1]&&['market','mill'].includes(areaId())&&
      (!passable(plus(entry(),[v[0],0]))||!passable(plus(entry(),[0,v[1]]))))return false
   if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])||closedChestAt([entry()[0]+v[0],entry()[1]])||closedChestAt([entry()[0],entry()[1]+v[1]])))return false
@@ -1526,7 +1776,8 @@ const Adventure = (() => {
    e.actor.userData.goal=e.at
    e.actor.position.set(e.at[0]*24+shift,2,e.at[1]*24+shift)
    for(const w of e.warnings){
-    const cells=w.lanes?.length?w.lanes.filter(l=>guards().some(g=>g.key===l.key)).flatMap(l=>l.cells):w.cells
+    const projectile=['Anchor Shot','Power Whip','Psycho Cut'].includes(w.name)
+    const cells=projectile?w.cells.filter(p=>!screened(e,p,w.forward)):w.lanes?.length?w.lanes.filter(l=>guards().some(g=>g.key===l.key)).flatMap(l=>l.cells):w.cells
     for(const v of cells){
      const k=String(v),prior=marked.get(k)
      if(!prior||w.due<prior.due)marked.set(k,{v,due:w.due,color:field.bossTurns.tint(w,turn)})
@@ -1568,17 +1819,19 @@ const Adventure = (() => {
    bar.style.cssText='position:absolute;top:2%;left:30%;width:34%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
    bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
    const labels=boss.warnings.map(w=>w.name+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.due>turn?' +'+(w.due-turn):''))
+   if(disabled(boss))labels.push('Disabled '+(1+boss.silencedUntil-turn))
    if(labels.length)bar.append(labels.join(' · '))
    views.append(bar)
   }
+  const buffs=[u.name==='Aegislash'?(u.blade?'Blade Forme':'Shield Forme'):'',iron>=turn?'DEF +4':'',guard>=turn?'Wide Guard':''].filter(Boolean).join(' · ')
   const warning=foes.filter(e=>e.hp&&(e.boss||field.visibleTile(...e.at)&&e.actor.material.visible)).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join(' · ')
   const local=destinations()
   field.setCrossingLights?.(local.filter(r=>r.to))
   updateMinimap(false,local.filter(r=>r.to).map(r=>[...r.at,r.locked]))
   const near=local.find(r=>r.name&&delta(r.at,entry())<=1)
   const effects=items?.status(u)?.map(b=>({iron:'Iron Draught',stone:'Stone Skin',sub:'Doll',anchor:'Anchor',spikes:'Spiked Guard',dodge:'Dodge Feather',shield:'Shield'}[b.id]+(b.remaining?' '+b.remaining+'T':b.shield?' '+b.shield+' HP':b.hits?' '+b.hits+' hits':''))).join(' · ')
-  refresh({...u,followers:party.slice(1),title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
-   note:itemAim?'Target: '+itemAim+' • click or Space • Esc cancels':active()?[warning,message,effects].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
+  refresh({...u,kit:kit(u.name),followers:party.slice(1),title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
+   note:itemAim?'Target: '+itemAim+' • click or Space • Esc cancels':active()?[buffs,warning,message,effects].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
    combat:armed(),skillAim:aim,itemAiming:!!itemAim,controls:key=>(!active()&&near?key('F','Talk','Adventure.interact()'):'')+
    (party.length>1?key('Shift',team?'Team':'Follow','Adventure.team()'):'')})
   refreshTest()
@@ -1610,6 +1863,18 @@ const Adventure = (() => {
     if(field.floor(x,z)&&field.visibleTile(x,z))tile(pos(x,z),'#0d10230c','#f7eedd30',project)
    tile(pos(a,b),'#fff0a21c','#ffe89586',project)
   }
+  drawArts(project)
+  if(sword){
+   if(swordLast!==null){
+    const clock=performance.now()
+    swordAge+=Math.min(.23,(clock-swordLast)/360);swordLast=clock
+    if(swordAge>=1)sword=null
+    else sword.finish(swordAge)
+   }
+   sword?.draw(g,project)
+  }
+  CombatFX.paint(g,project,performance.now())
+  for(const d of dashes)if(d.guard.hp)CombatFX.draw(g,project,'dash',d.cells[0],d.cells,d.t,d.pass)
   if(itemAim)for(const [x,z] of items.preview(itemAim,itemTile||entry()))if(field.visibleTile(x,z))tile(pos(x,z),'#83e8a080','#b6ffd2',project)
   if(aim&&armed())for(const [x,z] of aimCells(aim))tile(pos(x,z),'#6afaff70','#b6ffff',project)
   const actor=partyModels[party[0].name]||field.player
@@ -1617,6 +1882,7 @@ const Adventure = (() => {
   actorLabel(p,pt.x,pt.y-10,act().dir)
   for(const e of foes)if(e.hp&&!e.boss&&e.actor.material.visible&&field.visibleTile(...e.at)&&modal!=='crosscut'){
    const pt=project(e.actor.position.x/24,e.actor.position.z/24)
+   if(disabled(e)){g.fillStyle='#e6b6ff';g.font='bold 12px monospace';g.fillText('DISABLED '+(1+e.silencedUntil-turn),pt.x-36,pt.y-77)}
    actorLabel({n:e.name,h:e.hp,max:e.max,active:true},pt.x,pt.y-18)
   }
   // Keep the footprint snapshot alive through Hurt/Faint, even after removal.
@@ -1647,6 +1913,7 @@ const Adventure = (() => {
   const q=camera.position.clone().addScaledVector(v,-camera.position.y/v.y)
   const [a,b]=field.leader?.userData.tile||entry()
   facePointer((q.x/24-a)*64,(q.z/24-b)*55)
+  if(targeted(aim))cursor=[Math.round(q.x/24),Math.round(q.z/24)]
   if(itemAim)itemTile=[Math.round(q.x/24),Math.round(q.z/24)]
   hover=null
   for(const [name,o] of world.actors){
@@ -1832,7 +2099,7 @@ const Adventure = (() => {
   get roster(){return field?party:[]},
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
-  move(d){if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
+  move(d){if(targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
   capture,tick(t){
    if(!this.ready)return
    if(pendingTrail){pendingTrail=false;paint()}
@@ -1847,7 +2114,8 @@ const Adventure = (() => {
   party(){resume();partyMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
   openDebug(){if(field)resume();debug()},
   team(){if(party.length>1){team=!team;hudAct()}},
-  refresh:hudAct,target(m){if(armed()&&learned().includes(m)){aim=aim===m?null:m;Music.cue(aim?"aim":"back");hudAct()}},
+  hotkeys(){return books[party[0]?.name]?slots(party[0].name):moves()},
+  refresh:hudAct,target(m){if(armed()&&this.hotkeys().includes(m)){cursor=null;aim=aim===m?null:m;Music.cue(aim?"aim":"back");hudAct()}},
   brace,strike:attack,
   nativePainted(){if(stage.dataset.travel==='town')delete stage.dataset.travel},
   branch,location:v=>namesById[v.act?.area],load,leave,roads,cloverTalk,storeTest,pauseEntries,debug,exitForge,

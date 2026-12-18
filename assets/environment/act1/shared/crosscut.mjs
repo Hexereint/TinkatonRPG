@@ -52,6 +52,7 @@ export function combatStage(shadows,draw){
  }
  async function perform(jobs,overlay){
   const tracks=await Promise.all(jobs.map(async j=>{
+   if(j.assets)await j.assets
    const keys=j.actions.flatMap(a=>art.moves(j.name,a))
    const clips=(await Promise.all(keys.map(k=>clip(j.name,k)))).filter(Boolean)
    return {...j,clips,slot:snapshot(j.actor)}
@@ -60,7 +61,8 @@ export function combatStage(shadows,draw){
    for(let i=0;tracks.some(j=>j.clips[i]);i++){
     const current=tracks.filter(j=>j.clips[i])
     await animate(Math.max(...current.map(j=>art.duration(j.clips[i].key))),k=>{
-     for(const j of current)j.slot.set(j.clips[i],j.dir,k)
+     for(const j of current)j.phase?.(i,k)
+     for(const j of current){j.slot.set(j.clips[i],j.dir,k);if(i===j.clips.length-1)j.effect?.(k)}
     },overlay)
    }
   }finally{
@@ -95,7 +97,7 @@ export function combatStage(shadows,draw){
    if(map.repeat.y<1)map.offset.y=1-(row(dir)+1)*map.repeat.y
   }
  }
- async function crosscut(items,overlay,hit){
+ async function crosscut(items,overlay,hit,trail){
   const [leap,charge,strike]=await Promise.all(['LeapForth','Charge','Strike'].map(k=>clip('Pawniard',k)))
   const live=items.filter(i=>i.guard.hp)
   for(const item of live)item.slot=snapshot(item.guard.actor)
@@ -123,8 +125,10 @@ export function combatStage(shadows,draw){
       if(strike)slot.set(strike,lane.dir,t)
       place(guard,lerp(lane.cells[0],lane.cells.at(-1),t))
      }
+     trail?.(pair,t)
      if(t>=.6&&!scored){scored=true;hit(pair)}
     },overlay)
+    trail?.([],1)
     for(const {slot} of pair)slot.restore()
    }
    const returns=live.filter(({lane,end})=>String(lane.cells.at(-1))!==String(end))

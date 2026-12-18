@@ -11,7 +11,7 @@ After Torkoal, walk through the north fork in Cloverbridge. Take the west path t
 
 ## Controls
 
-- In Act 1 with recruited companions, press Tab to control the next living member. The camera, mouse aim, HUD and skills follow that member. Tab costs no turn. Press Shift to switch between Follow and Team movement. Tab still navigates menus.
+- In Act 1 with recruited companions, press Tab to control the next living member. The camera, mouse aim, HUD and skills follow that member. The selected companion takes your front tile and the previous leader takes theirs. Other members stay put. Press Tab again as often as you like before acting. Swaps cost no turns or MP and never regenerate MP. Press Shift to switch between Follow and Team movement. Tab still navigates menus.
 - In Muddy Excavation, clear all three groups to reach the western boss exit. You can go back east to Upper Hillside between encounters.
 
 - Hold WASD to walk smoothly outside combat. When a foe engages, movement stops. Press once per tile in combat. Combine two movement keys (such as W + D) for one diagonal step. Aim in eight directions with the mouse.
@@ -67,3 +67,7 @@ The low-profile command strip keeps Bag and Hammer left, combat in fixed center 
 ## Music and sound
 
 Click or press a key to start audio. In Settings, Sound mutes both channels. Music and SFX have separate volume controls. Audio pauses when the window loses focus. See the [score book and map list](score/README.md).
+
+## Party moves
+
+Open Esc → Party → Moves in an Act 1 field to assign the selected companion's learned moves to 1–4. Space uses their free basic attack. See [companion controls, progression and cues](COMPANIONS.md).
