@@ -9,10 +9,10 @@ function rowY(y) {
     s?.map === 3 && !s.room ? Math.min(1, Math.max(0, (y - 29) / 3)) : 0
   return 55 * (y - offset) + 20
 }
-function tileRow(y) {
+function tileRow(y,continuous=false) {
   let row = (y - 20) / 55
   if (s.map === 3 && !s.room) row += Math.max(0, Math.min(1, (row - 29) / 2))
-  return Math.round(row)
+  return continuous?row:Math.round(row)
 }
 const image = (file) => {
   let im = new Image()
@@ -30,6 +30,12 @@ let lastMap = -1,
   previous = 0
 const motion = new WeakMap()
 function coords(u, delta) {
+  if(u.follower){
+    const k=walk?.from&&u.origin?walk.progress??0:1
+    if(k===1)return pos(X(u),Y(u))
+    const dx=X(u)-X(u.origin),dy=Y(u)-Y(u.origin),bend=u.swap?1.35*k*(1-k):0
+    return pos(X(u.origin)+dx*k-dy*bend,Y(u.origin)+dy*k+dx*bend)
+  }
   if (u === p && walk && motion.has(p)) return motion.get(p)
   let q = motion.get(u) || pos(X(u), Y(u))
   q.x += (X(u) - q.x) * delta
@@ -82,10 +88,26 @@ let view3d
 function onMap(z) {
   return view3d ? view3d.project(X(z), Y(z)) : pos(X(z), Y(z))
 }
+// Ordinary lines only. Use the rendered actor rather than the destination cell.
+function floorLine(x,y,cx,cy,project){
+  let opacity=1
+  if(settings.grid!=='Always On'){
+    const d2=(x-cx)**2+(y-cy)**2
+    if(d2>=49)return
+    if(d2>9){
+      const t=(7-Math.sqrt(d2))/4
+      opacity=t*t*(3-2*t)
+    }
+  }
+  const saved=g.globalAlpha
+  g.globalAlpha=saved*opacity
+  tile(pos(x,y),'#0d10230c','#f7eedd30',project)
+  g.globalAlpha=saved
+}
 function tile(z, c, edge, projectField) {
   if (view3d||projectField) {
     g.save()
-    g.globalAlpha = 0.76
+    g.globalAlpha *= 0.76
     const upper = (Y(z) + rowY(z.y - 1)) / 2 + 1,
       lower = (Y(z) + rowY(z.y + 1)) / 2 - 1
     g.beginPath()
@@ -186,6 +208,7 @@ function actor(u, t, delta, collect = false) {
   if (!u.start || dt < 0 || dt > (actionTicks[a] || 0))
     a = 'Idle'
   if (u === p && walk) a = 'Walk'
+  if(u.follower)a=walk?.from&&u.origin?'Walk':'Idle'
   const native=sampleCoreArt(u,t)
   if(!native&&departing.has(u)){
    if(!coreTracks.get(u)?.length)departing.delete(u)
@@ -204,7 +227,7 @@ function actor(u, t, delta, collect = false) {
    im=c.im;w=c.w;h=c.h;a=c.key
   }
   if (!im?.naturalWidth) return
-  const f=native?native.col:spriteFrame(d,a,dt,t,u.x,u===p&&walk)
+  const f=native?native.col:spriteFrame(d,a,dt,t,u.x,(u===p||u.follower)&&walk)
   let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
   const row=im.height>=8*h?spriteRow(native?.dir??u.d):0
   if (collect) return { u, species:name, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
@@ -300,6 +323,7 @@ function actor(u, t, delta, collect = false) {
   actorLabel(u, x, y)
 }
 function actorLabel(u, x, y, heading=s.dir) {
+  if(u.follower)return // The party HUD already names companions.
   if (u === p) {
     const [dx, dy] = dirs[heading]
     g.save()
@@ -882,14 +906,15 @@ function draw(t) {
     else landscape(maps[s.map], q, t, W, H)
     if (s.map === 3 && !s.room) townDepth(q, false)
   }
-  if (settings.grid || aim || battle())
+  if (settings.grid==='Always On'||(settings.grid==='Nearby'&&(aim||battle()))) {
     for (let y = 2; y <= (s.map === 3 ? 44 : 13); y++)
       for (
         let x = view3d ? 0 : Math.floor(cam.x / 64);
         x < (view3d ? 60 : (cam.x + 1152) / 64);
         x++
       )
-        if (floor(x, y)) tile(pos(x, y), '#0d10230c', '#f7eedd30')
+        if (floor(x, y)) floorLine(x,y,(q.x-32)/64,tileRow(q.y,true))
+  }
   if (aim) targets(aim).forEach((z) => tile(z, '#6afaff70', '#b6ffff'))
   if (!view3d)
     for (const { e, z } of marked.values())
@@ -954,7 +979,7 @@ function draw(t) {
   if (
     s.map !== 3 &&
     !marked.has(p.x + ',' + p.y) &&
-    (battle() || aim || settings.grid)
+    (battle() || aim || settings.grid==='Always On')
   )
     tile(p, '#fff0a21c', '#ffe89586')
   if (view3d) {

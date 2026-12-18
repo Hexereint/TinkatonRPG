@@ -408,9 +408,9 @@ const Adventure = (() => {
      const side=[1,-1].map(sign=>[tail[0]-sign*dz,tail[1]+sign*dx]).find(vacant)
      if(side)at.splice(0,2,...side)
     }
-    const max=p.max,capacity=s.maxMP
+    const {max,capacity}=memberStats(name)
     const [hp,mp]=act().health[name]||[name==='Tinkaton'?p.h:max,name==='Tinkaton'?s.mp:capacity]
-    party.push({name,at,max,capacity,hp,mp,blade:name==='Aegislash'&&!!act().blade})
+    party.push({name,at,max,capacity,hp:Math.min(max,hp),mp:Math.min(capacity,mp),blade:name==='Aegislash'&&!!act().blade})
     if(name!=='Tinkaton')partyModels[name]=await field.standee(name,0,0)
    }
    if(bosses[id]&&!flags()[id]){
@@ -708,12 +708,12 @@ const Adventure = (() => {
  ['Sacred Sword',35,10,2.4,'Fighting','Pierce 6 tiles','Charge','Attack']],
  Froslass:[
  ['Ice Shard',0,0,1,'Ice','First enemy in 2 tiles','Shoot'],
- ['Icy Wind',0,3,.9,'Ice','2×2 within 3 • push 1','Charge','Shoot'],
- ['Ice Beam',0,5,1.3,'Ice','Pierce 4 • 20% freeze','Charge','Shoot'],
- ['Hex',18,4,1.1,'Ghost','Range 3 • +50% vs status','Twirl','Shoot'],
- ['Frost Breath',26,5,1.15,'Ice','2×3 within 4 • 20% freeze','Charge','Strike'],
+ ['Icy Wind',0,3,1.6,'Ice','2×2 within 3 • push 1','Charge','Shoot'],
+ ['Ice Beam',0,5,2.4,'Ice','Pierce 4 • 20% freeze','Charge','Shoot'],
+ ['Hex',18,4,2.1,'Ghost','Range 3 • +50% vs status','Twirl','Shoot'],
+ ['Frost Breath',26,5,1.9,'Ice','2×3 within 4 • 20% freeze','Charge','Strike'],
  ['Ice Screen',36,7,0,'Ice','Wall ahead • 3 tiles for 2 turns','Twirl'],
- ['Blizzard',40,14,.95,'Ice','4×4 within 5 • two ticks • delay movement','Charge','Twirl','Shoot']]}
+ ['Blizzard',40,14,1.35,'Ice','4×4 within 5 • two ticks • delay movement','Charge','Twirl','Shoot']]}
  const spells={}
  for(const [who,list] of Object.entries(books))list.forEach(([name,level,mp,power,type,desc,...clips],i)=>{
   const id=(who==='Aegislash'?10:20)+i
@@ -793,7 +793,7 @@ const Adventure = (() => {
   for(const e of hits){
    const hex=m.id===23&&(disabled(e)||stalled(e)||items.ailing(e))?1.5:1
    let critical=false
-   const amount=gear.outgoing(u,e,Math.round(s.atk*m.power*hex),{element:m.type,skill:m.id%10?m.id:0,actionId:m.id,superEffective:isStrong(m.type,e),criticalChance:.05,criticalRoll,onCritical:v=>critical=v})
+   const amount=gear.outgoing(u,e,Math.round(memberStats(u.name).atk*m.power*hex),{element:m.type,skill:m.id%10?m.id:0,actionId:m.id,superEffective:isStrong(m.type,e),criticalChance:.05,criticalRoll,onCritical:v=>critical=v})
    const hit=damageEnemy(e,amount,{critical})
    if(!hit)continue
    const cell=cells.find(c=>owned(e).some(p=>sameCell(p,c)))
@@ -802,7 +802,7 @@ const Adventure = (() => {
    dealt+=hit;killed||=!e.hp
    const dir=e.at.map((x,i)=>Math.sign(x-u.at[i]))
    reactions.push(reaction(e,dir))
-   logEvent(m.name+' • '+e.name+' −'+hit,'cast')
+   logEvent(u.name+' • '+m.name+' • '+e.name+' −'+hit,'cast')
    if(e.hp){
     if(m.id===21&&!e.post&&!e.large){
      const p=plus(e.at,dir)
@@ -972,18 +972,18 @@ const Adventure = (() => {
     break
    case 'held':
     content=inventoryItemList(inventoryStock(act().heldBag,n=>n,n=>catalog.heldCatalog[n]?.description),'No held items yet.')
-    if(flags().stone||flags().heldItems)choices.push(choice('Manage equipment',partyMenu));else note='Held equipment unlocks after the sluice.'
+    if(!flags().stone&&!flags().heldItems)note='Held equipment unlocks after the sluice.'
     break
    case 'berries':
-    content=inventoryItemList(inventoryStock(act().berries,n=>n+' Berry'),'No loose berries yet.')
+    content=berryInventory(act().berries)
     if(flags().harvest){
-     note=party.map(u=>u.name+' pouch: '+((act().packed?.[u.name]||[]).join(', ')||'empty')).join(' · ')
-     choices.push(choice('Manage berry pouches',partyMenu))
+     note='Select a member to manage their pouch.'
+
     }else note='Finish the orchard quest to unlock berry pouches.'
   }
   if(run?.revealed)choices.push(choice('Dungeon map',showMap))
   if(!fromTab||!views.querySelector('.splitBag'))menu('Bag',[],close,'inventory')
-  showBag(views.querySelector('.mask'),party,content+(note?'<p>'+inventoryEscape(note)+'</p>':''),choices,id=>packMenu(id,true),u=>partyMenu(u.name),close,fromTab)
+  showBag(views.querySelector('.mask'),party,content+(note?'<p>'+inventoryEscape(note)+'</p>':''),choices,id=>packMenu(id,true),close)
  }
  function showMap(){
   if(!field?.dungeon||!run?.revealed)return
@@ -1047,7 +1047,7 @@ const Adventure = (() => {
   if(!actor)throw Error('Missing '+name)
   actor.userData.fieldEnemy=true
   const large=boss&&name!=='Bisharp'
-  const max=boss?({Swampert:1000,Bisharp:1000,Dhelmise:2500})[name]:name==='Pawniard'?50:65
+  const max=boss?({Swampert:2000,Bisharp:1500,Dhelmise:3000})[name]:name==='Pawniard'?50:65
   for(const [k,obj] of field.occupied)if(obj===actor||obj?.name===name&&large)field.occupied.delete(k)
   const post=areaId()==='court'&&!boss?[...at]:null
   if(post)actor.userData.facePost(post)
@@ -1195,7 +1195,7 @@ const Adventure = (() => {
  function hurt(u,amount,info={}){
   info={...info,terrain:!!(info.terrain||info.hazard),attacker:info.attacker||info.source}
   if(immune||!u?.hp||gear?.immune(u,info)){if(u?.hp)Music.cue('blocked');return false}
-  const before=u.hp,base=4+(u.name==='Tinkaton'?bonus(0):2)+(iron>=turn?4:0)
+  const before=u.hp,base=memberStats(u.name).def+(iron>=turn?4:0)
   const parry=shield?.owner===u&&shield.at===turn&&!info.terrain&&info.attacker
   if(parry)shield=null
   const defense=gear?.defense(u,base)??base
@@ -1207,7 +1207,7 @@ const Adventure = (() => {
   const mitigated=items?.modifyIncoming(u,reduced,info)??reduced
   if(parry&&info.attacker.hp&&owned(info.attacker).some(t=>delta(t,u.at)<=1)){
    burst(30,[info.attacker.at]);Music.cue('cast','Counter')
-   damageEnemy(info.attacker,s.atk,{reflected:true})
+   damageEnemy(info.attacker,memberStats(u.name).atk,{reflected:true})
   }
   u.hp=Math.max(0,u.hp-(gear?.incoming(u,mitigated,info)??mitigated))
   Music.impact(before>u.hp,!u.hp)
@@ -1404,7 +1404,7 @@ const Adventure = (() => {
   const actionId=skill,element=skill===1?'Rock':skill===2?'Dark':creatureTypes[u.name]?.[0],criticalRoll=Math.random()
   let dealt=0,killed=false
   for(const e of hits){
-   const base=Math.round(s.atk*(skill===1?1.2:1))
+   const base=Math.round(memberStats(u.name).atk*(moveInfo[skill]?.power??1))
    let confirmed=false
    const damage=damageEnemy(e,gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll,criticalChance:u.name==='Tinkaton'?(5+bonus(5))/100:.05,criticalMultiplier:u.name==='Tinkaton'?(150+bonus(4))/100:1.5})??base,{critical:confirmed})
    dealt+=damage
@@ -1495,11 +1495,11 @@ const Adventure = (() => {
  function giveFieldXP(gain){
   if(!gain)return
   s.xp+=gain
-  const previous=s.level
   levelUp()
   for(const u of party){
-   u.max=p.max
-   if(u.hp>0)u.hp+=10*(s.level-previous)
+   const stat=memberStats(u.name)
+   if(u.hp>0)u.hp=Math.min(stat.max,u.hp+Math.max(0,stat.max-u.max))
+   u.max=stat.max;u.capacity=stat.capacity
   }
  }
  function recordDungeonDefeat(e){
@@ -1740,11 +1740,8 @@ const Adventure = (() => {
  function objective(){
   const f=flags(),id=areaId()
   if(run){
-   const remaining=camps.reduce((n,c)=>n+c.units.length,0)+foes.filter(e=>e.hp>0).length
    const unclaimed=caches.filter(c=>c.chest.state!=='spent').length
-   const route=active()?'Clear the encounter':!f[id]?(id==='dig'||id==='pine'?'Clear the route':'Clear the way to the far exit'):
-    id==='dig'&&!f.pool?'Swampert • west exit':unclaimed?'Explore for treasure':'Treasure collected'
-   return route+' • '+remaining+'/'+enemyTotal+' enemies left'+(active()?'':' • '+unclaimed+'/'+caches.length+' chests left')
+   return unclaimed+'/'+caches.length+' chests left'
   }
   if(active())return 'Clear the encounter'
   if(id==='mill')return f.gate?'Speak to Floatzel at the ferry':f.workshop?'Cross the north bridge':'Visit Drednaw’s workshop'
@@ -1868,7 +1865,7 @@ const Adventure = (() => {
   screen('act')
   if(prior==='forge'&&!active()){
    const u=party.find(u=>u.name==='Tinkaton')
-   u.max=p.max;u.hp=p.h;u.capacity=s.maxMP;u.mp=s.mp
+   u.max=p.max;if(u.hp>0)u.hp=p.h;u.capacity=s.maxMP;u.mp=s.mp
    checkpointAct()
   }
   close()
@@ -1884,11 +1881,14 @@ const Adventure = (() => {
   }
   const [a,b]=entry()
   g.save()
-  if(field.dungeon||settings.grid||aim||active()){
-   for(let x=a-14;x<=a+14;x++)for(let z=b-12;z<=b+11;z++)
-    if(field.floor(x,z)&&field.visibleTile(x,z))tile(pos(x,z),'#0d10230c','#f7eedd30',project)
-   tile(pos(a,b),'#fff0a21c','#ffe89586',project)
+  const center=(partyModels[party[0].name]||field.player).position
+  const context=field.dungeon||aim||active()
+  if(settings.grid==='Always On'||(settings.grid==='Nearby'&&context)){
+   const radius=settings.grid==='Nearby'?8:14
+   for(let x=a-radius;x<=a+radius;x++)for(let z=b-Math.min(radius,12);z<=b+Math.min(radius,11);z++)
+    if(field.floor(x,z)&&field.visibleTile(x,z))floorLine(x,z,center.x/24,center.z/24,project)
   }
+  if(context||settings.grid==='Always On')tile(pos(a,b),'#fff0a21c','#ffe89586',project)
   drawArts(project)
   if(sword){
    if(swordLast!==null){
@@ -2122,6 +2122,17 @@ const Adventure = (() => {
   return items
  }
  return {
+  bagSkills(name){
+   if(!books[name])return {known:learned().map(id=>({...moveInfo[id],id,power:id===1?1.2:1})),set:moves(),basic:'Hammer'}
+   return {known:known(name),set:slots(name),basic:books[name][0][0]}
+  },
+  bagSwap(i,j){
+   if(!field||modal!=='inventory'||active()||!party[i]?.hp||!party[j]?.hp||i===j)return false
+   const a=party[i],b=party[j]
+   ;[a.at,b.at]=[b.at,a.at];party[i]=b;party[j]=a
+   field.motion.exchange(partyModels[a.name]||field.player,partyModels[b.name]||field.player)
+   paint();field.motion.face(act().dir);return true
+  },
   member(u){
    const draw=()=>{
     const choices=known(u.name).map(m=>btn(m.name+' • '+m.mp+' MP','Adventure.fit('+m.id+')')).join('')
@@ -2152,7 +2163,7 @@ const Adventure = (() => {
   confirm(){if(itemAim)return useKit();if(aim)return attack(aim);stopWalking();return interact()},
   cancelAim(){if(!field||modal)return;aim=null;itemAim=null;itemTile=null;hudAct()},
   interact(){stopWalking();interact()},
-  party(){resume();partyMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
+  party(){resume();packMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
   openDebug(){if(field)resume();debug()},
   team(){if(party.length>1){team=!team;hudAct()}},
   hotkeys(){return books[party[0]?.name]?slots(party[0].name):moves()},
