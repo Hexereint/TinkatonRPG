@@ -16,14 +16,28 @@
     <div id="hud" hidden></div>
     <aside id="minimap" aria-label="Minimap">
       <header><span class="map-mode">LOCAL MAP</span><span aria-label="North">↑ N</span></header>
-      <button type="button" class="map-open" title="Expand map (M)" aria-label="Expand map (M)" aria-controls="map-expanded" aria-expanded="false"><canvas width="180" height="108" role="img" aria-label="Local walkable paths"></canvas></button>
+      <button type="button" class="map-open" title="Open Local Map (M opens World Map)" aria-label="Open Local Map" aria-controls="map-expanded" aria-expanded="false"><canvas width="180" height="108" role="img" aria-label="Local walkable paths"></canvas></button>
       <footer><span class="map-player">◆ You</span><span class="map-exit">◆ Exit</span></footer>
     </aside>
     <div id="map-expanded" hidden>
       <div class="map-window" role="dialog" aria-modal="true" aria-labelledby="map-title">
-        <header><h2 id="map-title">Area map</h2><button type="button" class="map-close">Close <kbd>Esc</kbd></button></header>
-        <canvas width="900" height="485" role="img" aria-label="Area map. Drag to pan."></canvas>
-        <footer><span class="map-help">Drag to pan · <span class="map-legend">◆ You</span></span><span class="map-scales"><button type="button" data-scale="-1" aria-label="Zoom out">−</button><span class="map-scale" aria-live="polite">1×</span><button type="button" data-scale="1" aria-label="Zoom in">+</button></span></footer>
+        <header class="map-heading">
+          <div><small id="map-kicker">FIELD ATLAS</small><h2 id="map-title">World Map</h2></div>
+          <div class="map-tabs" role="tablist" aria-label="Map view">
+            <button type="button" role="tab" id="tab-world" data-map-tab="world" aria-selected="true" aria-controls="world-map-pane">World Map</button>
+            <button type="button" role="tab" id="tab-local" data-map-tab="local" aria-selected="false" aria-controls="local-map-pane">Local Map</button>
+          </div>
+          <button type="button" class="map-close">Close <kbd>Esc</kbd></button>
+        </header>
+        <div id="world-map-pane" class="map-stage" role="tabpanel" aria-labelledby="tab-world">
+          <canvas class="world-pan" width="1200" height="594" role="img" aria-label="Field Atlas. Drag to pan; select a location to inspect it."></canvas>
+          <aside class="atlas-card" aria-live="polite" hidden><small></small><strong></strong><p></p><output hidden></output></aside>
+        </div>
+        <div id="local-map-pane" class="map-stage" role="tabpanel" aria-labelledby="tab-local" hidden>
+          <canvas class="local-pan" width="900" height="485" role="img" aria-label="Local Map. Drag to pan."></canvas>
+          <span class="local-north" aria-label="North">↑ N</span>
+        </div>
+        <footer><span class="map-help">Drag to pan</span><span class="map-legend"></span><span class="map-scales"><button type="button" data-scale="-1" aria-label="Zoom out">−</button><span class="map-scale" aria-live="polite">1×</span><button type="button" data-scale="1" aria-label="Zoom in">+</button></span></footer>
       </div>
     </div>
     <div id="toast"></div>
@@ -43,7 +57,7 @@
         console.error(error)
       })
     } else {
-      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/minimap.js"><\/script><script src="story/music.js"><\/script><script src="story/tinkaton-moves.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/remolding.js"><\/script><script src="story/sacred.js"><\/script><script src="story/bag.js"><\/script><script src="story/trip.js"><\/script><script src="story/shop.js"><\/script><script src="story/adventure.js"><\/script>')
+      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/world-atlas-data.js"><\/script><script src="story/world-atlas-art.js"><\/script><script src="story/world-atlas.js"><\/script><script src="story/minimap.js"><\/script><script src="story/music.js"><\/script><script src="story/tinkaton-moves.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/remolding.js"><\/script><script src="story/sacred.js"><\/script><script src="story/bag.js"><\/script><script src="story/trip.js"><\/script><script src="story/shop.js"><\/script><script src="story/adventure.js"><\/script>')
     }
   </script>
 

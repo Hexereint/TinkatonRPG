@@ -77,3 +77,8 @@ Open Esc → Party → Moves in an Act 1 field to assign the selected companion'
 - Tropius restores the party’s HP and MP for free.
 - Accepting Froslass after defeating Swampert returns the party to Tsareena in Orangrove. Declining leaves the player at Upper Hillside; the reward is still available by returning manually. Sewaddle walks in before presenting the berry pouches and stays near Tsareena afterward.
 - Thin yellow outlines mark the four tiles a large boss currently occupies. They are not attack warnings.
+
+### Maps
+- Press **M** to open the Field Atlas. Click a discovered pin for location information; the atlas does not fast travel.
+- Switch to **Local Map** for the current area's actual walkable tiles, party markers, and exits. Clicking the corner minimap or opening a revealed dungeon map goes straight to Local Map.
+- Drag to pan, use the zoom buttons or mouse wheel to zoom, and press **M** or **Esc** to close. Unexplored dungeon tiles stay hidden unless revealed.
