@@ -691,6 +691,14 @@ function inventoryStock(stock,label=n=>n,describe=()=>null){
  return Object.entries(stock||{}).filter(([,n])=>Number.isFinite(n)&&n>0).sort(([a],[b])=>a.localeCompare(b)).map(([name,n])=>[label(name),n,describe(name)])
 }
 function inventory(tab = 'party', slot = -1, category = null) {
+  if(tab==='moves'||tab==='berry'){
+    inventory('party',-1,tab==='berry'?'berries':null)
+    if(tab==='moves'){
+      const card=document.querySelector('.splitBag .partyTile[data-member="Tinkaton"]')
+      if(card?.getAttribute('aria-expanded')==='false')card.click()
+    }
+    return
+  }
   if(category&&Object.hasOwn(inventoryTabs,category))inventoryCategory=category
   if(Adventure.mounted&&tab==='party')return Adventure.inventory(inventoryCategory)
   if(Adventure.mounted&&!battle())Adventure.capture()
@@ -772,15 +780,7 @@ function inventory(tab = 'party', slot = -1, category = null) {
           .join('')
       : '<p>Held items unlock after the sluice.</p>'
   } else if (tab === 'berry') {
-    detail = kit
-      ? '<p>Oran Berry　' +
-        s.kit.pouch +
-        ' / 3</p><small>Restore 10 HP without using a turn.</small>' +
-        (s.kit.stock && s.kit.pouch < 3 ? btn('Pack one', 'berry(1)') : '') +
-        (s.kit.pouch
-          ? btn('Return one', 'berry(-1)') + btn('Eat one', 'berry(0)')
-          : '')
-      : '<p>The orchard quest unlocks a pouch for three berries.</p>'
+    return inventory('party',-1,'berries')
   }
   if (!kit && ['berry', 'held'].includes(tab))
     detail += '<small>Open Party on an Act I route to manage gear.</small>'
@@ -819,24 +819,6 @@ function equipItem(id) {
   s.kit.held = id
   totals()
   inventory('held')
-}
-function berry(amount) {
-  const k = s.kit
-  if (!k) return
-  if (amount === 0) {
-    if (!k.pouch || p.h === p.max) return toast('No healing needed')
-    p.h = Math.min(p.max, p.h + 10)
-    k.pouch--
-    tone(690)
-  } else if (
-    k.pouch + amount >= 0 &&
-    k.pouch + amount <= 3 &&
-    k.stock >= amount
-  ) {
-    k.pouch += amount
-    k.stock -= amount
-  }
-  inventory('berry')
 }
 function pause() {
   if(Adventure.mounted&&!battle())Adventure.capture()
@@ -1728,7 +1710,10 @@ function refresh(area=null) {
     <img src="${u.name==='Tinkaton'?'story/Tinkatonface.png':u.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(u.name,'')}" alt="">
     <div><b>${u.name}</b>${bar('HP',u.hp,u.max,'#cb4960')}${bar('MP',u.mp,u.capacity,'#377ebb')}</div>
   </div>`).join('')
-  const markup = `<div class="status-stack" aria-label="Party status"><div class="status"><img src="${shown&&shown.name!=='Tinkaton'?shown.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(shown.name,''):'story/Tinkatonface.png'}"><div>${shown?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', shown?.hp??p.h, shown?.max??p.max, '#cb4960')}${bar('MP', shown?.mp??s.mp, shown?.capacity??s.maxMP, '#377ebb')}</div></div>${cards}</div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="command-dock${showCombat?' has-combat':''}">${note?`<div class="context-rail${hint?' aiming':''}"><span aria-hidden="true">◆</span>${inventoryEscape(note)}</div>`:''}<div class="cmd-utility" role="group" aria-label="Equipment and inventory">${utilities}</div>${combat?`<div class="cmd-combat" role="group" aria-label="Combat commands">${combat}</div>`:''}${context?`<div class="cmd-context" role="group" aria-label="Field controls">${context}</div>`:''}</div>`
+  const capped=s.level>=(s.act?40:5),progress=Math.max(0,Math.min(100,s.xp-(s.level-1)*100))
+  const expText=capped?'Party EXP · Max level':'Party EXP · '+progress+' / 100 to Lv. '+(s.level+1)
+  const exp='<div class="party-exp" tabindex="0" role="progressbar" aria-label="Party EXP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(capped?100:progress)+'" aria-valuetext="'+expText+'" title="'+expText+'" style="--exp:'+(capped?100:progress)+'%"><i></i><span>EXP</span></div>'
+  const markup = `<div class="status-stack" aria-label="Party status"><div class="status"><img src="${shown&&shown.name!=='Tinkaton'?shown.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(shown.name,''):'story/Tinkatonface.png'}"><div>${shown?.name??"Tinkaton"}　<b>Lv. ${s.level}</b>${bar('HP', shown?.hp??p.h, shown?.max??p.max, '#cb4960')}${bar('MP', shown?.mp??s.mp, shown?.capacity??s.maxMP, '#377ebb')}${exp}</div></div>${cards}</div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="command-dock${showCombat?' has-combat':''}">${note?`<div class="context-rail${hint?' aiming':''}"><span aria-hidden="true">◆</span>${inventoryEscape(note)}</div>`:''}<div class="cmd-utility" role="group" aria-label="Equipment and inventory">${utilities}</div>${combat?`<div class="cmd-combat" role="group" aria-label="Combat commands">${combat}</div>`:''}${context?`<div class="cmd-context" role="group" aria-label="Field controls">${context}</div>`:''}</div>`
   if (hud.lastMarkup !== markup) {
     hud.innerHTML = markup
     hud.lastMarkup = markup
@@ -1992,8 +1977,8 @@ function enemyTurn(e) {
   return 0
 }
 function endTurn(stance=null) {
+  const inBattle=battle()||s.foes.some(awake)
   s.turn++
-  s.mp = Math.min(s.maxMP, s.mp + 1)
   for (let e of s.foes) {
     if (!awake(e)) continue
     e.active = true
@@ -2009,6 +1994,11 @@ function endTurn(stance=null) {
       } else effect(p, '#b6e5ff', 'Blocked')
     }
   }
+  if(inBattle&&p.h>0){
+    const hero={name:'Tinkaton',hp:p.h,max:p.max,mp:s.mp,capacity:s.maxMP}
+    if(autoPackedBerry(hero,10,true)){p.h=hero.hp;s.mp=hero.mp}
+  }
+  s.mp = Math.min(s.maxMP, s.mp + 1)
   if (p.h <= 0)
     return say([['', 'You fainted. Return to the last safe place.']], () => {
       bind(structuredClone(checkpoint))
@@ -2194,8 +2184,9 @@ window.onkeydown = (e) => {
   }
 
   if (mode !== 'play'&&!Adventure.ready) {
+    if(mode==='inventory'&&k==='escape'&&overlay.querySelector('.pickerBack')){overlay.querySelector('.pickerBack').click();return}
     if(mode==='inventory'&&k.startsWith('arrow')){
-      const list=[...overlay.querySelectorAll(k==='arrowleft'||k==='arrowright'?'[data-inventory-tab]':'button:enabled')]
+      const list=[...overlay.querySelectorAll(k==='arrowleft'||k==='arrowright'?'[data-inventory-tab]':'button:enabled')].filter(b=>!b.closest('[hidden]'))
       if(list.length)list[(list.indexOf(document.activeElement)+(k==='arrowleft'||k==='arrowup'?-1:1)+list.length)%list.length].focus()
       return
     }
