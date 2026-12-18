@@ -88,8 +88,8 @@ const people = [
   ],
   [
     'Furret',
-    14,
-    17,
+    15,
+    22,
     'I can fit through every gap in the bridge. Want to know what’s underneath?',
     'Nine pebbles, a spoon, and a very cross Wooper.',
   ],
@@ -109,8 +109,8 @@ const people = [
   ],
   [
     'Swablu',
-    17,
-    9,
+    22,
+    23,
     'Fwee… ♪',
     'Swablu is carefully polishing a single dent in your hammer. It’s the only shiny spot left.',
   ],
@@ -123,8 +123,8 @@ const people = [
   ],
   [
     'Skwovet',
-    25,
-    14,
+    24,
+    21,
     'Psst. If Greedent asks, I’ve been here all morning.',
     '…Do you know how to get an apple down from a chimney?',
   ],
@@ -158,7 +158,7 @@ const dirs = [
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 const unit = (n, x, y, h = 1) => ({ n, x, y, h, max: h, d: 0, cd: 1 })
 const startingHP = 30
-// With the tutorial ATK Fragment, normal hits deal 44–48 at levels 1–2.
+
 const mobs = {
   0: [['Zubat', 11, 5, 100]],
   4: [
@@ -235,8 +235,8 @@ const NativeParty=(()=>{
   return [...valid.filter(alive),...valid.filter(n=>!alive(n))]
  }
  const status=()=>order().map(name=>{
-  const [h,m]=s.act.health?.[name]||[p.max,s.maxMP]
-  return {name,blade:name==="Aegislash"&&!!s.act.blade,hp:name==='Tinkaton'&&h!==0?p.h:Math.min(h,p.max),mp:name==='Tinkaton'?s.mp:Math.min(m,s.maxMP),max:p.max,capacity:s.maxMP}
+  const {max,capacity}=memberStats(name),[h,m]=s.act.health?.[name]||[max,capacity]
+  return {name,blade:name==="Aegislash"&&!!s.act.blade,hp:name==='Tinkaton'&&h!==0?p.h:Math.min(h,max),mp:name==='Tinkaton'?s.mp:Math.min(m,capacity),max,capacity}
  })
  const id=u=>u.x+','+u.y,move=(at,a,b)=>({x:at.x+a,y:at.y+b})
  const neighbors=at=>dirs.map(([a,b])=>move(at,a,b))
@@ -254,7 +254,7 @@ const NativeParty=(()=>{
    const behind=move(tail,-dx,-dz)
    const at=[behind,...neighbors(tail),...neighbors(p)].find(v=>usable(v,blocked)&&clear(tail,v))
    if(!at)continue
-   const doll=unit(u.name,at.x,at.y);doll.d=s.dir||0
+   const doll=unit(u.name,at.x,at.y);doll.follower=true;doll.d=s.dir||0
    dolls.set(u.name,doll);blocked.add(id(doll));tail=doll
   }
  }
@@ -276,7 +276,10 @@ const NativeParty=(()=>{
   if(!reserve(0))return false
   for(let i=0;i<company.length;i++){
    const actor=company[i],at=from[i],to=targets[i]
-   if(!same(at,to)){actor.d=dirs.findIndex(([x,y])=>x===to.x-at.x&&y===to.y-at.y);Object.assign(actor,to);animate(actor,'Walk')}
+   actor.origin=same(at,to)?null:at
+   actor.swap=actor.origin&&same(at,p)&&same(to,previous)
+   if(actor.swap)p.swap=true
+   if(actor.origin){actor.d=dirs.findIndex(([x,y])=>x===to.x-at.x&&y===to.y-at.y);Object.assign(actor,to);animate(actor,'Walk')}
   }
   return true
  }
@@ -292,7 +295,7 @@ const NativeParty=(()=>{
   // p represents the front tile. Only the actor occupying each slot changes.
   const slots=order(),index=slots.indexOf(name)
   const former=unit(leader,next.x,next.y)
-  former.d=next.d
+  former.follower=true;former.d=next.d
   dolls.set(leader,former);dolls.delete(name)
   motion.delete(next);motion.delete(p)
   p.a='Idle'
@@ -301,7 +304,20 @@ const NativeParty=(()=>{
   refresh();save()
   return true
  }
- return {active,status,actors,follow,switchLead,reset,look:()=>active()?order()[0]||p.n:p.n}
+ function exchange(i,j){
+  const names=order()
+  if(!active()||!names[i]||!names[j]||i===j)return false
+  place()
+  const tiles=names.map(n=>dolls.get(n))
+  ;[names[i],names[j]]=[names[j],names[i]]
+  dolls.clear()
+  for(let k=1;k<names.length;k++)if(tiles[k]){
+   tiles[k].n=names[k];dolls.set(names[k],tiles[k])
+  }
+  s.act.order=names
+  return true
+ }
+ return {exchange,active,status,actors,follow,switchLead,reset,look:()=>active()?order()[0]||p.n:p.n}
 })()
 
 // Outdoor dimensions are in world pixels. One horizontal tile is 64px.
@@ -390,10 +406,12 @@ let s,
   db,
   slots = [],
   audio
-let settings = { sound: true, grid: false }
+let settings = { sound: true, grid: 'Nearby' }
 try {
   Object.assign(settings, JSON.parse(localStorage.getItem('tinkPrefs')))
 } catch {}
+const floorModes=['Nearby','Always On','Off']
+if(!floorModes.includes(settings.grid))settings.grid=settings.grid===true?'Always On':'Nearby'
 function tone(f = 440, d = 0.12, v = 0.045) {
   if (!settings.sound || !audio) return
   const o = audio.createOscillator(),
@@ -492,9 +510,9 @@ function prefs() {
       ['sound', 'grid']
         .map((k, i) =>
           btn(
-            ['Sound', 'Always show grid'][i] +
+            ['Sound', 'Floor grid'][i] +
               ' • ' +
-              (settings[k] ? 'On' : 'Off'),
+              (k==='grid'?settings.grid:settings[k]?'On':'Off'),
             "togglePref('" + k + "')",
           ),
         )
@@ -505,7 +523,7 @@ function prefs() {
   )
 }
 function togglePref(k) {
-  settings[k] = !settings[k];Music.mix()
+  settings[k] = k==='grid'?floorModes[(floorModes.indexOf(settings.grid)+1)%3]:!settings[k];Music.mix()
   try {
     localStorage.setItem('tinkPrefs', JSON.stringify(settings))
   } catch {}
@@ -513,8 +531,8 @@ function togglePref(k) {
 }
 const moveInfo = [
   null,
-  { name: 'Rock Smash', mp: 3, desc: 'Strike two tiles ahead.' },
-  { name: 'Brutal Swing', mp: 5, desc: 'Strike the eight surrounding tiles.' },
+  { name: 'Rock Smash', power:1.2, mp: 3, desc: 'Strike two tiles ahead.' },
+  { name: 'Brutal Swing', power:1, mp: 5, desc: 'Strike the eight surrounding tiles.' },
 ]
 const learned = () => (s.level >= 5 ? [1, 2] : [1])
 function moves() {
@@ -654,7 +672,7 @@ function inventoryFragments(){
   const rows = (s.bag||[])
     .map(
       (b) =>
-        `<div class="itemRow"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div><span>${labels(b)}</span><small>${b.at ? 'Fitted' : 'Loose'}</small></div>`,
+        `<div class="itemRow"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div><span>${labels(b)}</span><small>${b.at ? 'Equipped' : ''}</small></div>`,
     )
     .join('')
  return `<div class="items">${rows||'No Fragments'}</div>`
@@ -682,16 +700,12 @@ function inventory(tab = 'party', slot = -1, category = null) {
   const contents=inventoryCategory==='fragments'?inventoryFragments():inventoryCategory==='keys'?inventoryKeys():inventoryCategory==='consumables'?
     inventoryItemList(inventoryStock(s.act?.consumables),'No consumables yet.'):
     inventoryCategory==='held'?inventoryItemList([...inventoryStock(s.act?.heldBag),...(kit?gear.slice(1).map(x=>[x,1,'Training gear']):[])],'No held items yet.'):
-    inventoryItemList([...inventoryStock(s.act?.berries,n=>n+' Berry'),...(s.kit?.stock?[['Oran Berry',s.kit.stock,'Training stock']]:[])],'No loose berries yet.')
+    berryInventory(s.act?.berries,s.kit?.stock)
   if(tab==='party'){
     if(mode!=='inventory'||!overlay.querySelector('.splitBag'))screen('inventory')
     const team=NativeParty.status()
     if(!team.length)team.push({name:'Tinkaton',hp:p.h,max:p.max,mp:s.mp,capacity:s.maxMP})
-    showBag(overlay,team,contents,[],next=>inventory(tab,slot,next),u=>{
-      if(s.map===3&&s.act&&(s.act.flags?.harvest||s.act.flags?.stone||s.act.flags?.heldItems))townMember(u)
-      else if(u.name==='Tinkaton')inventory('member')
-      else Adventure.member(u)
-    },resume)
+    showBag(overlay,team,contents,[],next=>inventory(tab,slot,next),resume)
     return
   }
   const bag = `<div class="pack"><h2>Inventory</h2><div class="balance">Coins <b>${s.coins}</b></div>${contents}</div>`
@@ -1104,7 +1118,7 @@ function bind(state) {
   const oldMax = p.max,
     oldHP = p.h
   totals()
-  if (oldMax > p.max) p.h = Math.max(1, Math.round((oldHP * p.max) / oldMax))
+  if (oldHP>0&&oldMax > p.max) p.h = Math.max(1, Math.round((oldHP * p.max) / oldMax))
   // Older saves could be standing directly on a newly solid post.
   if (
     s.map === 3 &&
@@ -1390,10 +1404,18 @@ function fragmentValue(b) {
 }
 const bonus = (k) =>
   s.bag.reduce((v, b) => v + (b.at && b.stat === k ? fragmentValue(b) : 0), 0)
+function memberStats(name){
+  const step=s.level-1,t=name==='Tinkaton',blade=name==='Aegislash'
+  return {
+    max:startingHP+(blade?15:10)*step+(t?bonus(1):0),
+    capacity:20+(t?bonus(3)+(s.kit?.held===2?5:0):0),
+    atk:t?22+2*step+bonus(2)+(s.kit?.held===1?3:0):blade?16+step:8+Math.floor(step/2),
+    def:4+(t?bonus(0):2)
+  }
+}
 function totals() {
-  p.max = startingHP + 10 * (s.level - 1) + bonus(1)
-  s.maxMP = 20 + bonus(3) + (s.kit?.held === 2 ? 5 : 0)
-  s.atk = 24 + (s.level - 1) * 4 + bonus(2) + (s.kit?.held === 1 ? 3 : 0)
+  const hero=memberStats('Tinkaton')
+  p.max=hero.max;s.maxMP=hero.capacity;s.atk=hero.atk
   p.h = Math.min(p.h, p.max)
   s.mp = Math.min(s.mp, s.maxMP)
 }
@@ -1409,7 +1431,7 @@ function levelUp() {
     toast(
       'Level ' +
         s.level +
-        ' • ATK +4   HP +10' +
+        ' • Party stats increased' +
         (s.level === 5 ? ' • Learned Brutal Swing' : ''),
     )
     tone(880, 0.6)
@@ -1445,6 +1467,7 @@ function lift(i) {
   selected = i
   forge()
 }
+let hammerPage=0
 function forge() {
   if (battle() && mode !== 'dialog') return toast('Finish the encounter first')
   aim = null
@@ -1461,16 +1484,19 @@ function forge() {
         b = s.bag[i]
       board += `<button data-index="${i}" data-x="${x}" data-y="${y}" class="${b ? 'stone' : ''}" style="--c:${colors[b?.stat]}" aria-label="${b ? labels(b) : 'Place here'}" onclick="${b ? 'lift(' + i + ')' : 'place(' + x + ',' + y + ')'}"></button>`
     }
+  const pages=Math.max(1,Math.ceil(s.bag.filter(b=>!b.at).length/6))
+  hammerPage=Math.max(0,Math.min(hammerPage,pages-1))
+  let cursor=0
   s.bag.forEach((b, i) => {
-    if (b.at) return
+    if (b.at||Math.floor(cursor++/6)!==hammerPage) return
     bag += `<button data-index="${i}" onclick="selected=${i};forge()" class="${selected === i ? 'active' : ''}"><div class="piece">${b.cells.map(([x, y]) => `<i class="stone" style="--c:${colors[b.stat]};grid-area:${y + 1}/${x + 1}"></i>`).join('')}</div>${labels(b)}</button>`
   })
   screen(
     'forge',
     panel(
       'Hammercraft',
-      `<div class="work"><div><p>Hammer • 13 slots</p><div class="board">${board}</div></div><div>Fragments<div class="bag">${bag || '<p>No loose Fragments</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${150 + bonus(4)}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
-        btn('E  Done', 'resume()'),
+      `<div class="work"><div><p>Hammer • 13 slots</p><div class="board">${board}</div></div><div>Fragments <button ${!hammerPage?'disabled':''} onclick="hammerPage--;forge()">‹ Prev</button> ${hammerPage+1} / ${pages} <button ${hammerPage+1>=pages?'disabled':''} onclick="hammerPage++;forge()">Next ›</button><div class="bag">${bag || '<p>No fragments on hand</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${150 + bonus(4)}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
+        btn('Done', 'resume()'),
     ),
   )
   $('.work').onpointerdown = startDrag
@@ -1579,6 +1605,7 @@ function talk(u = nearby()) {
     ])
   if (u.n === 'Audino') {
     heal()
+    if(s.act){s.act.health={};NativeParty.reset()}
     if (!s.doctor) {
       s.doctor = true
       return say(
@@ -1688,7 +1715,7 @@ function refresh(area=null) {
   const neighbor=!area&&nearby()
   const companion=area?.kit,info=id=>companion?.bar.find(m=>m.id===id)||moveInfo[id]
   const hint=selected&&info(selected)
-  const note=hint?hint.name+' · '+hint.desc+' Click to cast.':area?area.note:passage?'F · '+(s.room?'Leave':'Enter '+houses[passage].name):neighbor?'F · Talk to '+neighbor.n:s.foes.some(e=>e.warn)?warningHint():''
+  const note=hint?hint.name+(hint.power?' · '+Math.round(hint.power*100)+'% PWR':'')+' · '+hint.desc+' Click to cast.':area?area.note:passage?'F · '+(s.room?'Leave':'Enter '+houses[passage].name):neighbor?'F · Talk to '+neighbor.n:s.foes.some(e=>e.warn)?warningHint():''
   const showCombat=area?area.combat:s.map!==3
   const utilities=key('I','Bag','inventory()')+key('E','Hammer','openHammer()')
   const combat=showCombat?key('Space',companion?.basic.name||'Attack','strike(0)')+(companion?Array.from({length:4},(_,i)=>companion.bar[i]?.id):moves()).map((id,i)=>id?key(i+1,info(id).name,'target('+id+')',id,info(id).mp):`<span class="cmd-vacant" aria-hidden="true"><kbd>${i+1}</kbd>·</span>`).join('')+key('Q','Brace','waitTurn()'):''
@@ -1743,6 +1770,7 @@ function move(d) {
     return refresh()
   const prior=pos(p.x,p.y);NativeParty.actors()
   Object.assign(p, z)
+  p.swap=false
   if(!NativeParty.follow(prior)){Object.assign(p,prior);return refresh()}
   animate(p, 'Walk')
   if (s.map === 2 && x > 9) s.sent = true
@@ -1812,7 +1840,7 @@ function strike(m, sweep=false) {
     if (sweep ? e.active : cells.some((z) => same(z, e))) {
       let crit = Math.random() * 100 < 5 + bonus(5)
       let hit = Math.round(
-        s.atk * [1, 1.2, 1][m] * (crit ? (150 + bonus(4)) / 100 : 1),
+        s.atk * (moveInfo[m]?.power??1) * (crit ? (150 + bonus(4)) / 100 : 1),
       )
       e.h -= sweep ? e.h : hit
       if(hit&&!sweep)CombatFX.emit("contact",e,[e])
@@ -2078,7 +2106,7 @@ function stopWalking() {
   walk = null
 }
 function townStride(d){
-  const town=mode==='play'?s.map===3&&!s.room:['market','mill'].includes(s.act?.area)
+  const town=mode==='play'?s.map===3:['market','mill'].includes(s.act?.area)
   return town&&d>=4&&!battle()?stride*Math.SQRT2:stride
 }
 function travel(d, time) {
@@ -2123,12 +2151,13 @@ function walkingFrame(t) {
     travel(heading(), walk.grid?t:Math.max(walk.time + walk.duration, t - walk.duration + 1))
   }
   if (walk && mode==='play') {
-    const k = Math.max(0, (t - walk.time) / walk.duration)
+    const k = Math.min(1,Math.max(0, (t - walk.time) / walk.duration))
+    walk.progress=k
     motion.set(
       p,
       pos(
-        walk.from.x + (X(p) - walk.from.x) * k,
-        walk.from.y + (Y(p) - walk.from.y) * k,
+        walk.from.x + (X(p) - walk.from.x) * k-(p.swap?(Y(p)-walk.from.y)*1.35*k*(1-k):0),
+        walk.from.y + (Y(p) - walk.from.y) * k+(p.swap?(X(p)-walk.from.x)*1.35*k*(1-k):0),
       ),
     )
   }

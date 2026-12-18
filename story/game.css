@@ -843,7 +843,7 @@ main .splitBag .inventory-tabs button,#journey .splitBag .inventory-tabs button{
 main .splitBag button,#journey .splitBag button{font:inherit;background:#24203b;border:1px solid #665779;color:#f6ebdb;text-align:left;line-height:1.12;padding:.6cqw;margin:.23cqw 0}
 main .splitBag button:hover,main .splitBag button:focus-visible,#journey .splitBag button:hover,#journey .splitBag button:focus-visible{outline:2px solid #eed28b;outline-offset:-2px;background:#413352}
 main .splitBag .partyTile,#journey .splitBag .partyTile{display:grid;grid-template-columns:6.2cqw 1fr;gap:.55cqw 1cqw;width:100%;margin:0 0 .75cqw;padding:.82cqw;font:1.65cqw Jersey10}
-.splitBag .partyTile img,#journey .splitBag .partyTile img{width:6.2cqw;height:6.2cqw;image-rendering:pixelated;border:1px solid #9b7855;margin:0}
+.splitBag .partyTile>img,#journey .splitBag .partyTile>img{width:6.2cqw;height:6.2cqw;image-rendering:pixelated;border:1px solid #9b7855;margin:0}
 .splitBag em{float:right;color:#ffe294;font:1.45cqw Jersey10}
 .bagMeter{display:flex;justify-content:space-between;background:linear-gradient(to right,var(--fill) var(--amount),#101023 var(--amount));padding:.1cqw .4cqw;margin-top:.33cqw;color:white;font:1.42cqw Jersey10;text-shadow:1px 1px #100d21}
 .splitBag .loadout{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.4cqw;font:1.39cqw Jersey10;overflow-wrap:anywhere}
@@ -862,3 +862,26 @@ main .splitBag .partyTile,#journey .splitBag .partyTile{display:grid;grid-templa
 .splitBag .bagBody p{font:1.65cqw/1.18 Jersey10}
 .splitBag .bagBody .inv-item strong{font:1.8cqw Jersey10}
 .splitBag .inventory-tabs button:focus-visible{outline-offset:-1px}
+.splitBag .berryRow{align-items:center}
+.splitBag .berryRow>span:first-of-type{flex:1}
+main .splitBag img.berryIcon,#journey .splitBag img.berryIcon,.splitBag .berryBlank{display:block;float:none;margin:0;padding:0;border:none;width:var(--fruit,3.7cqw);height:var(--fruit,3.7cqw);image-rendering:pixelated;text-align:center;color:#ad9fb7;background:transparent}
+.splitBag .berrySlots{--fruit:2.05cqw;display:inline-flex;vertical-align:middle;align-items:center;gap:.14cqw}
+.splitBag .berrySlots>*{box-shadow:inset 0 0 0 1px #51435e;border-radius:.28cqw;line-height:var(--fruit)}
+.work .bag{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:.3cqw}
+.work .bag button{margin:0;font-size:1.5cqw;padding:.3cqw}
+.splitBag .memberDetail{background:#100f24;border:1px solid #766589;margin:-.7cqw 0 .6cqw;padding:.5cqw;font:1.65cqw Jersey10}
+.splitBag .memberDetail button.movePick{display:block;width:100%}
+.splitBag .bagStat{color:#ffdc9a;white-space:pre}
+.splitBag .partyTile[aria-expanded=true]{background:#3a3151;border-color:#efc780}
+.splitBag .bagSupply,.splitBag .partyTile{touch-action:none;user-select:none}
+.splitBag .bagSupply>span:first-of-type{flex:1}
+.splitBag .holding{outline:2px solid #ffc86e}
+.splitBag .dropHere{box-shadow:inset 0 0 0 2px #9affbc;background:#28504c!important}
+.splitBag .loadout>span{min-height:2.1cqw}
+main .splitBag img.itemGlyph,#journey .splitBag img.itemGlyph,main .splitBag .memberDetail img.berryIcon,#journey .splitBag .memberDetail img.berryIcon{display:inline-block;vertical-align:middle;float:none;margin:0 .4cqw 0 0;padding:0;width:var(--glyph,3.4cqw);height:var(--glyph,3.4cqw);image-rendering:pixelated;border:0}
+.splitBag .loadout,.splitBag .memberDetail{--glyph:1.9cqw}
+.splitBag .inv-item{align-items:center}
+.splitBag button:disabled{opacity:.58}
+.splitBag .partyTile,.splitBag .bagSupply{touch-action:pan-y}
+.splitBag .partyTile>img,.splitBag .bagSupply>img{touch-action:none}
+.splitBag .memberDetail .movePick{text-align:left}
