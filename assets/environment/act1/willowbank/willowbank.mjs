@@ -3,6 +3,8 @@ import {groundWillows} from './root-banks.mjs'
 import * as T from '../../../../village/three.module.min.js'
 import {GLTFLoader} from '../greenware/loaders/GLTFLoader.js'
 import {Reflector} from './Reflector.js'
+import {WILLOW_HALF_WIDTH,WILLOW_NORTH_EXIT,WILLOW_WEST_EXIT} from './districts.mjs'
+import {northShore,landingLanterns,crossingDeck,landingBank} from './landings.mjs'
 export function willowbankLight(scene,sun,fill){
  scene.background.setHex(0x242239);scene.fog.color.copy(scene.background);scene.fog.density=.00042
  sun.position.set(-619,354,-212);sun.color.setHex(0xffc285);sun.intensity=3.43;scene.userData.bloomThreshold=.96
@@ -66,7 +68,7 @@ const ocean={
  }
  `
 }
-export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,state,willowDistrict}){
+export async function setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict}){
  let seed=5118
  const r=()=>((seed=seed*16807%2147483647)/2147483647)
  const n=(a,b)=>a+(b-a)*r()
@@ -75,11 +77,11 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
  const reed=[0x596c43,0x75825a,0x8e9161,0x505f43,0x858377]
  const rock=[0x626f6a,0x758078,0x8c896f,0x69665d]
  const flowing=state==='flowing'
- const water=new Reflector(new T.PlaneGeometry(1700,1300),{textureWidth:648,textureHeight:384,clipBias:.003,multisample:0,color:0x536c69,shader:ocean})
+ const water=new Reflector(new T.PlaneGeometry(1960,1430),{textureWidth:648,textureHeight:384,clipBias:.003,multisample:0,color:0x536c69,shader:ocean})
  water.rotation.x=-Math.PI/2;water.position.y=-4.4;water.material.uniforms.flow.value=flowing?1:0
  water.name='Willowbank planar river reflection';scene.add(water)
  // An actual timber walkway with gaps and piles, not a flat board textured water.
- for(let a=-24;a<=24;a++)for(let b=-18;b<=18;b++){
+ for(let a=-WILLOW_HALF_WIDTH;a<=24;a++)for(let b=-18;b<=18;b++){
   if(!path(a,b))continue
   if(!path(a,b-1)||!path(a,b+1)||!path(a-1,b)||!path(a+1,b)){
    const x=a*24,z=b*24
@@ -96,15 +98,17 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
    prop('rock',x+dx,-8,z+dz,w,n(4,13)*s,w*.71,pick(rock),a)
   }
  }
- for(let i=-18;i<=18;i++){
-  const x=i*25,edge=-402+Math.sin(i*.63)*12
-  const dirt=Math.abs(x)<42
-  box(x,-6.4,edge-18,25.3,5.0,57.0,dirt?0x857254:pick([0x5b7151,0x687856,0x73825a,0x5f714f]))
-  box(x,-4.9,edge+4,25.4,3.1,14.2,dirt?0x8c795b:pick([0x566a4c,0x5f7855,0x68765e]))
-  if(!dirt)for(let j=0;j<6;j++)prop('rock',x+n(-9,9),-3,edge+n(-6,9),n(5,14),n(1.9,6),n(4,9),pick(rock),n(0,5))
- }
+ // Keep the same seeded town props after replacing the old box-built bank.
+ for(let i=-18;i<=18;i++)if(Math.abs(i*25)>=42)for(let j=0;j<44;j++)r()
  for(const [x,z,s] of [[-188,-175,1.3],[133,-195,1.36],[283,-156,.98],[-289,-141,.85],[-219,114,.65],[211,119,.66]])bank(x,z,s)
  const shores=[]
+ northShore({scene,z:WILLOW_NORTH_EXIT*24,box,prop,willows:shores})
+ landingLanterns({x:0,z:WILLOW_NORTH_EXIT*24,dir:[0,-1],box,prop})
+ landingLanterns({x:WILLOW_WEST_EXIT*24,z:24,dir:[-1,0],box,prop})
+ // Beyond the actual crossing, a short timber continuation joins a bank.
+ crossingDeck({scene,x:0,z:WILLOW_NORTH_EXIT*24,dir:[0,-1],box,prop,from:-72,to:8})
+ crossingDeck({scene,x:WILLOW_WEST_EXIT*24,z:24,dir:[-1,0],box,prop,from:-66,to:78})
+ landingBank({scene,x:WILLOW_WEST_EXIT*24,z:24,dir:[-1,0],start:76,box,prop,depth:180,span:312})
  function willow(x,z,s){
   // Preserve all downstream seeded pier and mill variation.
   for(let k=0;k<32;k++){for(let i=0;i<(k%3===1?7:5);i++)r()}
@@ -152,7 +156,6 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
  for(const x of [-230,-136,-60,67,150,238]){
   for(const z of [-55,56]){prop('pole',x,-4,z,6.5,13,6.5,0x554634);prop('pole',x,8,z,7.9,2,7.9,0xa17f5e)}
  }
- for(const [x,z] of [[-219,40],[-95,-34],[91,-35],[215,37],[150,-121]])lantern(x,31,z,5)
  // The local wooden mill model and its large, exposed wheel are separate.
  let mill=null
  try{
@@ -181,7 +184,6 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
  }
  box(left,0,bz+27,14,23,2.4,0x666a54)
  box(left,48,bz,6,4,66,0x5b493a)
- lantern(left+8,24,bz+31,4)
  const wheel=new T.Group()
  wheel.position.set(161,24,-79)
  scene.add(wheel)
@@ -247,15 +249,13 @@ export async function setupWillowbank({scene,box,prop,path,tree,lantern,forms,st
  for(const [x,z] of [[-449,131],[-359,81],[367,270],[412,-142]]){
   const light=new T.PointLight(0xffa955,1850,87)
   light.position.set(x,26,z);scene.add(light)
-  prop('lamp',x,27,z,4,6,4,0xffbd69)
  }
- // Raised piers, packing corners, long water views, and lanterns are spaced
- // at the new districts rather than clustering around the starting tile.
+ // Keep low district fill, windows and mill lighting; only mounted
+ // landing lantern models remain visible.
  for(const [x,z,s] of [[-360,140,1],[-441,164,.9],[-371,-91,.95],[-466,-122,.8],[-188,330,.9],[-160,362,.8],[365,287,.82],[445,331,.63],[412,-142,.9],[454,-164,1],[491,134,.88],[538,146,.92],[404,-300,.8]]){
   crate(x,z,s)
   if(r()>.36)barrel(x+n(-9,9),z+11)
  }
- for(const [x,z] of [[-447,-114],[-526,-137],[-359,81],[-449,131],[-200,299],[-88,296],[367,270],[466,331],[375,-81],[510,-80],[443,117],[482,-266],[-32,-320],[28,-330]])lantern(x,27,z,4.5)
  for(const [x,z,a] of [[-465,218,-.14],[-356,285,-.28],[-170,432,.25],[-285,357,.14],[389,421,.25],[470,416,-.21],[570,215,-.28],[365,-356,.19]])boat(x,z,a)
  for(const [x,z,s] of [[-572,-260,1.6],[-483,-267,.91],[-474,246,.84],[-319,283,.79],[-281,425,1.08],[292,385,1.26],[554,337,1.47],[569,-264,1.45],[328,-342,1.02],[621,29,1.25]]){
   bank(x,z,s);willow(x,z,s)

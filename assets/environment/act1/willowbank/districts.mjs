@@ -1,5 +1,5 @@
 // A wide but deliberately fragmented village, organized around navigable canals.
-export const WILLOW_HALF_WIDTH=24,WILLOW_HALF_DEPTH=20,WILLOW_NORTH_EXIT=-17
+export const WILLOW_HALF_WIDTH=31,WILLOW_HALF_DEPTH=20,WILLOW_NORTH_EXIT=-17,WILLOW_WEST_EXIT=-31
 export const willowStations={
  Buizel:{tile:[-14,9],place:'Ferry landing'},
  Bibarel:{tile:[16,-10],place:'Mill supply pier'},
@@ -24,6 +24,7 @@ export function willowDistrict(x,z){
  if(inside(x,z,-7,7,-2,5))return 'Common'
  if(inside(x,z,-1,1,WILLOW_NORTH_EXIT,-3))return 'North bridge'
  if(inside(x,z,-1,1,6,15))return 'South bridge'
+ if(inside(x,z,WILLOW_WEST_EXIT,-24,0,2))return 'Willowbank Road landing'
  if(inside(x,z,-15,-8,0,2))return 'West bridge'
  if(inside(x,z,8,15,0,2))return 'East bridge'
  if(inside(x,z,-23,-14,-9,8)&&!(x<-21&&(z<-7||z>6)))return z>4?'Ferry dock':'West bank'

@@ -263,6 +263,8 @@ const Adventure = (() => {
   a.from=from
   if(from==='home')a.dir=id==='orchard'?2:3
   if(id==='orchard'&&from==='market')a.dir=3
+  if(id==='mill')a.dir=['marsh','gate'].includes(from)?0:3
+  if(id==='willow'&&from==='mill')a.dir=1
   if(['market','pine','dig','keep','marsh','king'].includes(id))
    a.dir=id==='dig'&&from==='willow'?0:roadsGraph[id][0]===from?3:1
   a.at=at||null
@@ -287,7 +289,10 @@ const Adventure = (() => {
    return act().at
   }
   if(id==='orchard'&&from==='home')return [7,5]
-  if(id==='mill')return from==='marsh'?[0,-16]:[-16,6]
+  if(id==='mill'){
+   const {west=[-31,1],north=[0,-17]}=field.crossingAnchors??{}
+   return ['marsh','gate'].includes(from)?plus(north,[0,1],2):plus(west,[1,0],2)
+  }
   if(id==='market')return flags().market?[from==='pine'?-26:26,0]:[0,0]
   if(id==='walls')return from==='ruin'?[0,-12]:[-15,0]
   if(id==='ruin')return [0,from==='keep'?-12:11]
@@ -364,7 +369,7 @@ const Adventure = (() => {
      if(!w)return false
      e.warnings=e.warnings.filter(x=>x!==w)
      if(e.clock.warning===w)e.clock.warning=null
-     if(w.name==='Muddy Water')delete e.clock.wave
+     if(e.clock.wave?.rows[0]?.name===w.name)delete e.clock.wave
      if(w.ambush)e.cornerOpening=null
      return true
     },
@@ -1144,8 +1149,9 @@ const Adventure = (() => {
     if(vacant([0,-3]))e.at=[0,-3]
     e.watching=false
    }
+   const wave=field.bossTurns.waveWarning(e.clock,turn)
    const goal=items?.decoy()||party.find(u=>u.hp&&!items?.hidden(u))?.at
-   if(!goal){e.warnings=e.warnings.filter(w=>w.due>=turn);continue}
+   if(!goal){e.warnings=[wave,...e.warnings.filter(w=>w.due>=turn&&(!wave||w.name!==wave.name))].filter(Boolean);continue}
    const ctx={disabled:disabled(e),body:owned(e),target:[...goal],guards:guards(),
     floor:p=>field.floor(...p)&&!items?.blocked(p),empty:p=>vacant(p)&&!mud.some(m=>sameCell(m.at,p))}
    let w=field.bossTurns.schedule(e.clock,e.name,turn,ctx)
@@ -1154,8 +1160,7 @@ const Adventure = (() => {
     const adjusted=field.bossTurns.pattern(w.name,{...ctx,body:owned(e)})
     Object.assign(w,adjusted)
    }
-   const wave=e.name==='Swampert'?field.bossTurns.waveWarning(e.clock,turn):null
-   if(!w&&e.name==='Dhelmise')w=dhelmiseStrike(e)
+   if(!w&&!wave&&e.name==='Dhelmise')w=dhelmiseStrike(e)
    e.warnings=[wave,w].filter(Boolean)
   }
   for(const e of foes)if(e.hp)for(const w of e.warnings){
@@ -1251,7 +1256,7 @@ const Adventure = (() => {
   const types=e.types||creatureTypes[e.name]||[]
   return !types.some(type=>immuneType[element]?.includes(type))&&types.filter(type=>strong[element]?.includes(type)).length>types.filter(type=>resisted[element]?.includes(type)).length
  }
- const moveElement=name=>({ 'Muddy Water':'Water','Mud Bomb':'Ground','Iron Head':'Steel','Power Whip':'Grass','Psycho Cut':'Psychic','Anchor Shot':'Steel','Rock Slide':'Rock' })[name]
+ const moveElement=name=>({ 'Muddy Water':'Water','Mud Bomb':'Ground','Iron Head':'Steel','Power Whip':'Grass','Psycho Cut':'Psychic','Anchor Shot':'Steel','Rock Slide':'Rock',Rupture:'Water' })[name]
  function hurt(u,amount,info={}){
   info={...info,terrain:!!(info.terrain||info.hazard),attacker:info.attacker||info.source}
   if(immune||!u?.hp||gear?.immune(u,info)){if(u?.hp)Music.cue('blocked');return false}
@@ -1360,7 +1365,7 @@ const Adventure = (() => {
     paint()
     Music.cue('cast',w.name,w.pass||1)
     const cue=e.name==='Dhelmise'&&w.name==='Brutal Swing'?'Undertow':w.name
-    const origin=e.large?plus(e.at,[.5,.5]):e.at
+    const origin=w.origin??(e.large?plus(e.at,[.5,.5]):e.at)
     if(!w.continuation){
      const action=job(e,w.forward,...castKeys(e,w))
      if(e.boss&&!w.lanes?.length)action.effect=k=>{
@@ -1379,7 +1384,7 @@ const Adventure = (() => {
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
-     const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
+     const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:w.name!=='Rupture'&&!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
      if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
      if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
      if(['Muddy Water','Reckless Charge'].includes(w.name)&&!items?.mitigatePush(u)){
@@ -1745,7 +1750,7 @@ const Adventure = (() => {
    if(field.dungeon)at=field.dungeon.exits[index]??at
    const forward=id==='pine'?0:1
    const locked=field.dungeon&&id!=='dig'&&index===forward&&!f[id]
-   if(id==='mill')at=index?[0,-17]:[-22,1]
+   if(id==='mill')at=index?(field.crossingAnchors?.north??[0,-17]):(field.crossingAnchors?.west??[-31,1])
    if(id==='walls')at=index?[0,-14]:[-17,0]
    if(id==='ruin')at=index===2?[-1,-14]:[0,14]
    if(!field.dungeon)at=nearest(at,p=>field.floor(...p))
@@ -1975,7 +1980,7 @@ const Adventure = (() => {
    bar.className='bossHP'
    bar.style.cssText='position:absolute;top:2%;left:30%;width:34%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
    bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
-   const labels=boss.warnings.map(w=>w.name+(w.name==='Anchor Shot'?' · Blue pulls, red hits + pulls':'')+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.due>turn?' +'+(w.due-turn):''))
+   const labels=boss.warnings.map(w=>w.name+(w.name==='Anchor Shot'?' · Blue pulls, red hits + pulls':'')+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.name==='Rupture'?' '+w.pass+'/3':w.due>turn?' +'+(w.due-turn):''))
    if(disabled(boss))labels.push('Disabled '+(1+boss.silencedUntil-turn))
    if(labels.length)bar.append(labels.join(' · '))
    views.append(bar)
