@@ -409,9 +409,10 @@ for(const side of [-1,1]){
   stones.push([x,2,z,8+random()*5,4+random()*7,9,side<0?0x817956:0x596064])
   for(let k=0;k<5;k++)flowers.push([x+random()*10,6+random()*5,z+random()*9,3,5,3,k?0x708436:side<0?0xf6c360:0x9992bd])
  }
- // Clear the two road shoulders but retain the surrounding woodland.
- // Advance the decoration RNG as if the five trees had been placed.
- for(let i=0;i<5*48;i++)random()
+ for(let i=0;i<5;i++){
+  const x=320+side*(75+i*10),z=-85-i*30
+  tree(x,z,47+random()*20,side<0)
+ }
  for(let i=0;i<4;i++)tree(320+side*(263+i*14),-154-i*27,62+i*8,side<0)
 }
 // Raised central garden physically divides the two walks.
@@ -424,8 +425,7 @@ for(let i=0;i<12;i++){
   for(let k=0;k<9;k++)flowers.push([320+side*random()*span,6+random()*4,z+random()*13,4,4,5,k%4?0x728d38:0xf3b54c])
  }
 }
-// Leave the fork's median low so it doesn't hide either walk.
-for(let i=0;i<8*48;i++)random()
+for(let i=0;i<8;i++)tree(320+Math.sin(i*2.31)*48,-58-i*32,53+random()*36,i%2===0)
 for(let i=0;i<240;i++){
  const z=-215+random()*230
  const span=Math.min(92,(35-z)*.71)
@@ -436,8 +436,13 @@ batch(new T.IcosahedronGeometry(0),flowers)
 seed=townSeed
 box(495, 0, 119, 202, 2, 239, grass)
 for (let i = 0; i < 4; i++)
-  for (let j = 0; j < 3; j++)
-    tree(413 + i * 51, 50 + j * 78, 65 + random() * 19, true)
+  for (let j = 0; j < 3; j++) {
+    const size = 65 + random() * 19
+    // Only the frontmost east orchard row that overhangs the fork's entrance.
+    // Keep the median, outside woodland, and both deeper rows intact.
+    if (j === 0) { for (let k = 0; k < 47; k++) random(); continue }
+    tree(413 + i * 51, 50 + j * 78, size, true)
+  }
 for (let i = 0; i <= 8; i++) box(395 + i * 25, 10, 246, 4, 20, 4, wood)
 for (const y of [6, 14]) box(495, y, 246, 204, 4, 3, wood)
 for (const x of [203, 434, 101, 527]) tree(x, 850, 85)

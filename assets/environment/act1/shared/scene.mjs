@@ -4,7 +4,7 @@ import {resident} from './resident.mjs'
 import {forestLink} from './forest-link.mjs'
 import {frostMaterial,frostUV,frostExitClear,FROST_PERIOD} from './frost-surface.mjs'
 import {orchardWalk} from './orchard-walk.mjs'
-import {orchardRoadFloor,orchardRoadScenery,brambleCameraMouths} from './road-mouths.mjs'
+import {orchardRoadFloor,orchardRoadScenery,roadCameraMouths} from './road-mouths.mjs'
 import {plant} from '../greenware/trees.mjs'
 import {plantTrailFirs} from './trail-fir.mjs'
 import {paintThaw,addDrizzle,addOvercast} from './arena-weather.mjs'
@@ -297,7 +297,7 @@ function path(x,z){
  if(id==='willow'&&x>=10)return b<=1
  return Math.abs(z-Math.round(Math.sin(x*.44)))<=2
 }
-const brambleCameraEnds=id==='bramble'?brambleCameraMouths(crossingCells,path):null
+const roadCameraEnds=id==='bramble'?roadCameraMouths(crossingCells,path):id==='king'?roadCameraMouths(crossingCells,path,dungeon.exits):null
 // Four interchangeable 96 px surfaces per terrain. Wear is sampled from the approved proof plates.
 function surface(index){
  if(palace)return palaceStone(index,id)
@@ -1766,7 +1766,7 @@ function drawScene(){
   }
  }
  const follow=storyMode&&window.field?.leader?.userData.tile
- const [viewX,viewZ]=holdCameraAtCrossing(follow?follow[0]*24:x,follow?follow[1]*24:z,brambleCameraEnds??crossingLights?.tiles(),24,!!brambleCameraEnds)
+ const [viewX,viewZ]=holdCameraAtCrossing(follow?follow[0]*24:x,follow?follow[1]*24:z,roadCameraEnds??crossingLights?.tiles(),24,!!roadCameraEnds)
  focus.set(viewX,0,viewZ-(core?0:profile==='town'?60:32))
  scene.userData.treeFocus?.(focus)
  camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch,0).add(focus)

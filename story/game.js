@@ -1664,7 +1664,10 @@ function refresh(area=null) {
   if(!area){
     const map=s.map,name=s.room
     const bounds=name?[3,5,15,10]:map===3?[2,-7,36,44]:map===2?[1,9,59,12]:[0,2,22,13]
-    Minimap.setup({key:`native:${map}:${name||''}:${!!s.finish}`,bounds,floor})
+    const atlasId=map===3?'hub':map===2?'road':'mine'
+    const label=name?houses[name]?.name:map===3?'Cloverbridge Village':map===2?'Clover Road':names[map]
+    FieldAtlas.record(s,atlasId);Minimap.setWorld(atlasId,s)
+    Minimap.setup({key:`native:${map}:${name||''}:${!!s.finish}`,bounds,floor,label})
     const exit=gate()
     Minimap.crossings(name?[[9,10]]:map===3?
      (s.finish?[[9,-7],[29,-7,!s.act?.flags?.letter],[19,44]]:[[exit.x,exit.y],[19,44]]):

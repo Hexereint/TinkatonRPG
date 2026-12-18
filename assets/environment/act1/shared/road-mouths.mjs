@@ -9,9 +9,8 @@ export function orchardRoadScenery(x,z){
  if(x< -12)return x>=-24&&Math.abs(z-Math.round(Math.sin(x*.44)))<=2
  return z>6&&Math.abs(x-7-Math.round((z-6)*.35))<=1
 }
-export function brambleCameraMouths(crossingCells,path){
- return [-12,12].map((x,index)=>{
-  const at=[x,0]
+export function roadCameraMouths(crossingCells,path,ends=[[-12,0],[12,0]]){
+ return ends.map((at,index)=>{
   return {at,index,cells:crossingCells(at,index,path)}
  })
 }

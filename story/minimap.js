@@ -4,18 +4,26 @@ const Minimap = (() => {
  const canvas=panel.querySelector('canvas'),g=canvas.getContext('2d')
  const caption=panel.querySelector('.map-mode'),hud=document.getElementById('hud')
  const opener=panel.querySelector('.map-open'),expanded=document.getElementById('map-expanded')
- const view=expanded.querySelector('canvas'),ctx=view.getContext('2d'),closer=expanded.querySelector('.map-close')
+ const view=expanded.querySelector('.local-pan'),worldView=expanded.querySelector('.world-pan'),ctx=view.getContext('2d'),closer=expanded.querySelector('.map-close')
+ const panes={local:expanded.querySelector('#local-map-pane'),world:expanded.querySelector('#world-map-pane')}
+ const tabs=[...expanded.querySelectorAll('[data-map-tab]')]
+ const atlas=FieldAtlas.make(worldView,expanded.querySelector('.atlas-card'))
+ const heading=expanded.querySelector('#map-title'),kicker=expanded.querySelector('#map-kicker')
+ const help=expanded.querySelector('.map-help'),legend=expanded.querySelector('.map-legend')
  const indicator=expanded.querySelector('.map-scale')
  const inButton=expanded.querySelector('[data-scale="1"]'),outButton=expanded.querySelector('[data-scale="-1"]')
  ctx.imageSmoothingEnabled=false
- let zoom=1,panX=0,panY=0,drag=null,lastUnits=null,lastReveal=false,restore=null
+ let zoom=1,panX=0,panY=0,drag=null,lastUnits=null,lastReveal=false,restore=null,tab='world'
+ const positions={}
+ function setWorld(id,save,extra={}){atlas.set({id,save,...extra})}
+ atlas.input(()=>{if(!expanded.hidden&&tab==='world')drawExpanded()})
 
  const terrain=document.createElement('canvas')
  const W=terrain.width=canvas.width,H=terrain.height=canvas.height
  const land=terrain.getContext('2d')
  let model,known,stepKey,renderKey,exitKey,exits=[],scale,left,top,dirty
  const k=(x,z)=>x+','+z
- function setup({key,bounds,floor,run,canDiscover}){
+ function setup({key,bounds,floor,run,canDiscover,label}){
   if(model?.key===key)return
   const [x0,z0,x1,z1]=bounds
   scale=Math.min((W-13)/(x1-x0+1),(H-13)/(z1-z0+1),7)
@@ -25,7 +33,7 @@ const Minimap = (() => {
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
    if(floor(x,z))cells.push([x,z,k(x,z)])
   }
-  model={key,floor,run,canDiscover,cells}
+  model={key,floor,run,canDiscover,cells,label}
   known=new Set(run?.explored??[])
   dirty=true;stepKey=renderKey=exitKey=undefined;exits=[]
  }
@@ -75,7 +83,7 @@ const Minimap = (() => {
   renderKey=key
   g.drawImage(terrain,0,0)
   markers(g,units,reveal,1,0,0,1)
-  if(!expanded.hidden)drawExpanded()
+  if(!expanded.hidden&&tab==='local')drawExpanded()
  }
  function markers(context,units,reveal,factor,dx,dy,size){
   for(const [u,v,locked,announced,cells] of exits){
@@ -89,7 +97,16 @@ const Minimap = (() => {
  }
  const clamp=(value,limit)=>Math.max(-limit,Math.min(limit,value))
  function drawExpanded(){
+  indicator.textContent=zoom+'×';inButton.disabled=zoom===3;outButton.disabled=zoom===1
+  if(tab==='world'){
+   const w=worldView.width,h=worldView.height
+   panX=clamp(panX,(zoom-1)*w/2+w*.09);panY=clamp(panY,(zoom-1)*h/2+h*.09)
+   atlas.draw({zoom,panX,panY})
+   return
+  }
   if(!model||!lastUnits)return
+  heading.textContent=model.label||'Local Map'
+  kicker.textContent=model.run?(lastReveal?'REVEALED  /  LOCAL MAP':'CHARTED  /  LOCAL MAP'):'LOCAL MAP'
   const w=view.width,h=view.height,factor=Math.min(w/W,h/H)*zoom
   panX=clamp(panX,Math.max(0,(W*factor-w)/2)+w*.14)
   panY=clamp(panY,Math.max(0,(H*factor-h)/2)+h*.14)
@@ -105,41 +122,79 @@ const Minimap = (() => {
   if(next===zoom)return
   panX*=next/zoom;panY*=next/zoom;zoom=next;drawExpanded()
  }
+ function finishDrag(){
+  if(drag)drag.target.classList.remove('is-dragging')
+  drag=null
+ }
+ function switchTab(name,opening=false){
+  if(!(name in panes))name='world'
+  if(!opening&&name===tab)return
+  if(!opening)positions[tab]=[zoom,panX,panY]
+  tab=name
+  ;[zoom,panX,panY]=positions[tab]||[1,0,0]
+  finishDrag()
+  for(const [k,pane] of Object.entries(panes))pane.hidden=k!==tab
+  for(const button of tabs)button.setAttribute('aria-selected',String(button.dataset.mapTab===tab))
+  expanded.dataset.mapTab=tab
+  if(tab==='world'){
+   heading.textContent='World Map';kicker.textContent='FIELD ATLAS'
+   help.textContent='Drag to pan · Select a place to inspect'
+   legend.innerHTML='<span class="own">◆ You</span><span class="link">━ Visited route</span><span class="un">┄ Unexplored</span>'
+  }else{
+   help.textContent='Drag to pan · Scroll to zoom'
+   legend.innerHTML='<span class="own">◆ You</span><span class="ally">◆ Party</span><span class="exit">◆ Exit</span><span class="locked">◆ Locked exit</span>'
+  }
+  drawExpanded()
+ }
  function closeMap(){
   if(expanded.hidden)return
-  expanded.hidden=true;drag=null;view.classList.remove('is-dragging');opener.setAttribute('aria-expanded','false')
+  expanded.hidden=true;finishDrag();opener.setAttribute('aria-expanded','false')
   if(!hud.hidden&&restore instanceof HTMLElement)restore.focus({preventScroll:true})
   restore=null
  }
- function openMap(){
+ function openMap(tabName='world'){
   if(hud.hidden||!model||!lastUnits)return
+  if(!expanded.hidden){switchTab(tabName);return}
   restore=document.activeElement
   stopWalking()
-  zoom=1;panX=panY=0;expanded.hidden=false
-  opener.setAttribute('aria-expanded','true');drawExpanded();closer.focus({preventScroll:true})
+  delete positions.world;delete positions.local
+  atlas.reset();expanded.hidden=false
+  opener.setAttribute('aria-expanded','true');switchTab(tabName,true)
+  tabs.find(b=>b.dataset.mapTab===tab)?.focus({preventScroll:true})
  }
- opener.addEventListener('click',e=>{e.stopPropagation();openMap()})
+ opener.addEventListener('click',e=>{e.stopPropagation();openMap('local')})
  closer.addEventListener('click',closeMap)
+ for(const b of tabs)b.addEventListener('click',()=>switchTab(b.dataset.mapTab))
  inButton.addEventListener('click',()=>setZoom(1))
  outButton.addEventListener('click',()=>setZoom(-1))
  expanded.addEventListener('click',e=>{e.stopPropagation();if(e.target===expanded)closeMap()})
- view.addEventListener('pointerdown',e=>{
-  if(e.button!==0||drag)return
-  e.preventDefault();e.stopPropagation();view.setPointerCapture(e.pointerId)
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};view.classList.add('is-dragging')
- })
- view.addEventListener('pointermove',e=>{
-  if(drag?.id!==e.pointerId)return
-  const box=view.getBoundingClientRect()
-  panX+=(e.clientX-drag.x)*view.width/box.width
-  panY+=(e.clientY-drag.y)*view.height/box.height
-  drag.x=e.clientX;drag.y=e.clientY;drawExpanded()
- })
- for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,e=>{
-  if(drag?.id!==e.pointerId)return
-  drag=null;view.classList.remove('is-dragging')
- })
- view.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(e.deltaY)setZoom(e.deltaY<0?1:-1)},{passive:false})
+ for(const target of [view,worldView]){
+  const world=target===worldView
+  target.addEventListener('pointerdown',e=>{
+   if(e.button!==0||drag)return
+   e.preventDefault();e.stopPropagation();target.setPointerCapture(e.pointerId)
+   drag={target,id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};target.classList.add('is-dragging')
+  })
+  target.addEventListener('pointermove',e=>{
+   if(drag?.id!==e.pointerId)return
+   if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return
+   drag.moved=true
+   const box=target.getBoundingClientRect()
+   panX+=(e.clientX-drag.x)*target.width/box.width
+   panY+=(e.clientY-drag.y)*target.height/box.height
+   drag.x=e.clientX;drag.y=e.clientY;drawExpanded()
+  })
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(event,e=>{
+   if(drag?.id!==e.pointerId)return
+   const click=world&&event==='pointerup'&&!drag.moved
+   finishDrag()
+   if(click){
+    const box=target.getBoundingClientRect()
+    atlas.select((e.clientX-box.left)*target.width/box.width,(e.clientY-box.top)*target.height/box.height)
+   }
+  })
+  target.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(e.deltaY)setZoom(e.deltaY<0?1:-1)},{passive:false})
+ }
  window.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase()
   if(!expanded.hidden){
@@ -150,10 +205,12 @@ const Minimap = (() => {
    else if(key==='+'||key==='=')setZoom(1)
    else if(key==='-')setZoom(-1)
    else if(key==='tab'){
-    const buttons=[...expanded.querySelectorAll('button:not(:disabled)')]
+    const buttons=[...expanded.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[hidden]'))
     const i=buttons.indexOf(document.activeElement)
     buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()
-   }else if(key.startsWith('arrow')){
+   }else if(key==='['&&tab==='world')atlas.cycle(-1)
+   else if(key===']'&&tab==='world')atlas.cycle(1)
+   else if(key.startsWith('arrow')){
     panX+=key==='arrowleft'?40:key==='arrowright'?-40:0
     panY+=key==='arrowup'?40:key==='arrowdown'?-40:0
     drawExpanded()
@@ -166,5 +223,5 @@ const Minimap = (() => {
  },true)
  new MutationObserver(()=>{if(hud.hidden)closeMap()}).observe(hud,{attributes:true,attributeFilter:['hidden']})
  function reset(){closeMap();model=known=lastUnits=null;exits=[]}
- return {setup,crossings,update,reset,openMap}
+ return {setup,crossings,update,reset,openMap,setWorld}
 })()

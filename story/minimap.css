@@ -13,3 +13,41 @@
 #map-expanded .map-legend{color:#ffda88}
 #map-expanded .map-scale{min-width:2ch;text-align:center}
 @media(pointer:coarse){#map-expanded button{min-width:44px;min-height:44px}}
+
+/* The atlas and local chart share the menu frame and controls. */
+#map-expanded [hidden]{display:none!important}
+#map-expanded .map-window{width:min(96%,94cqw);max-height:97%;padding:.85cqw 1cqw;gap:.65cqw;box-shadow:0 0 0 2px #0c1024,0 6px 28px #000a}
+#map-expanded .map-heading{min-height:2.65cqw}
+#map-expanded .map-heading>div:first-child{min-width:18cqw}
+#map-expanded #map-kicker{display:block;color:#c6a471;font:clamp(8px,1.04cqw,13px)/1 Jersey15,monospace;letter-spacing:.06em}
+#map-expanded #map-title{color:#ffe0a1;line-height:1;margin:.12cqw 0 0}
+#map-expanded .map-tabs{display:flex;gap:.55cqw;align-items:center;justify-content:center}
+#map-expanded .map-tabs [aria-selected="true"]{color:#ffe1aa;border-color:#eabe82;background:#40334d}
+#map-expanded .map-tabs [aria-selected="false"]{color:#c4bdd2;background:#25283f}
+#map-expanded .map-stage{position:relative;min-height:0;overflow:hidden;border:1px solid #75627c}
+#map-expanded canvas{display:block;width:100%;height:auto;border:0;max-height:57vh;object-fit:fill}
+#map-expanded .atlas-card{position:absolute;right:1.45%;bottom:2.35%;width:19%;padding:.92cqw .99cqw;color:#eee0cb;background:#181a2cf5;border:1px solid #d5a260;text-shadow:0 1px 1px #111724;pointer-events:none;min-width:0}
+#map-expanded .atlas-card small{display:block;color:#c2b09b;font:clamp(8px,1.05cqw,14px)/1 Jersey15,monospace;text-transform:uppercase;letter-spacing:.04em}
+#map-expanded .atlas-card strong{display:block;color:#ffdc9a;font:clamp(13px,2.22cqw,31px)/1 Jersey10,monospace;margin:.22cqw 0 .45cqw}
+#map-expanded .atlas-card p{margin:.26cqw 0;color:#fff0d7;font:clamp(9px,1.3cqw,16px)/1.18 Jersey15,monospace}
+#map-expanded .atlas-card output{display:block;margin-top:.42cqw;color:#98dec4;font:clamp(8px,1.16cqw,15px)/1.12 Jersey15,monospace}
+#map-expanded .local-north{position:absolute;right:1.5%;top:2%;color:#f6d38d;font-size:clamp(10px,1.65cqw,20px);pointer-events:none}
+#map-expanded footer{color:#bebdd2;font:clamp(8px,1.25cqw,15px)/1.1 Jersey15,monospace}
+#map-expanded .map-legend{display:flex;justify-content:center;gap:.8cqw;flex-wrap:wrap}
+#map-expanded .map-legend .own{color:#ffda88}
+#map-expanded .map-legend .link{color:#dfc68d}
+#map-expanded .map-legend .un{color:#adbcb7}
+#map-expanded .map-legend .ally{color:#c7b8ff}
+#map-expanded .map-legend .exit{color:#8be8c2}
+#map-expanded .map-legend .locked{color:#d39b70}
+#map-expanded .map-scales button{padding:0 6px;font-size:1.2em}
+@media (pointer:coarse),(max-width:700px){
+ #map-expanded .map-tabs{flex-wrap:wrap}
+ #map-expanded .map-help{white-space:normal;max-width:30%}
+ #map-expanded .atlas-card{width:25%;padding:1cqw}
+ #map-expanded .map-heading>div:first-child{min-width:auto}
+ #map-expanded .map-close kbd{display:none}
+}
+@font-face{font-family:AtlasUI;src:url('ChakraPetch-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+#map-expanded .map-close kbd{display:inline-block;margin:0 0 0 .22em;padding:.06em .28em;vertical-align:baseline;border-radius:0;font-size:.8em}
+@media (pointer:coarse),(max-width:700px){#map-expanded .map-close kbd{display:none}}

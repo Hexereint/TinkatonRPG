@@ -518,6 +518,7 @@ const Adventure = (() => {
    frame.style.visibility='visible'
    delete stage.dataset.travel
    if(!await trip.finish()||my!==serial)return
+   FieldAtlas.record(s,id)
    if(id==='court'&&active()&&!act().courtPoseSeen){
     const boss=foes.find(e=>e.boss)
     paint()
@@ -1094,7 +1095,7 @@ const Adventure = (() => {
   if(!field?.dungeon||!run?.revealed)return
   if(modal)close()
   updateMinimap(false)
-  Minimap.openMap()
+  Minimap.openMap('local')
  }
  let pendingKitCue=null
  function kitCast(){
@@ -2020,7 +2021,10 @@ const Adventure = (() => {
  }
  function updateMinimap(chart=true,portals=null){
   const map=field
-  Minimap.setup({key:map,bounds:map.mapBounds,floor:map.floor,run,
+  const id=areaId()
+  const chests=run?[run.loot?.length||0,caches.length]:null
+  Minimap.setWorld(id,s,{chests})
+  Minimap.setup({key:map,bounds:map.mapBounds,floor:map.floor,run,label:WorldAtlasPlaces[id]?.[2]||namesById[id],
    canDiscover:(x,z,u,v)=>map.dungeonDark?map.visibleTile(u,v):map.canSeeThrough([x,z],[u,v])})
   if(portals)Minimap.crossings(portals)
   Minimap.update([entry(),...party.slice(1).filter(u=>u.hp).map(u=>u.at)],chart)
