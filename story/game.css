@@ -828,3 +828,37 @@ kbd {
  .cmd-vacant{min-width:24px}
  .context-rail{font-size:max(11px,1.45cqw);max-width:91cqw}
 }
+
+/* Native and journey inventories share one responsive layout. */
+.splitBag{position:absolute;inset:5% 4% 3%;display:grid;grid-template-columns:1.62fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:1.15cqw;color:#fff4d4;text-align:left;font:1.75cqw/1.1 Jersey10,monospace;pointer-events:auto}
+.splitBag .bagPane,.splitBag aside{min-width:0;overflow:auto;background:#16162bf7;border:2px solid #9b7855;box-shadow:inset 0 0 0 3px #28223c,0 6px 16px #03031599;border-radius:.6cqw;padding:1.4cqw}
+.splitBag .bagPane{display:flex;flex-direction:column}
+.splitBag h2{font:2.5cqw/1 Jersey10;color:#ffe6aa;margin:0 0 .8cqw;text-align:left}
+.splitBag h2 small{float:right;font:1.7cqw Jersey10}
+.splitBag .inventory-tabs{flex-wrap:nowrap;gap:.45cqw;border-bottom:1px solid #4e425d;padding-bottom:1.1cqw}
+main .splitBag .inventory-tabs button,#journey .splitBag .inventory-tabs button{flex:1 0 auto;font:1.6cqw Jersey10;padding:.48cqw .4cqw;white-space:nowrap}
+.splitBag .bagBody{overflow:auto;min-height:0}
+.splitBag .items,.splitBag .inv-item-list{max-height:none}
+.splitBag .itemRow,.splitBag .inv-item{border:1px solid #443d59;background:#1d1b31;border-radius:.4cqw;margin:.45cqw 0;padding:.68cqw}
+main .splitBag button,#journey .splitBag button{font:inherit;background:#24203b;border:1px solid #665779;color:#f6ebdb;text-align:left;line-height:1.12;padding:.6cqw;margin:.23cqw 0}
+main .splitBag button:hover,main .splitBag button:focus-visible,#journey .splitBag button:hover,#journey .splitBag button:focus-visible{outline:2px solid #eed28b;outline-offset:-2px;background:#413352}
+main .splitBag .partyTile,#journey .splitBag .partyTile{display:grid;grid-template-columns:6.2cqw 1fr;gap:.55cqw 1cqw;width:100%;margin:0 0 .75cqw;padding:.82cqw;font:1.65cqw Jersey10}
+.splitBag .partyTile img,#journey .splitBag .partyTile img{width:6.2cqw;height:6.2cqw;image-rendering:pixelated;border:1px solid #9b7855;margin:0}
+.splitBag em{float:right;color:#ffe294;font:1.45cqw Jersey10}
+.bagMeter{display:flex;justify-content:space-between;background:linear-gradient(to right,var(--fill) var(--amount),#101023 var(--amount));padding:.1cqw .4cqw;margin-top:.33cqw;color:white;font:1.42cqw Jersey10;text-shadow:1px 1px #100d21}
+.splitBag .loadout{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.4cqw;font:1.39cqw Jersey10;overflow-wrap:anywhere}
+.loadout b{color:#f2ce87}
+.splitBag footer{grid-column:1/-1}
+.splitBag .bagBody>button{width:99%}
+.splitBag small{font:1.45cqw Jersey10;color:#cac4e1}
+#overlay:has(.splitBag),#journey .mask:has(.splitBag){background:#050413bb;backdrop-filter:blur(3px)}
+.splitBag .bagPane{align-items:stretch}
+.splitBag .itemRow span{text-align:left}
+.splitBag .partyTile:hover b{color:#ffe198}
+.splitBag .partyTile em{font-style:normal}
+.splitBag .partyTile:first-of-type{border-color:#ca9b67}
+.splitBag .partyTile b{color:#fff3cc}
+#journey .splitBag .loadout b,.splitBag .loadout b{color:#ffdc9a}
+.splitBag .bagBody p{font:1.65cqw/1.18 Jersey10}
+.splitBag .bagBody .inv-item strong{font:1.8cqw Jersey10}
+.splitBag .inventory-tabs button:focus-visible{outline-offset:-1px}

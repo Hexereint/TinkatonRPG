@@ -197,6 +197,7 @@ function crossDoor() {
   motion.delete(p)
   NativeParty.reset()
   lastMap = -1
+  Trip.native()
   tone(leaving ? 280 : 370, 0.16)
   refresh()
 }
@@ -452,6 +453,7 @@ const btn = (label, action, cls = '') =>
   `<button class="${cls}" onclick="${action}">${label}</button>`
 const panel = (name, html) => `<div class="panel"><h2>${name}</h2>${html}</div>`
 function home() {
+  window.Trip?.cancel()
   Adventure.leave()
   s = p = null
   fx = []
@@ -681,6 +683,17 @@ function inventory(tab = 'party', slot = -1, category = null) {
     inventoryItemList(inventoryStock(s.act?.consumables),'No consumables yet.'):
     inventoryCategory==='held'?inventoryItemList([...inventoryStock(s.act?.heldBag),...(kit?gear.slice(1).map(x=>[x,1,'Training gear']):[])],'No held items yet.'):
     inventoryItemList([...inventoryStock(s.act?.berries,n=>n+' Berry'),...(s.kit?.stock?[['Oran Berry',s.kit.stock,'Training stock']]:[])],'No loose berries yet.')
+  if(tab==='party'){
+    if(mode!=='inventory'||!overlay.querySelector('.splitBag'))screen('inventory')
+    const team=NativeParty.status()
+    if(!team.length)team.push({name:'Tinkaton',hp:p.h,max:p.max,mp:s.mp,capacity:s.maxMP})
+    showBag(overlay,team,contents,[],next=>inventory(tab,slot,next),u=>{
+      if(s.map===3&&s.act&&(s.act.flags?.harvest||s.act.flags?.stone||s.act.flags?.heldItems))townMember(u)
+      else if(u.name==='Tinkaton')inventory('member')
+      else Adventure.member(u)
+    },resume)
+    return
+  }
   const bag = `<div class="pack"><h2>Inventory</h2><div class="balance">Coins <b>${s.coins}</b></div>${contents}</div>`
   const bar = (name, v, max, color) =>
     `<div class="bar"><i style="width:${(100 * v) / max}%;background:${color}"></i><span>${name}<span>${v} / ${max}</span></span></div>`
@@ -690,14 +703,7 @@ function inventory(tab = 'party', slot = -1, category = null) {
     'member',
   )
   let detail = ''
-  if (tab === 'party') {
-    detail = `<div class="attributes">ATK ${s.atk}　 DEF ${bonus(0)}　 XP ${s.xp}<br>Crit ${5 + bonus(5)}%　 Crit damage ${150 + bonus(4)}%</div><p class="vacancy">◇　Open party slot</p><p class="vacancy">◇　Open party slot</p><small>Select Tinkaton to manage moves and gear.</small>`
-    if(Adventure.mounted){
-      const team=Adventure.roster.filter(u=>u.name!=='Tinkaton')
-      const slots=team.map(u=>'<p>'+u.name+'　HP '+u.hp+'/'+u.max+'　MP '+u.mp+'/'+u.capacity+'</p>').join('')
-      detail=detail.replace(/(<p class="vacancy">.*?<\/p>){2}/,slots)+btn('Party and equipment','Adventure.party()')
-    }
-  } else if (tab === 'member') {
+  if (tab === 'member') {
     detail =
       btn('Moves', "inventory('moves')") +
       btn(
@@ -1114,6 +1120,7 @@ function bind(state) {
   fx = []
   aim = null
   selected = -1
+  if(!s.act?.area)Trip.native()
 }
 function restore(i) {
   slot = i
@@ -1232,6 +1239,7 @@ function enter(m) {
     d: s.dir,
   })
   stopWalking()
+  Trip.native()
 }
 function onixRoar() {
   if (!settings.sound || !audio) return
@@ -2078,7 +2086,7 @@ function travel(d, time) {
   if(Adventure.ready){
     const moved=Adventure.move(d)
     if(!moved||!Adventure.ready||battle())return stopWalking()
-    walk={time,duration}
+    walk=Adventure.grid?{time:performance.now(),duration:duration+105,grid:true}:{time,duration}
     return
   }
   const from = pos(X(p), Y(p)),
@@ -2101,13 +2109,18 @@ function walkingFrame(t) {
     stopWalking()
     return
   }
+  // Show one stationary pose before the next held dungeon turn, even on slow frames.
+  if(walk.grid&&!walk.settled&&t>=walk.time+stride){
+    walk.settled=true
+    return
+  }
   if (t >= walk.time + walk.duration) {
     if (heading() === null) {
       if(mode==='play')motion.set(p, pos(X(p), Y(p)))
       walk = null
       return
     }
-    travel(heading(), Math.max(walk.time + walk.duration, t - walk.duration + 1))
+    travel(heading(), walk.grid?t:Math.max(walk.time + walk.duration, t - walk.duration + 1))
   }
   if (walk && mode==='play') {
     const k = Math.max(0, (t - walk.time) / walk.duration)
@@ -2152,6 +2165,11 @@ window.onkeydown = (e) => {
   }
 
   if (mode !== 'play'&&!Adventure.ready) {
+    if(mode==='inventory'&&k.startsWith('arrow')){
+      const list=[...overlay.querySelectorAll(k==='arrowleft'||k==='arrowright'?'[data-inventory-tab]':'button:enabled')]
+      if(list.length)list[(list.indexOf(document.activeElement)+(k==='arrowleft'||k==='arrowup'?-1:1)+list.length)%list.length].focus()
+      return
+    }
     if (mode === 'pause' && ['arrowup', 'arrowdown', 'w', 's'].includes(k)) {
       const set = [...overlay.querySelectorAll('button')]
       const d = k === 'w' || k === 'arrowup' ? -1 : 1

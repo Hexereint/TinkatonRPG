@@ -303,6 +303,12 @@ const Adventure = (() => {
   cancelAnimationFrame(drawing);drawing=0
   pendingTrail=false
   const my=++serial
+  const roster=['Tinkaton',...(act().friends||[])]
+  act().order=[...new Set([...(act().order||[]),...roster])].filter(n=>roster.includes(n))
+  act().health??={}
+  const trip=Trip.start(act().order,()=>{
+   if(my===serial){serial++;stage.replaceChildren();field=null;party=[];menu('Travel interrupted',[choice('Retry',load),choice('Cloverbridge',returnTown)],null,'error','Area loading timed out')}
+  })
   stopWalking()
   stage.dataset.travel='area'
   screen('act')
@@ -366,14 +372,20 @@ const Adventure = (() => {
    if(flags().gate&&['mill','sluice'].includes(id))query.set('state','flowing')
    if(id==='market'&&flags().pool)query.set('irrigation','restored')
    if(id==='dig'&&flags().summons&&flags().harvest)query.set('state','cleared')
+   trip.mark(12)
    frame.src='./?'+query
    stage.replaceChildren(frame)
    for(let i=0;!frame.contentWindow?.field;i++){
     if(my!==serial)return
+    const page=frame.contentDocument
+    if(page?.readyState==='complete'&&page.URL!=='about:blank')trip.mark(23)
+    if(page?.body?.dataset.ready)trip.mark(38)
+    if(page?.body?.dataset.failed)throw Error('Scene resources unavailable')
     if(i>1800)throw Error('Map timed out')
     await new Promise(r=>setTimeout(r,100))
    }
    if(my!==serial)return
+   trip.mark(45)
    world=frame.contentWindow.review
    field=frame.contentWindow.field
    if(!world)throw Error('Map initialization failed')
@@ -447,11 +459,17 @@ const Adventure = (() => {
    if(my!==serial)return
    {
     const current=field
+    trip.mark(58)
+    const combatants=party.concat(foes,camps.flatMap(c=>c.units)).map(u=>u.name)
+    if(combatants.includes('Aegislash'))combatants.push('Aegislash/Blade')
+    const warm=trip.warm([...world.actors.keys(),...combatants,...({hill:['Froslass'],dig:['Froslass'],pool:['Froslass'],gate:['Floatzel'],mill:['Floatzel','Diancie'],ruin:['Aegislash']}[id]||[])],combatants,[],58,86)
     const allies=Object.entries(partyModels).map(([name,a])=>[a,name])
     const mobs=wild[id]?[...foes,...camps.flatMap(c=>c.units)].map(e=>[e.actor,e.name]):[]
     await current.prepareMotion(mobs,{allies,lead:()=>current.leader,
-     foot:(a,action)=>a===partyModels.Froslass&&action==='Walk'?-4:null,spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!!walk,town:['market','mill'].includes(id)})
+     foot:(a,action)=>a===partyModels.Froslass&&action==='Walk'?-4:null,spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!run&&!!walk,town:['market','mill'].includes(id)})
+    await warm
     if(my!==serial)return
+    trip.mark(93)
    }
    if(partyModels.Aegislash&&act().blade)field.motion.form(partyModels.Aegislash,true)
    if(active()){
@@ -468,6 +486,7 @@ const Adventure = (() => {
    }
    frame.style.visibility='visible'
    delete stage.dataset.travel
+   if(!await trip.finish()||my!==serial)return
    if(id==='court'&&active()&&!act().courtPoseSeen){
     const boss=foes.find(e=>e.boss)
     paint()
@@ -480,6 +499,8 @@ const Adventure = (() => {
    arrival()
   }catch(e){
    if(my!==serial)return
+   Trip.cancel()
+   field=null;party=[];stage.replaceChildren()
    console.error(e)
    menu('Travel interrupted',[choice('Retry',load),choice('Cloverbridge',returnTown)],null,'error',e.message)
   }
@@ -809,13 +830,17 @@ const Adventure = (() => {
    if(campInRange)beginCamp(campInRange,false)
   }
   cursor=null;u.mp-=cost
-  if(u.name==='Aegislash'&&(id===11||id!==10&&m.power)){
-   u.blade=id!==11
+  if(u.name==='Aegislash'&&(id===11||m.power)){
+   act().blade=u.blade=id!==11
    field.motion.form(partyModels[u.name],u.blade)
   }
   message=m.name
   hudAct()
-  const action=job(u,dirs[act().dir],...m.clips)
+  const action=job(u,dirs[act().dir],...(id===12?['Charge','Attack']:m.clips))
+  if(id===12){
+   const dest=cells.find(findEnemy)||cells.at(-1)
+   action.sneak=dest.map((x,i)=>x-.38*dirs[act().dir][i])
+  }
   if(id===16){
    swordLast=null;swordAge=0
    sword=Sacred.create([...u.at],cells)
@@ -885,14 +910,16 @@ const Adventure = (() => {
   paint();field.motion.face(act().dir)
   if(!modal)hudAct()
  }
- function partyMenu(){
+ function partyMenu(member){
   const items=[]
+  if(member==='Tinkaton')items.push(choice('Moves • Tinkaton',()=>{close();inventory('moves')}))
   items.push(choice('Consumables and loot',packMenu))
   if(run?.revealed)items.push(choice('Dungeon map',showMap))
   for(const u of party){
+   if(member&&member!==u.name)continue
    if(books[u.name])items.push(choice('Moves • '+u.name,()=>manage(u.name)))
    if(u!==party[0]&&u.hp>0)items.push(choice('Lead • '+u.name,()=>{control(u);close()}))
-   if(flags().stone)items.push(choice((gearModule.heldFor(act(),u.name)||'Held item')+' • '+u.name,()=>equipMenu(u)))
+   if(flags().stone||flags().heldItems)items.push(choice((gearModule.heldFor(act(),u.name)||'Held item')+' • '+u.name,()=>equipMenu(u)))
    if(flags().harvest){
     const pouch=act().packed[u.name]??=[]
     if(!active()&&pouch.length<3){
@@ -919,7 +946,7 @@ const Adventure = (() => {
   const worn=gearModule.heldFor(act(),u.name)
   const choices=Object.keys(catalog.heldCatalog).flatMap(name=>{
    const stock=(act().heldBag?.[name]||0)-Object.entries(act().equipment||{}).filter(([n,v])=>n!==u.name&&v===name).length
-   if(!stock)return []
+   if(stock<=0)return []
    const meta=catalog.heldCatalog[name]
    return [choice((worn===name?'◆ ':'')+name+' • '+meta.description,()=>{
     if(active())return
@@ -945,7 +972,7 @@ const Adventure = (() => {
     break
    case 'held':
     content=inventoryItemList(inventoryStock(act().heldBag,n=>n,n=>catalog.heldCatalog[n]?.description),'No held items yet.')
-    if(flags().stone)choices.push(choice('Manage equipment',partyMenu));else note='Held equipment unlocks after the sluice.'
+    if(flags().stone||flags().heldItems)choices.push(choice('Manage equipment',partyMenu));else note='Held equipment unlocks after the sluice.'
     break
    case 'berries':
     content=inventoryItemList(inventoryStock(act().berries,n=>n+' Berry'),'No loose berries yet.')
@@ -955,13 +982,8 @@ const Adventure = (() => {
     }else note='Finish the orchard quest to unlock berry pouches.'
   }
   if(run?.revealed)choices.push(choice('Dungeon map',showMap))
-  choices.push(choice('Party',partyMenu))
-  menu('Inventory • '+s.coins+' gold',choices,close,'inventory',note)
-  const panel=views.querySelector('.choices')
-  const tabs=inventoryTabBar(id=>packMenu(id,true))
-  panel.querySelector('strong').after(tabs)
-  if(content)tabs.insertAdjacentHTML('afterend',content)
-  if(fromTab)tabs.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+  if(!fromTab||!views.querySelector('.splitBag'))menu('Bag',[],close,'inventory')
+  showBag(views.querySelector('.mask'),party,content+(note?'<p>'+inventoryEscape(note)+'</p>':''),choices,id=>packMenu(id,true),u=>partyMenu(u.name),close,fromTab)
  }
  function showMap(){
   if(!field?.dungeon||!run?.revealed)return
@@ -1177,7 +1199,10 @@ const Adventure = (() => {
   const parry=shield?.owner===u&&shield.at===turn&&!info.terrain&&info.attacker
   if(parry)shield=null
   const defense=gear?.defense(u,base)??base
-  const hit=braceDamage(Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6)),u===bracedLeader)
+  // A field Strike equals the unequipped companion DEF. Keep one point
+  // of contact damage before temporary defense and explicit protections.
+  const floor=info.basic&&amount>0&&iron<turn&&defense===base?1:0
+  const hit=braceDamage(Math.max(floor,Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6))),u===bracedLeader)
   const reduced=Math.round(hit*(guard===turn?.6:1)*(parry?.5:1))
   const mitigated=items?.modifyIncoming(u,reduced,info)??reduced
   if(parry&&info.attacker.hp&&owned(info.attacker).some(t=>delta(t,u.at)<=1)){
@@ -1291,7 +1316,7 @@ const Adventure = (() => {
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
-     const hit=hurt(u,w.damage,{source:e,element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
+     const hit=hurt(u,w.damage,{source:e,basic:!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
      if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
      if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
      if(w.name==='Anchor Shot'&&!items?.mitigatePush(u)){
@@ -1689,6 +1714,7 @@ const Adventure = (() => {
      const now=performance.now()
      while(path.length&&deadline<=now){
       if(!step(path.shift())||ticket!==serial||active()){walkingTo=0;return}
+      if(run){deadline=now+240;break}
       deadline+=105
      }
      setTimeout(follow,Math.max(0,deadline-performance.now()))
@@ -2096,7 +2122,22 @@ const Adventure = (() => {
   return items
  }
  return {
-  get roster(){return field?party:[]},
+  member(u){
+   const draw=()=>{
+    const choices=known(u.name).map(m=>btn(m.name+' • '+m.mp+' MP','Adventure.fit('+m.id+')')).join('')
+    screen('inventory',panel(u.name+' • Moves','<p>'+slots(u.name).map((id,i)=>(i+1)+' '+spells[id].name).join(' / ')+'</p>'+choices+btn('Back','inventory()')))
+   }
+   draw()
+  },
+  fit(id,index){
+   const m=spells[id],set=slots(m.who)
+   if(index===undefined)return screen('inventory',panel(m.name,Array.from({length:4},(_,i)=>btn((i+1)+' • '+(spells[set[i]]?.name||'Empty'),'Adventure.fit('+id+','+i+')')).join('')+btn('Back','inventory()')))
+   const at=set.indexOf(id)
+   if(at>=0)set[at]=set[index]
+   set[index]=id;act().loadouts[m.who]=set
+   this.member({name:m.who})
+  },
+  get grid(){return !!run&&!!field},get roster(){return field?party:[]},
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
   move(d){if(targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},

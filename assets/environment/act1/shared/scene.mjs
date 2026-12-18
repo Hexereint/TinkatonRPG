@@ -847,7 +847,7 @@ if(id==='dig'||id==='pool'){
   box(x,21,z+10,2,30,2,0xd3ac76)
   box(x,10,z+10,24,13,19,wood)
   lantern(x+29,59,z)
-  for(let i=0;i<9;i++)box(s*((id==="pool"?290:192)+i*6),8,-52+i*12,34,4,6,0xb57a46,-s*.48)
+  if(id==="pool")for(let i=0;i<9;i++)box(s*(290+i*6),8,-52+i*12,34,4,6,0xb57a46,-s*.48)
 
  }
 }
@@ -1702,7 +1702,7 @@ function drawScene(){
  if(storyMode&&window.field?.motion){
   const cameraDirection=camera.getWorldDirection(new T.Vector3())
   for(const a of window.field.motion.companions){
-   const tile=a.userData.tile
+   const tile=a.userData.sneakTile||a.userData.tile
    if(!tile)continue
    a.position.set(tile[0]*24,0,tile[1]*24)
    // Only the party participates in this tie break. Depth testing stays on.

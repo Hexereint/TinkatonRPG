@@ -55,18 +55,28 @@ export function combatStage(shadows,draw){
    if(j.assets)await j.assets
    const keys=j.actions.flatMap(a=>art.moves(j.name,a))
    const clips=(await Promise.all(keys.map(k=>clip(j.name,k)))).filter(Boolean)
-   return {...j,clips,slot:snapshot(j.actor)}
+   return {...j,clips,slot:snapshot(j.actor),tint:j.actor.material.color.clone(),alpha:j.actor.material.opacity}
   }))
   try{
    for(let i=0;tracks.some(j=>j.clips[i]);i++){
     const current=tracks.filter(j=>j.clips[i])
     await animate(Math.max(...current.map(j=>art.duration(j.clips[i].key))),k=>{
      for(const j of current)j.phase?.(i,k)
-     for(const j of current){j.slot.set(j.clips[i],j.dir,k);if(i===j.clips.length-1)j.effect?.(k)}
+     for(const j of current){if(j.sneak){
+       const m=j.actor.material,vanish=i===0?k:Math.max(0,(k-.7)/.3)
+       if(i)j.actor.userData.sneakTile=j.sneak
+       m.color.copy(j.tint).lerp(new T.Color(0x25123f),i?Math.max(vanish,1-k*3):Math.min(1,k*2))
+       m.opacity=j.alpha*(1-.88*vanish)
+      }
+      j.slot.set(j.clips[i],j.dir,k);if(i===j.clips.length-1)j.effect?.(k)}
     },overlay)
    }
   }finally{
    for(const j of tracks){
+    if(j.sneak){
+     delete j.actor.userData.sneakTile
+     j.actor.material.color.copy(j.tint);j.actor.material.opacity=j.alpha
+    }
     j.slot.restore()
     if(j.dead){j.actor.visible=false;const shadow=shadows.get(j.actor.name);if(shadow)shadow.visible=false}
    }

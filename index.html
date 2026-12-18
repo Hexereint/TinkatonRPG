@@ -37,11 +37,11 @@
       }
       document.querySelector('main').innerHTML = '<canvas hidden></canvas>'
       import('./assets/environment/act1/shared/scene.mjs').catch(error => {
-        document.querySelector('main').textContent = error.message
+        document.body.dataset.failed='1';document.querySelector('main').textContent = error.message
         console.error(error)
       })
     } else {
-      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/minimap.js"><\/script><script src="story/music.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/remolding.js"><\/script><script src="story/sacred.js"><\/script><script src="story/adventure.js"><\/script>')
+      document.write('<script src="story/expressions.js"><\/script><script src="story/cast.js"><\/script><script src="story/minimap.js"><\/script><script src="story/music.js"><\/script><script src="story/game.js"><\/script><script src="story/render.js"><\/script><script src="story/lines.js"><\/script><script src="story/remolding.js"><\/script><script src="story/sacred.js"><\/script><script src="story/bag.js"><\/script><script src="story/trip.js"><\/script><script src="story/adventure.js"><\/script>')
     }
   </script>
 
