@@ -6,7 +6,7 @@
 #journey .merchant-counter::before{left:-3px}#journey .merchant-counter::after{right:-3px}
 #journey .merchant-dialogue{display:grid;grid-template-columns:5.9cqw 1fr;gap:.84cqw;align-items:center;padding:.84cqw 1cqw}
 #journey .merchant-shop img{float:none;margin:0;display:block;object-fit:contain;image-rendering:pixelated}
-#journey .merchant-shop .merchant-portrait{width:5.9cqw;height:5.9cqw;border:1px solid #b88c5b}
+#journey .merchant-shop .merchant-portrait{width:5.9cqw;height:5.9cqw}
 #journey .merchant-dialogue strong{font:1.95cqw/1 Jersey10,monospace;color:#ffd283}
 #journey .merchant-line{margin:.28cqw 0 .52cqw}#journey .merchant-caption{font-size:1.25cqw;color:#c8bcd3;margin:0}
 #journey .merchant-counter header{display:flex;justify-content:space-between;align-items:center;gap:.6cqw;padding:.8cqw 1cqw;background:#211b2f;border-bottom:2px solid #49394f;min-width:0}

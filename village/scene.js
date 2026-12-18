@@ -409,10 +409,9 @@ for(const side of [-1,1]){
   stones.push([x,2,z,8+random()*5,4+random()*7,9,side<0?0x817956:0x596064])
   for(let k=0;k<5;k++)flowers.push([x+random()*10,6+random()*5,z+random()*9,3,5,3,k?0x708436:side<0?0xf6c360:0x9992bd])
  }
- for(let i=0;i<5;i++){
-  const x=320+side*(75+i*10),z=-85-i*30
-  tree(x,z,47+random()*20,side<0)
- }
+ // Clear the two road shoulders but retain the surrounding woodland.
+ // Advance the decoration RNG as if the five trees had been placed.
+ for(let i=0;i<5*48;i++)random()
  for(let i=0;i<4;i++)tree(320+side*(263+i*14),-154-i*27,62+i*8,side<0)
 }
 // Raised central garden physically divides the two walks.
@@ -425,7 +424,8 @@ for(let i=0;i<12;i++){
   for(let k=0;k<9;k++)flowers.push([320+side*random()*span,6+random()*4,z+random()*13,4,4,5,k%4?0x728d38:0xf3b54c])
  }
 }
-for(let i=0;i<8;i++)tree(320+Math.sin(i*2.31)*48,-58-i*32,53+random()*36,i%2===0)
+// Leave the fork's median low so it doesn't hide either walk.
+for(let i=0;i<8*48;i++)random()
 for(let i=0;i<240;i++){
  const z=-215+random()*230
  const span=Math.min(92,(35-z)*.71)
@@ -2087,4 +2087,11 @@ function renderGame(
   composite()
   return renderer.domElement
 }
-if (integrated) window.gameWorld = { renderGame, project, unproject }
+function projectActorHead(index){
+ const actor=slots[index]?.o
+ if(!actor?.visible)return null
+ const over=new T.Vector3(0,actor.scale.y/2,0).applyQuaternion(camera.quaternion)
+ const v=over.add(actor.position).project(camera)
+ return v.z>=-1&&v.z<=1?{x:(1+v.x)*576,y:(1-v.y)*324}:null
+}
+if (integrated) window.gameWorld = { renderGame, project, unproject, projectActorHead }

@@ -75,7 +75,7 @@ const Adventure = (() => {
   Minimap.reset()
   serial++
   advanceScene=null
-  speakingResident=null;shopControls=null
+  speakingResident=null;speakingNPC=null;shopControls=null
   stage.hidden=views.hidden=false
   delete stage.dataset.travel
   stage.replaceChildren()
@@ -100,7 +100,7 @@ const Adventure = (() => {
   b.onclick=()=>item.run()
   container.append(b)
  }
- let speakingResident,shopControls
+ let speakingResident,speakingNPC,shopControls
  function pauseResidents(paused){
   if(!field)return
   for(const actor of world.actors.values()){
@@ -113,7 +113,7 @@ const Adventure = (() => {
  function close(){
   if(modal==='remold')Music.bench=false
   cloverSpeaker=null
-  shopControls=null;pauseResidents(false)
+  speakingNPC=null;shopControls=null;pauseResidents(false)
   field?.setConversation?.(false)
   if(speakingResident){speakingResident.talk=null;speakingResident=null}
   ui.style.zIndex=''
@@ -161,7 +161,8 @@ const Adventure = (() => {
   box.querySelector('button')?.focus({preventScroll:true})
  }
  function film(kind,done){
-  if(kind!=='interception')Music.scene=kind
+  const orchard=kind==='orchardDisperse'||kind==='sewaddleApproach'
+  if(kind!=='interception'&&!orchard)Music.scene=kind
   cancelAnimationFrame(drawing);drawing=0
   const current=field
   hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film';field?.setConversation?.(false)
@@ -173,6 +174,13 @@ const Adventure = (() => {
    complete=true
    advanceScene=null
    done()
+  }
+  if(orchard){
+   let walk
+   advanceScene=()=>{if(walk)walk.skip();else finish()}
+   try{walk=current.playOrchardStage?.(kind,party.map(u=>u.at),finish);if(!walk)finish()}
+   catch(err){console.error('Orangrove scene',err);current.stopOrchardStage?.();finish()}
+   return
   }
   advanceScene=()=>{current.finale.stop();if(kind==='interception')paint();finish()}
   current.finale.run(kind,partyModels,finish,(cue)=>Music.cue(cue)).catch(err=>{console.error(err);current.finale.stop();finish()})
@@ -322,8 +330,8 @@ const Adventure = (() => {
  async function load(){
   sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
-  hover=null;aim=null;message='';field?.finale.stop()
-  speakingResident=null;shopControls=null
+  hover=null;aim=null;message='';field?.finale.stop();field?.stopOrchardStage?.()
+  speakingResident=null;speakingNPC=null;shopControls=null
   cancelAnimationFrame(drawing);drawing=0
   pendingTrail=false
   const my=++serial
@@ -395,6 +403,7 @@ const Adventure = (() => {
    }
    if(flags().gate&&['mill','sluice'].includes(id))query.set('state','flowing')
    if(id==='market'&&flags().pool)query.set('irrigation','restored')
+   if(id==='market'&&(flags().harvest||flags().sewaddleArrived))query.set('pouchMaker','by-tsareena')
    if(id==='dig'&&excavationOpened())query.set('state','cleared')
    trip.mark(12)
    frame.src='./?'+query
@@ -527,12 +536,26 @@ const Adventure = (() => {
    menu('Travel interrupted',[choice('Retry',load),choice('Cloverbridge',returnTown)],null,'error',e.message)
   }
  }
+ function pendingOrchardReturn(){
+  const f=flags()
+  return !!(f.orchardReturn&&f.pool&&!f.harvest&&act().friends.includes('Froslass'))
+ }
+ function returnForOrchardReward(){
+  if(areaId()==='market')return talkTo('Tsareena')
+  travelTo('market','pine',[-12,-9])
+  save()
+ }
  function arrival(){
   const id=areaId()
+  // A stored handoff resumes after a reload or a failed area load, without
+  // paying the reward until the actual Tsareena/Sewaddle scene finishes.
+  if(pendingOrchardReturn())return returnForOrchardReward()
   if(id==='gate'&&flags().gate)return riverEnd()
   if(id==='mill'&&flags().boarding&&!flags().sailed)return departure()
   if(id==='market'&&!flags().market){
-   speak(['market'],()=>{field.encounter();flags().market=true;checkpointAct();close()})
+   speak(['market'],()=>film('orchardDisperse',()=>{
+    field.encounter();flags().market=true;checkpointAct();close()
+   }))
   }else if(id==='mill'&&once('arrival')){
    speak(['arrival'],()=>{checkpointAct();close()})
   }else if(id==='hill'&&flags().pool&&!flags().iceAsked)recruit('Froslass',['hills','repair'])
@@ -566,12 +589,18 @@ const Adventure = (() => {
   healAll()
   function answer(yes){
    flags()[ice?'iceAsked':'guardAsked']=true
-   if(yes&&!act().friends.includes(name))act().friends.push(name)
+   if(yes&&!act().friends.includes(name)){
+    act().friends.push(name)
+    if(ice&&flags().pool&&!flags().harvest)flags().orchardReturn=true
+   }
    checkpointAct()
    act().order=['Tinkaton',...act().friends]
    save()
    speak([yes?(ice?'joinIce':'joinGuard'):(ice?'declineIce':'declineGuard')],()=>{
-    if(yes){act().order=['Tinkaton',...act().friends];load()}else close()
+    if(!yes)return close()
+    act().order=['Tinkaton',...act().friends]
+    if(ice&&pendingOrchardReturn())return returnForOrchardReward()
+    load()
    })
   }
   speak(intro,()=>menu(name+' • Party restored',[choice('Travel together',()=>answer(true)),choice('Maybe later',()=>answer(false))],null,'recruit'))
@@ -599,6 +628,7 @@ const Adventure = (() => {
   refreshTest()
  }
  function talkTo(name){
+  speakingNPC=name
   const npc=world.actors.get(name)
   if(npc?.userData.resident){
    pauseResidents(true)
@@ -634,10 +664,30 @@ const Adventure = (() => {
   }
   if(name==='Swampert')return speak([['Swampert','Plenty of soft earth here. And no houses downhill.']])
   if(name==='Tsareena'&&f.pool&&!f.harvest){
-   return speak(['harvest','pouch'],()=>{
-    once('harvest',()=>{s.coins+=100;act().berries.Oran=3})
-    checkpointAct()
-    speak([['','100 gold • Berry pouches unlocked. Return to Cloverbridge for news.']])
+   const pouch=()=>{
+    speakingNPC='Sewaddle'
+    speak(['pouch'],()=>{
+     once('harvest',()=>{s.coins+=100;act().berries.Oran=3})
+     delete f.orchardReturn
+     checkpointAct()
+     speak([['','100 gold • Berry pouches unlocked. Return to Cloverbridge for news.']])
+    })
+   }
+   return speak(['harvest'],()=>{
+    if(f.sewaddleArrived)return pouch()
+    film('sewaddleApproach',()=>{
+     f.sewaddleArrived=true
+     checkpointAct()
+     pouch()
+    })
+   })
+  }
+  if(name==='Tropius'&&id==='market'){
+   if(party.every(u=>u.hp===u.max&&u.mp===u.capacity))
+    return speak([['Tropius','You’re all looking well. Come see me if you need to rest.']])
+   return speak([['Tropius','You look worn out. Rest here a moment.']],()=>{
+    healAll();checkpointAct();logEvent('Tropius restored the party.')
+    speak([['','Party HP and MP fully restored.']])
    })
   }
   if(name==='Appletun'&&f.harvest)return shop('Appletun','Fresh from the orchard. Take a look!')
@@ -1770,9 +1820,15 @@ const Adventure = (() => {
   return [...routes().map(r=>({...r,label:arrows[r.index]+' '+namesById[r.to]})),
    ...[...world.actors].filter(([,a])=>a.visible).map(([name,a])=>({name,at:posOf(a),label:name}))]
  }
+ function talkTarget(local){
+  if(active()||aim||itemAim||!world)return null
+  const nearby=(local??[...world.actors].filter(([,a])=>a.visible&&a.material?.visible!==false).map(([name,a])=>({name,at:posOf(a)})))
+   .filter(r=>r.name&&delta(r.at,entry())<=1)
+  return nearby.find(r=>r.name===hover)||nearby.sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]||null
+ }
  function interact(dest){
   if(active())return
-  const d=dest||destinations().filter(r=>r.name).sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]
+  const d=dest||talkTarget()
   if(!d||!(d.cells||[d.at]).some(at=>delta(at,entry())<=1)){message='Stand beside someone to talk. Follow the path to the edge.';return hudAct()}
   if(d.name)return talkTo(d.name)
   if(d.locked){message='Clear the remaining encounter before continuing.';return hudAct()}
@@ -1958,7 +2014,8 @@ const Adventure = (() => {
    }
   }
   field.player.userData.leading=party[0].name==='Tinkaton'
-  field.drawState({x:entry()[0],z:entry()[1],dir:act().dir??0,step:act().step||0,tiles,props:hazards.filter(h=>h.kind==='wall'||h.kind==='decoy')})
+  const bossFootprint=foes.filter(e=>e.boss&&e.large&&e.hp>0&&e.actor.visible&&e.actor.material.visible).flatMap(e=>owned(e))
+  field.drawState({x:entry()[0],z:entry()[1],dir:act().dir??0,step:act().step||0,tiles,bossFootprint,props:hazards.filter(h=>h.kind==='wall'||h.kind==='decoy')})
   updateMinimap()
  }
  function updateMinimap(chart=true,portals=null){
@@ -1993,7 +2050,7 @@ const Adventure = (() => {
   const local=destinations()
   field.setCrossingLights?.(local.filter(r=>r.to))
   updateMinimap(false,local.filter(r=>r.to).map(r=>[...r.at,r.locked,r.announced,r.cells]))
-  const near=local.find(r=>r.name&&delta(r.at,entry())<=1)
+  const near=talkTarget(local)
   const effects=items?.status(u)?.map(b=>({iron:'Iron Draught',stone:'Stone Skin',sub:'Doll',anchor:'Anchor',spikes:'Spiked Guard',dodge:'Dodge Feather',shield:'Shield'}[b.id]+(b.remaining?' '+b.remaining+'T':b.shield?' '+b.shield+' HP':b.hits?' '+b.hits+' hits':''))).join(' · ')
   refresh({...u,kit:kit(u.name),followers:party.slice(1),title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
    note:itemAim?'Target: '+itemAim+' • click or Space • Esc cancels':active()?[buffs,warning,message,effects].filter(Boolean).join(' • '):near?'F　Talk to '+near.name:message,
@@ -2011,6 +2068,16 @@ const Adventure = (() => {
    checkpointAct()
   }
   close()
+ }
+ function drawTalkTarget(name){
+  const actor=world?.actors.get(name)
+  if(!actor?.visible||actor.material?.visible===false)return
+  const camera=world.camera
+  const head=actor.position.clone(),height=actor.scale.y*(1-(actor.center?.y??.5))
+  const e=camera.matrixWorld.elements
+  head.x+=e[4]*height;head.y+=e[5]*height;head.z+=e[6]*height
+  head.project(camera)
+  if(head.z>=-1&&head.z<=1)drawTalkMarker((1+head.x)*576,(1-head.y)*324-6)
  }
  // The root HUD canvas owns the same terrain grid, reticle and actor labels as Clover Road.
  function overlayField(){
@@ -2075,6 +2142,7 @@ const Adventure = (() => {
    drawDamage(f,at.x,at.y-f.raise-k*48)
   }
   g.restore()
+  drawTalkTarget(talkTarget()?.name)
  }
  function face(d){
   if(!field||modal||!party.length||d===act().dir)return
@@ -2303,7 +2371,11 @@ const Adventure = (() => {
   move(d){if(targeted(aim)||party[0]?.name==='Tinkaton'&&TinkatonMoves.targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
   capture,tick(t){
    if(!this.ready){
-    if(mode==='act'&&field&&(modal==='speech'||modal==='shop'))field.flush?.(t,true)
+    if(mode==='act'&&field&&(modal==='speech'||modal==='shop')){
+     field.flush?.(t,true)
+     g.clearRect(0,0,1152,648)
+     if(modal==='speech')drawTalkTarget(speakingNPC)
+    }
     return
    }
    if(pendingTrail){pendingTrail=false;paint()}

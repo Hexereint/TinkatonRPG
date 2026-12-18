@@ -84,6 +84,17 @@ function drawDamage(label,x,y){
   }
   g.restore()
 }
+function drawTalkMarker(x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return
+ x=Math.round(x);y=Math.round(y)
+ g.save()
+ g.globalAlpha=1
+ g.fillStyle='#211727'
+ g.fillRect(x-6,y-1,12,3);g.fillRect(x-4,y+2,8,3);g.fillRect(x-2,y+5,4,2)
+ g.fillStyle='#ffd587'
+ g.fillRect(x-5,y,10,2);g.fillRect(x-3,y+2,6,2);g.fillRect(x-1,y+4,2,2)
+ g.restore()
+}
 let view3d
 function onMap(z) {
   return view3d ? view3d.project(X(z), Y(z)) : pos(X(z), Y(z))
@@ -1007,6 +1018,19 @@ function draw(t) {
     [p, ...NativeParty.actors(), ...s.foes, ...residents(), ...departing]
       .sort((a, b) => a.y - b.y)
       .forEach((u) => actor(u, t, delta))
+  // The same resident as the F prompt, not whichever portrait is speaking.
+  const talkName=s.map===3&&(cloverSpeaker||(mode==='play'&&!battle()&&!aim&&!door()?nearby()?.n:null))
+  if(talkName){
+   const index=view3d?actors.findIndex(a=>a.u.n===talkName&&a.u!==p&&!a.hostile):-1
+   if(index>=0){
+    const head=view3d.projectActorHead?.(index)
+    if(head)drawTalkMarker(head.x,head.y-6)
+   }else if(!view3d){
+    const resident=residents().find(a=>a.n===talkName)
+    const info=resident&&actor(resident,t,delta,true)
+    if(info)drawTalkMarker(info.x,info.y-(outdoors[s.map]?info.h:info.h*(info.h>=80?1.25:info.h<=36?1.9:1.6)/2)-9)
+   }
+  }
   if (s.map === 3 && !s.room) {
     if (!view3d) {
       townDepth(q, true)

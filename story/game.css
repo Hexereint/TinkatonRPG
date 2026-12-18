@@ -182,8 +182,8 @@ img {
   width: 8cqw;
   height: 8cqw;
   object-fit: contain;
-  border: 0.2cqw solid #b29992;
 }
+.dialog .transmission { border: 0.2cqw solid #b29992; }
 #hud {
   pointer-events: none;
   font-size: 1.73cqw;
@@ -598,10 +598,6 @@ kbd {
 #events > div {
   animation: fadeEntry 5s linear forwards;
 }
-#events > div:nth-last-child(-n+4) { animation:none;opacity:.9; }
-#events.paused > div {
-  animation-play-state: paused;
-}
 #events .xp {
   color: #a7eaff;
 }
@@ -611,24 +607,20 @@ kbd {
 #events .coin {
   color: #ffdc7d;
 }
-#events:hover {
-  background: #0c1026a8;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-  scrollbar-color: #c4af88 #19192a80;
-  overscroll-behavior: contain;
-}
-#events:hover > div {
-  opacity: 1 !important;
+@media (hover: hover) and (pointer: fine) {
+  #events:hover {
+    background: #0c1026a8;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    scrollbar-color: #c4af88 #19192a80;
+    overscroll-behavior: contain;
+  }
+  #events:hover > div { opacity: 1 !important; }
 }
 @keyframes fadeEntry {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .pauseList,
