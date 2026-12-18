@@ -7,19 +7,19 @@ function showBag(host,team,content,actions,open,leave){
   host.replaceChildren(box)
   const panel=box.querySelector('aside')
   for(const [i,u] of team.entries()){
-   const card=document.createElement('button'),n=u.name
-   const training=n==='Tinkaton'&&s.kit
-   const fruit=berrySlots(n,training)
+   const card=document.createElement('div'),n=u.name
+   const training=n==='Tinkaton'&&!Adventure.mounted&&s.kit
+   const fruit=berrySlots(n,training,!battle()&&!Trip.busy)
    const item=s.act?.equipment?.[n]||(training?.held?gear[training.held]:s.act?.flags?.stone||s.act?.flags?.heldItems||training?'None':'Locked')
    const src=n==='Tinkaton'?'story/Tinkatonface.png':u.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(n,'')
    const gauge=(label,v,max,c)=>'<div class="bagMeter" style="--fill:'+c+';--amount:'+Math.min(100,100*v/max)+'%">'+label+'<span>'+v+' / '+max+'</span></div>'
    card.className='partyTile'
-   card.innerHTML='<img src="'+src+'" alt=""><div><b>'+inventoryEscape(n)+'</b>　Lv. '+s.level+(i?'':'<em>LEADER</em>')+gauge('HP',u.hp,u.max,'#c4506a')+gauge('MP',u.mp,u.capacity,'#3985bb')+'</div><div class="loadout"><span><b>Berry Pouch</b> '+fruit+'</span><span><b>Held Item</b> '+inventoryEscape(item)+'</span></div>'
+   card.innerHTML='<img src="'+src+'" alt=""><div><b>'+inventoryEscape(n)+'</b>　Lv. '+s.level+(i?'':'<em>LEADER</em>')+'<button type="button" class="partyToggle" aria-expanded="false" aria-label="Details for '+inventoryEscape(n)+'"></button>'+gauge('HP',u.hp,u.max,'#c4506a')+gauge('MP',u.mp,u.capacity,'#3985bb')+'</div><div class="loadout"><span><b>Berry Pouch</b> '+fruit+'</span><span><b>Held Item</b> '+inventoryEscape(item)+'</span></div>'
    card.dataset.member=n;card.setAttribute('aria-expanded','false')
    card.querySelectorAll('.loadout>span').forEach((v,k)=>v.dataset.slot=k?'held':'berries')
    panel.append(card)
   }
-  panel.insertAdjacentHTML('beforeend','<small>Select a member for moves and gear.</small>')
+  panel.insertAdjacentHTML('beforeend','<small>Click a member for details. Hold and drag to reorder.</small>')
   const quit=document.createElement('button')
   quit.textContent='Esc　Close';quit.onclick=leave;box.querySelector('footer').append(quit)
  }
@@ -32,7 +32,7 @@ function showBag(host,team,content,actions,open,leave){
   const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>item.run();body.append(b)
  }
  left.append(body)
- wireBag(box,team,open)
+ wireBag(box,team,open,leave)
  tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
 }
 
@@ -45,11 +45,11 @@ function berryIcon(name,slot=false){
  if(!Object.hasOwn(berryEffects,name))return '<span class="berryBlank" aria-label="Unknown berry">?</span>'
  return '<img class="berryIcon" src="story/berries/'+name+'.png" alt="'+(slot?name+' Berry':'')+'">'
 }
-function berrySlots(member,training){
+function berrySlots(member,training,editable){
  const packed=s.act?.packed?.[member]
  const slots=packed?.length?packed:training?.pouch?Array(3).fill('Oran').slice(0,training.pouch):[]
  if(!slots.length&&!training&&!s.act?.flags?.harvest)return 'Locked'
- return '<span class="berrySlots">'+Array.from({length:3},(_,i)=>slots[i]?berryIcon(slots[i],true):'<span class="berryBlank" aria-label="Empty slot">·</span>').join('')+'</span>'
+ return '<span class="berrySlots">'+Array.from({length:3},(_,i)=>slots[i]?'<span class="berryCell" title="Automatic battle use">'+berryIcon(slots[i],true)+(editable?'<button type="button" class="berryRemove" data-remove-berry="'+i+'" aria-label="Unequip '+slots[i]+' Berry">×</button>':'')+'</span>':'<span class="berryBlank" aria-label="Empty slot">·</span>').join('')+'</span>'
 }
 function berryInventory(stock,training){
  const rows=inventoryStock(stock)
@@ -61,6 +61,67 @@ function berryInventory(stock,training){
   '</small></span><span>×'+inventoryEscape(count)+'</span></div>').join('')+'</div>'
 }
 
+// Berries in the Bag are manual; a packed berry can only be consumed by battle automation.
+const berryAilments={
+ Pecha:['poison','poisoned','badlypoisoned','toxic'],
+ Rawst:['burn','burned','burnt'],Cheri:['paralysis','paralyzed','paralysed'],
+ Chesto:['sleep','asleep','drowsy','drowsiness'],
+ Aspear:['freeze','frozen','freezing','frostbite'],Persim:['confusion','confused']
+}
+function berryApplicable(u,name,auto=false){
+ if(!u?.hp||!Object.hasOwn(berryEffects,name))return false
+ if(name==='Oran')return auto?u.hp<=u.max/2:u.hp<u.max
+ if(name==='Leppa')return auto?u.mp<=u.capacity/2:u.mp<u.capacity
+ const status=typeof u.status==='string'?u.status.toLowerCase().replace(/[^a-z]/g,''):''
+ return !!status&&(name==='Lum'||name.toLowerCase()===status||!!berryAilments[name]?.includes(status))
+}
+function applyBerry(u,name,heal=10){
+ if(!berryApplicable(u,name))return false
+ if(name==='Oran')u.hp=Math.min(u.max,u.hp+heal)
+ else if(name==='Leppa')u.mp=Math.min(u.capacity,u.mp+5)
+ else delete u.status
+ return true
+}
+function berryNotice(u,name,auto){
+ logEvent(u.name+(auto?' automatically ate ':' ate ')+name+' Berry','pickup')
+ Music.cue('pickup')
+}
+function autoPackedBerry(u,heal=10,training=false){
+ const packed=s.act?.packed?.[u.name]
+ const index=packed?.findIndex(name=>berryApplicable(u,name,true))??-1
+ if(index>=0){
+  const name=packed[index]
+  if(applyBerry(u,name,heal)){packed.splice(index,1);berryNotice(u,name,true);return true}
+ }else if(training&&u.name==='Tinkaton'&&s.kit?.pouch>0&&berryApplicable(u,'Oran',true)){
+  applyBerry(u,'Oran',heal);s.kit.pouch--;berryNotice(u,'Oran',true);return true
+ }
+ return false
+}
+const bagPassives={
+ Aegislash:['Stance Change','Damaging moves switch to Blade Forme. King’s Shield switches back.'],
+ Froslass:['Cursed Body','Damaging moves, other than the basic attack, have a 45% chance to disable enemy moves for 5 turns.']
+}
+const bagMoveMap={
+ 'Rock Smash':['...','.#.','.#.','.P.'],
+ 'Brutal Swing':['###','#P#','###'],
+ 'Shadow Sneak':['P##T'],
+ 'Shadow Claw':['###','.P.'],
+ 'Sacred Sword':['P######'],
+ 'Icy Wind':['.##.','.##.','....','P...'],
+ 'Ice Beam':['P####'],
+ 'Hex':['P..T'],
+ 'Frost Breath':['.##.','.##.','.##.','....','P...'],
+ 'Ice Screen':['###','.P.'],
+ 'Blizzard':['####','####','####','####','P...']
+}
+function bagMoveTiles(m){
+ const rows=bagMoveMap[m.name]
+ if(!rows)return '<span class="bagEffectTag">'+(['Wide Guard','Iron Defense'].includes(m.name)?'Party':'Self')+'</span>'
+ const cols=Math.max(...rows.map(r=>r.length))
+ const labels={'#':'hit','P':'caster','T':'target'}
+ return '<span class="bagMoveTiles" role="img" aria-label="Tile preview" style="--cols:'+cols+'">'+rows.map(row=>[...row.padEnd(cols,'.')].map(c=>'<i class="'+(labels[c]||'')+'"></i>').join('')).join('')+'</span>'
+}
+
 const itemPath=name=>'story/items/'+name.toLowerCase().replace(/[^a-z]+/g,'-')+'.png'
 function itemGlyph(name){
  const im=new Image()
@@ -68,18 +129,21 @@ function itemGlyph(name){
  return im
 }
 let bagRules
-function wireBag(box,team,open){
+function wireBag(box,team,open,leave){
  const a=s.act,field=Adventure.mounted,panel=box.querySelector('aside')
  const cards=[...panel.querySelectorAll('.partyTile')]
  const allowed=()=>box.isConnected&&!battle()&&!Trip.busy&&(!field||Adventure.roster===team)
  const category=inventoryCategory
+ let closePicker
+ panel.querySelector('.bagOrderNote')?.remove()
+ if(battle()){const note=document.createElement('small');note.className='bagOrderNote';note.textContent='Berry pouch: automatic use only · locked in battle.';panel.prepend(note)}
  const rows=[...box.querySelectorAll('.bagBody .inv-item')]
  function update(name){
   if(field)Adventure.capture()
   if(!battle())save()
   box.remove();open(category)
   const button=document.querySelector('.splitBag [data-member="'+name+'"]')
-  if(button){button.click();button.focus({preventScroll:true})}
+  if(button){button.click();button.querySelector('.partyToggle')?.focus({preventScroll:true})}
  }
  function swap(i,j){
   if(!allowed()||!team[i]?.hp||!team[j]?.hp||i===j)return
@@ -104,86 +168,130 @@ function wireBag(box,team,open){
   }else if(!a||!bagRules?.equipHeld(a,n,value))return
   update(n)
  }
- function unpack(u,index,use){
-  const list=a.packed[u.name],name=list[index]
-  if(!allowed()||!name)return
-  if(use){
-   if(!u.hp)return
-   if(name==='Oran')u.hp=Math.min(u.max,u.hp+(a.equipment?.[u.name]==='Big Root'?13:10))
-   else if(name==='Leppa')u.mp=Math.min(u.capacity,u.mp+5)
-   else if(u.status===name||name==='Lum'&&u.status)delete u.status
-   else return
-   if(!field){
-    ;(a.health??={})[u.name]=[u.hp,u.mp]
-    if(u.name==='Tinkaton'){p.h=u.hp;s.mp=u.mp}
-   }
-  }else{a.berries??={};a.berries[name]=(a.berries[name]||0)+1}
-  list.splice(index,1);update(u.name)
+ function unpack(i,index){
+  const u=team[i]
+  if(!allowed()||!u)return
+  const list=a?.packed?.[u.name]
+  if(list?.[index]){
+   const [name]=list.splice(index,1)
+   a.berries??={};a.berries[name]=(a.berries[name]||0)+1
+  }else if(u.name==='Tinkaton'&&!field&&s.kit?.pouch>index){
+   s.kit.pouch--;s.kit.stock++
+  }else return
+  update(u.name)
+ }
+ const btn=(label,run,disabled=false,className='')=>{
+  const b=document.createElement('button')
+  b.type='button';b.className=className;b.textContent=label;b.disabled=disabled;b.onclick=run
+  return b
+ }
+ function choose(title,description,goBack){
+  const pane=box.firstChild
+  pane.querySelector('.bagChoice')?.remove()
+  const base=[...pane.children]
+  for(const el of base)el.hidden=true
+  const view=document.createElement('div')
+  view.className='bagChoice bagBody'
+  function back(){
+   view.remove()
+   for(const el of base)el.hidden=false
+   goBack?.focus({preventScroll:true})
+  }
+  const heading=document.createElement('h2')
+  heading.textContent=title;view.append(heading)
+  view.append(btn('‹ Back to Bag',back,false,'pickerBack'))
+  const note=document.createElement('p')
+  note.textContent=description;view.append(note)
+  pane.append(view)
+  return {view,back}
+ }
+ function manual(name,practice,trigger){
+  if(!box.isConnected||Trip.busy||!(practice?s.kit?.stock:a?.berries?.[name]>0))return
+  const inCombat=battle()
+  const {view}=choose('Choose a party member',name+' Berry · '+berryEffects[name]+(inCombat?' Costs 1 turn.':''),trigger)
+  for(const u of team){
+   const disabled=!berryApplicable(u,name)||practice&&u.name!=='Tinkaton'
+   const option=btn('',()=>{
+    if(!box.isConnected||Trip.busy||battle()!==inCombat)return
+    const stock=practice?s.kit?.stock:a?.berries?.[name]
+    if(!(stock>0)||!applyBerry(u,name,field?Adventure.bagHeal(u):a?.equipment?.[u.name]==='Big Root'?13:10))return
+    if(practice)s.kit.stock--
+    else a.berries[name]--
+    berryNotice(u,name,false)
+    if(field){
+     if(inCombat){leave();return Adventure.bagBerryTurn()}
+     update(u.name)
+    }else{
+     if(a)(a.health??={})[u.name]=[u.hp,u.mp]
+     if(u.name==='Tinkaton'){p.h=u.hp;s.mp=u.mp}
+     if(inCombat){leave();endTurn()}
+     else update(u.name)
+    }
+   },disabled,'bagOption')
+   option.innerHTML='<img src="'+(u.name==='Tinkaton'?'story/Tinkatonface.png':expression(u.name,''))+'" alt=""><span><b>'+inventoryEscape(u.name)+'</b><small>HP '+u.hp+' / '+u.max+' · MP '+u.mp+' / '+u.capacity+'</small></span><strong>'+(disabled?u.hp?'No effect':'Fainted':'Use Berry')+'</strong>'
+   view.append(option)
+  }
+  ;(view.querySelector('.bagOption:enabled')||view.querySelector('.pickerBack')).focus()
  }
  function expand(i){
   const u=team[i],n=u.name,card=cards[i],was=card.getAttribute('aria-expanded')==='true'
+  closePicker?.()
   panel.querySelector('.memberDetail')?.remove()
-  cards.forEach(c=>c.setAttribute('aria-expanded','false'))
+  cards.forEach(c=>{c.setAttribute('aria-expanded','false');c.querySelector('.partyToggle').setAttribute('aria-expanded','false')})
   if(was)return
-  card.setAttribute('aria-expanded','true')
+  card.setAttribute('aria-expanded','true');card.querySelector('.partyToggle').setAttribute('aria-expanded','true')
   const detail=document.createElement('div')
   detail.className='memberDetail';card.after(detail)
-  const button=(title,fn,disabled=false)=>{
-   const b=document.createElement('button');b.textContent=title;b.disabled=disabled;b.onclick=fn;detail.append(b);return b
-  }
-  function line(t){const el=document.createElement('div');el.textContent=t;detail.append(el);return el}
   const stat=memberStats(n),held=a?.equipment?.[n]
   const def=Math.ceil(stat.def*(held==='Hard Stone'?1.1:held==='Assault Vest'?1.2:1))
-  line('ATK '+stat.atk+'   DEF '+def+'   HP '+u.max+'   MP '+u.capacity).className='bagStat'
+  const crit=5+(n==='Tinkaton'?bonus(5):0)+(held==='Scope Lens'?10:0)
+  const mult=150+(n==='Tinkaton'?bonus(4):0)+(held==='Razor Claw'?25:0)
+  const stats=[['HP',u.hp+' / '+u.max],['MP',u.mp+' / '+u.capacity],['ATK',stat.atk],['DEF',def],['Crit Chance',Math.min(100,crit)+'%'],['Crit Damage',mult+'%']]
+  const passive=bagPassives[n]
   const locked=!allowed()
-  if(locked)line('Manage outside battle')
-  if(team.length>1)team.forEach((other,j)=>{
-   if(i!==j)button('Swap with '+other.name,()=>swap(i,j),locked||!u.hp||!other.hp)
-  })
-  if(a?.flags?.harvest){
-   for(const [k,fruit] of (a.packed?.[n]||[]).entries()){
-    const b=button('Use',()=>unpack(u,k,true),locked||!u.hp)
-    b.insertAdjacentHTML('afterbegin',berryIcon(fruit,true))
-    button('Return',()=>unpack(u,k,false),locked).setAttribute('aria-label','Return '+fruit)
-   }
-  }
-  if(held)button('Unequip '+held,()=>supply(i,'held',null),locked)
-  if(n==='Tinkaton'&&s.kit&&!field){
-   if(s.kit.held)button('Remove training gear',()=>supply(i,'held',gear[0],true),locked)
-   if(s.kit.pouch){
-    button('Return training berry',()=>{s.kit.stock++;s.kit.pouch--;update(n)},locked)
-    button('Eat training berry',()=>{if(p.h<p.max){p.h=Math.min(p.max,p.h+10);s.kit.pouch--;update(n)}},locked||!u.hp)
-   }
-  }
-  const {basic,known,set}=Adventure.bagSkills(n)
-  line(basic+'   0 MP   100% PWR')
-  const list=document.createElement('div');detail.append(list)
+  detail.innerHTML='<h3>Detailed Stats</h3><dl class="bagStats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
+   (held==='Wide Lens'?'<small>+15 percentage points on basic attacks.</small>':'')+'<h3>Moves</h3>'
+  const {basic,known,available,set}=Adventure.bagSkills(n)
+  const fixed=document.createElement('div')
+  fixed.className='bagFixedMove';fixed.innerHTML='<b>'+inventoryEscape(basic)+'</b><small>Fixed basic attack</small>';detail.append(fixed)
   function assign(slot,id){
-   if(!allowed())return
+   if(!allowed()||!known.some(m=>m.id===id))return
    const prior=set.indexOf(id)
    if(prior>=0)set[prior]=set[slot]
    set[slot]=id
    if(n==='Tinkaton')s.moves=set
-   else a.loadouts[n]=set
+   else (a.loadouts??={})[n]=set
    update(n)
   }
-  const label=m=>m.name+'  '+(held==='Choice Band'?Math.ceil(1.5*m.mp):m.mp)+' MP'+(m.power?'  '+Math.round(m.power*100)+'% PWR':'')
+  const mp=m=>held==='Choice Band'?Math.ceil(1.5*m.mp):m.mp
   for(let k=0;k<4;k++){
    const m=known.find(v=>v.id===set[k])
-   const b=button((k+1)+'   '+(m?label(m):'Empty'),()=>{
-    list.replaceChildren()
-    for(const choice of known)list.append(button(label(choice),()=>assign(k,choice.id)))
-    list.firstChild?.focus()
-   },locked||(!m&&known.length<=set.filter(Boolean).length))
-   b.className='movePick'
+   const b=btn('',()=>{
+    detail.querySelector('.selectedSlot')?.classList.remove('selectedSlot')
+    b.classList.add('selectedSlot')
+    const {view,back}=choose('Choose a move',n+' · Slot '+(k+1)+' · '+(m?.name||'Empty'),b)
+    closePicker=()=>{back();b.classList.remove('selectedSlot');closePicker=null}
+    view.querySelector('.pickerBack').onclick=closePicker
+    for(const v of available){
+     const current=set.indexOf(v.id),unlock=v.level>s.level
+     const action=unlock?'Lv. '+v.level:current===k?'Equipped':current>=0?'Swap Slot '+(current+1):'Equip'
+     const pick=btn('',()=>assign(k,v.id),unlock||current===k,'bagOption')
+     pick.innerHTML='<span><b>'+inventoryEscape(v.name)+'</b><small>'+mp(v)+' MP'+(v.power?' · '+Math.round(v.power*100)+'% PWR':'')+'<br>'+inventoryEscape(v.desc)+'</small></span>'+bagMoveTiles(v)+'<strong>'+action+'</strong>'
+     view.append(pick)
+    }
+    ;(view.querySelector('.bagOption:enabled')||view.querySelector('.pickerBack')).focus()
+   },locked||(!m&&known.length<=set.filter(Boolean).length),'movePick')
+   b.innerHTML='<kbd>'+(k+1)+'</kbd><b>'+inventoryEscape(m?.name||'Empty')+'</b><small>'+(m?mp(m)+' MP':'')+'</small>'
+   detail.append(b)
   }
-  card.scrollIntoView({block:'nearest'});detail.scrollIntoView({block:'nearest'})
+  if(locked)detail.insertAdjacentHTML('beforeend','<small>Loadout locked in battle.</small>')
+  detail.insertAdjacentHTML('beforeend','<h3>Passive</h3><div class="bagPassive">'+(passive?'<b>'+passive[0]+'</b><small>'+passive[1]+'</small>':'<small>No passive.</small>')+'</div>')
+  card.scrollIntoView({block:'nearest'})
  }
  function drag(el,index,payload){
   el.ondragstart=()=>false
   el.onpointerdown=e=>{
-   if(payload&&e.target.closest('button'))return
-   if(e.pointerType==='touch'&&!e.target.closest('img')&&!payload)return
+   if(e.target.closest('button:not(.partyToggle),.berryCell'))return
    if(!allowed()||e.button!==0||!e.isPrimary)return
    const id=e.pointerId,x=e.clientX,y=e.clientY
    let armed=!!payload,moved=false,over
@@ -217,10 +325,20 @@ function wireBag(box,team,open){
   }
  }
  cards.forEach((card,i)=>{
-  card.onclick=()=>expand(i)
+  card.onclick=e=>{if(!e.target.closest('.berryCell,.itemUnequip'))expand(i)}
   drag(card,i)
+  for(const b of card.querySelectorAll('[data-remove-berry]')){
+   b.onclick=e=>{e.stopPropagation();unpack(i,Number(b.dataset.removeBerry))}
+   b.parentElement.onpointerup=e=>{if(e.pointerType==='touch')b.parentElement.classList.add('revealRemove')}
+  }
   const h=card.querySelector('[data-slot=held]'),name=a?.equipment?.[team[i].name]
   if(name&&!h.querySelector('img'))h.querySelector('b').after(itemGlyph(name))
+  h.querySelector('.itemUnequip')?.remove()
+  const training=team[i].name==='Tinkaton'&&!field&&s.kit?.held
+  if(allowed()&&(name||training)){
+   const unequip=btn('×',e=>{e.stopPropagation();supply(i,'held',training?gear[0]:null,!!training)},false,'itemUnequip')
+   unequip.setAttribute('aria-label','Unequip held item');h.append(unequip)
+  }
  })
  for(const row of rows){
   const label=row.querySelector('strong')?.textContent
@@ -231,9 +349,10 @@ function wireBag(box,team,open){
   const payload=[category,label.replace(/ Berry$/,''),practice]
   row.classList.add('bagSupply')
   const give=document.createElement('button')
-  give.textContent=category==='held'?'Equip':'Pack'
-  give.disabled=!allowed()||(practice?field:category==='berries'?!a?.flags.harvest:!(a?.flags.stone||a?.flags.heldItems))
+  give.textContent=category==='held'?'Equip':'Use'
+  give.disabled=category==='berries'?!Object.hasOwn(berryEffects,payload[1]):!allowed()||(practice?field:!(a?.flags.stone||a?.flags.heldItems))
   give.onclick=()=>{
+   if(category==='berries')return manual(payload[1],practice,give)
    const picked=cards.findIndex(c=>c.getAttribute('aria-expanded')==='true')
    if(picked>=0||cards.length===1)supply(Math.max(0,picked),...payload)
    else{
@@ -244,7 +363,7 @@ function wireBag(box,team,open){
    }
   }
   row.append(give)
-  if(!give.disabled)drag(row,null,payload)
+  if(category==='berries'?(allowed()&&(practice?!field:a?.flags.harvest)):!give.disabled)drag(row,null,payload)
  }
  if(category==='consumables')for(const b of box.querySelectorAll('.bagBody>button')){
   const name=b.textContent.split(' ×')[0]

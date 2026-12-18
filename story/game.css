@@ -885,3 +885,51 @@ main .splitBag img.itemGlyph,#journey .splitBag img.itemGlyph,main .splitBag .me
 .splitBag .partyTile,.splitBag .bagSupply{touch-action:pan-y}
 .splitBag .partyTile>img,.splitBag .bagSupply>img{touch-action:none}
 .splitBag .memberDetail .movePick{text-align:left}
+
+/* Keep the existing party status tiles intact; expand extra information below. */
+main .splitBag .partyTile,#journey .splitBag .partyTile{position:relative;background:#24203b;border:1px solid #665779;color:#f6ebdb;text-align:left;line-height:1.12;cursor:pointer}
+main .splitBag .partyTile[aria-expanded=true],#journey .splitBag .partyTile[aria-expanded=true]{background:#3a3151;border-color:#efc780}
+.splitBag .partyTile::before{content:'⠿';position:absolute;top:.35cqw;left:.2cqw;color:#b5a2c3;font:1.1cqw sans-serif;pointer-events:none}
+main .splitBag button.partyToggle,#journey .splitBag button.partyToggle{float:right;margin:0 0 0 .32cqw;padding:0 .25cqw;line-height:1;border-color:#837293;touch-action:none}
+.splitBag .partyToggle::before{content:'▸'}.splitBag .partyToggle[aria-expanded=true]::before{content:'▾'}
+.splitBag .memberDetail{padding:.6cqw;font:1.52cqw Jersey10}
+.splitBag .memberDetail h3{font:1.65cqw Jersey10;color:#ffdc9a;margin:.4cqw 0;text-align:left}
+.splitBag .bagStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25cqw;margin:0 0 .7cqw}
+.splitBag .bagStats div{display:flex;justify-content:space-between;gap:.2cqw;align-items:baseline;background:#211c35;border:1px solid #504563;padding:.25cqw .36cqw}
+.splitBag .bagStats dt{color:#d2c2df}.splitBag .bagStats dd{margin:0;color:#fff1ca;text-align:right}
+.splitBag .bagFixedMove,.splitBag .memberDetail .movePick{display:flex;align-items:center;gap:.45cqw}
+.splitBag .bagFixedMove{padding:.28cqw .58cqw;color:#c7b9ce;background:#1a172c;border:1px solid #463b58;margin-bottom:.24cqw}
+.splitBag .bagFixedMove small,.splitBag .movePick small{margin-left:auto}.splitBag .movePick kbd{background:#18132a;border:1px solid #6f5e84;padding:0 .32cqw;font:inherit}
+.splitBag .memberDetail .movePick.selectedSlot{border-color:#ebc584;background:#49354c}
+.splitBag .bagPassive{border-top:1px solid #514260;padding:.3cqw;color:#ffdc9a}.splitBag .bagPassive small{display:block}
+.splitBag .bagPane>[hidden]{display:none!important}
+.splitBag .bagChoice{display:block;position:relative}
+.splitBag .bagChoice h2{padding-right:10cqw}
+.splitBag .bagChoice .pickerBack{position:absolute;top:0;right:0;margin:0}
+.splitBag .bagChoice .bagOption{display:flex;align-items:center;gap:.6cqw;width:100%;min-height:4.6cqw;margin:.4cqw 0;font:1.73cqw Jersey10}
+.splitBag .bagOption small{display:block;text-align:left;margin-top:.18cqw;line-height:1.08}
+.splitBag .bagOption>img{width:3.5cqw;height:3.5cqw;image-rendering:pixelated;margin:0;float:none}
+.splitBag .bagOption>span:first-child,.splitBag .bagOption>img+span{flex:1}
+.splitBag .bagOption>strong{flex:none;padding:.25cqw .4cqw;background:#41314a;color:#ffdc9a;border:1px solid #806279}
+.splitBag .bagMoveTiles{display:grid;flex:none;grid-template-columns:repeat(var(--cols),.6cqw);gap:.13cqw}
+.splitBag .bagMoveTiles i{width:.6cqw;height:.6cqw;border:1px solid #4b3e60;background:#29223a}
+.splitBag .bagMoveTiles .caster{background:#ffe0a2;border-color:#ffe5b3}.splitBag .bagMoveTiles .hit{background:#8869bb;border-color:#bd9edb}.splitBag .bagMoveTiles .target{background:#cf9bca;border-color:#f0bee8}
+.splitBag .bagEffectTag{color:#c7b4da;padding:0 .25cqw}
+.splitBag .berryCell{position:relative;display:inline-flex;align-items:center}
+main .splitBag button.berryRemove,#journey .splitBag button.berryRemove{position:absolute;z-index:2;top:-.27cqw;right:-.28cqw;opacity:0;pointer-events:none;padding:0 .2cqw;line-height:.92cqw;font-size:1.23cqw;margin:0;background:#372638}
+.splitBag .berryCell:hover>.berryRemove,.splitBag .berryCell:focus-within>.berryRemove,.splitBag .berryCell.revealRemove>.berryRemove{opacity:1!important;pointer-events:auto!important}
+main .splitBag button.itemUnequip,#journey .splitBag button.itemUnequip{margin:0 .15cqw;padding:0 .22cqw;line-height:1}
+.splitBag .bagOrderNote{display:block;margin-bottom:.45cqw;color:#ffdc9a}
+#hud .party-exp{position:relative;margin-top:.25cqw;height:.65cqw;min-height:5px;border:1px solid #977d51;background:#2c2334;pointer-events:auto;overflow:visible}
+#hud .party-exp>i{display:block;width:var(--exp);height:100%;background:linear-gradient(#ffe098 50%,#c69245 50%)}
+#hud .party-exp>span{position:absolute;left:0;top:100%;font:.78cqw Jersey10;line-height:1;color:#f5cd85}
+#hud .status:has(.party-exp){padding-bottom:1.08cqw}
+/* Picker controls share the game frame, without taking the width of a list row. */
+main .splitBag .bagChoice>button.pickerBack,#journey .splitBag .bagChoice>button.pickerBack{width:auto;min-width:0;position:absolute;z-index:1;right:0;top:0;padding:.3cqw .55cqw}
+main .splitBag .bagOption>img,#journey .splitBag .bagOption>img{flex:none;width:3.5cqw;height:3.5cqw;margin:0;border:1px solid #9b7855}
+main .splitBag .partyTile,#journey .splitBag .partyTile{grid-template-columns:4.5cqw 1fr;padding:.46cqw;gap:.28cqw .58cqw}
+main .splitBag .partyTile>img,#journey .splitBag .partyTile>img{width:4.5cqw;height:4.5cqw}
+.splitBag .partyTile::before{top:.08cqw;left:.04cqw}
+.splitBag .memberDetail{margin:-.7cqw 0 .45cqw}
+main .splitBag .memberDetail button.movePick,#journey .splitBag .memberDetail button.movePick{display:flex;padding:.28cqw .42cqw;margin:.19cqw 0}
+

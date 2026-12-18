@@ -731,16 +731,10 @@ const Adventure = (() => {
   return {basic:spells[name==='Aegislash'?10:20],bar:slots(name).map(info)}
  }
  function manage(name){
-  const set=slots(name)
-  menu(name+' • Lv. '+s.level,known(name).map(m=>choice(m.name+' · '+m.mp+' MP',()=>{
-   menu(m.name,set.map((id,i)=>choice((i+1)+' • '+spells[id].name,()=>{
-    const j=set.indexOf(m.id)
-    if(j>=0)set[j]=id
-    set[i]=m.id;act().loadouts[name]=set;aim=null;cursor=null
-    if(!active())checkpointAct()
-    manage(name)
-   })),()=>manage(name),'menu',m.desc)
-  })),partyMenu,'menu',set.map((v,i)=>(i+1)+' '+spells[v].name).join(' / '))
+  packMenu()
+  views.querySelectorAll('.splitBag .partyTile').forEach(card=>{
+   if(card.dataset.member===name&&card.getAttribute('aria-expanded')==='false')card.click()
+  })
  }
  let cursor=null,ice=[],storms=[],guard=-1,iron=-1,shield=null,effects=[]
  function resetArts(){cursor=shield=null;ice=[];storms=[];effects=[];guard=iron=-1}
@@ -911,33 +905,15 @@ const Adventure = (() => {
   if(!modal)hudAct()
  }
  function partyMenu(member){
-  const items=[]
-  if(member==='Tinkaton')items.push(choice('Moves • Tinkaton',()=>{close();inventory('moves')}))
+  const items=[choice('Bag • Berries',()=>packMenu('berries'))]
+  if(member==='Tinkaton')items.push(choice('Moves • Tinkaton',()=>manage('Tinkaton')))
   items.push(choice('Consumables and loot',packMenu))
   if(run?.revealed)items.push(choice('Dungeon map',showMap))
   for(const u of party){
    if(member&&member!==u.name)continue
    if(books[u.name])items.push(choice('Moves • '+u.name,()=>manage(u.name)))
-   if(u!==party[0]&&u.hp>0)items.push(choice('Lead • '+u.name,()=>{control(u);close()}))
    if(flags().stone||flags().heldItems)items.push(choice((gearModule.heldFor(act(),u.name)||'Held item')+' • '+u.name,()=>equipMenu(u)))
-   if(flags().harvest){
-    const pouch=act().packed[u.name]??=[]
-    if(!active()&&pouch.length<3){
-     for(const [n,count] of Object.entries(act().berries))if(count)items.push(choice('Pack '+n+' ×'+count+' • '+u.name,()=>{
-      pouch.push(n);act().berries[n]--;checkpointAct();partyMenu()
-     }))
-    }
-    pouch.forEach((n,i)=>items.push(choice('Use '+n+' • '+u.name,()=>{
-     if(!u.hp)return
-     if(n==='Oran')u.hp=Math.min(u.max,u.hp+(gear?.heal(u,10)??10))
-     else if(n==='Leppa')u.mp=Math.min(u.capacity,u.mp+5)
-     else if(u.status===n||n==='Lum'&&u.status)delete u.status
-     else return
-     pouch.splice(i,1)
-     if(!active())checkpointAct()
-     partyMenu()
-    })))
-   }
+
   }
   menu('Party • '+s.coins+' gold',items,close,'menu',party.map(u=>u.name+' '+u.hp+'/'+u.max+' HP • '+u.mp+' MP').join('   /   '))
  }
@@ -977,7 +953,7 @@ const Adventure = (() => {
    case 'berries':
     content=berryInventory(act().berries)
     if(flags().harvest){
-     note='Select a member to manage their pouch.'
+     note='Use a berry from the Bag or drag one into a pouch outside battle. The pouch is automatic.'
 
     }else note='Finish the orchard quest to unlock berry pouches.'
   }
@@ -1354,7 +1330,10 @@ const Adventure = (() => {
    const i=party.findIndex(u=>u.hp)
    ;[party[0],party[i]]=[party[i],party[0]]
   }
-  for(const u of party)if(u.hp)u.mp=Math.min(u.capacity,u.mp+(u===party[0]?2:1))
+  for(const u of party)if(u.hp){
+   autoPackedBerry(u,gear?.heal(u,10)??10)
+   u.mp=Math.min(u.capacity,u.mp+(u===party[0]?2:1))
+  }
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
   turn++
   ice=ice.filter(z=>z.end>=turn)
@@ -2101,7 +2080,8 @@ const Adventure = (() => {
   if(k==='tab')return
   e.preventDefault()
   if(modal){
-   if((k==='escape'||k==='i'&&modal==='inventory')&&back)back()
+   if(k==='escape'&&modal==='inventory'&&views.querySelector('.pickerBack'))views.querySelector('.pickerBack').click()
+   else if((k==='escape'||k==='i'&&modal==='inventory')&&back)back()
    else if(k==='enter'||k===' '||k==='f'){
     if(modal==='speech')options[0].run()
     else if(views.contains(document.activeElement))document.activeElement.click()
@@ -2109,7 +2089,7 @@ const Adventure = (() => {
     const buttons=[...views.querySelectorAll('[data-inventory-tab]')]
     buttons[(buttons.indexOf(document.activeElement)+(k==='arrowright'?1:-1)+buttons.length)%buttons.length]?.focus()
    }else if(k==='arrowdown'||k==='arrowup'){
-    const buttons=[...views.querySelectorAll('button:enabled')]
+    const buttons=[...views.querySelectorAll('button:enabled')].filter(b=>!b.closest('[hidden]'))
     buttons[(buttons.indexOf(document.activeElement)+(k==='arrowdown'?1:-1)+buttons.length)%buttons.length]?.focus()
    }
    return
@@ -2122,9 +2102,19 @@ const Adventure = (() => {
   return items
  }
  return {
+  bagHeal(u){return gear?.heal(u,10)??10},
+  bagBerryTurn(){
+   if(mode!=='act'||modal||!active())return
+   aim=null;cursor=null;itemAim=null;itemTile=null
+   gear?.afterAction(party[0],0,{attacked:false,turn})
+   return resolve()
+  },
   bagSkills(name){
-   if(!books[name])return {known:learned().map(id=>({...moveInfo[id],id,power:id===1?1.2:1})),set:moves(),basic:'Hammer'}
-   return {known:known(name),set:slots(name),basic:books[name][0][0]}
+   if(!books[name]){
+    const available=[1,2].map(id=>({...moveInfo[id],id,level:id===2?5:1}))
+    return {known:available.filter(v=>v.level<=s.level),available,set:moves(),basic:'Hammer'}
+   }
+   return {known:known(name),available:Object.values(spells).filter(m=>m.who===name&&m.id%10),set:slots(name),basic:books[name][0][0]}
   },
   bagSwap(i,j){
    if(!field||modal!=='inventory'||active()||!party[i]?.hp||!party[j]?.hp||i===j)return false
@@ -2133,21 +2123,8 @@ const Adventure = (() => {
    field.motion.exchange(partyModels[a.name]||field.player,partyModels[b.name]||field.player)
    paint();field.motion.face(act().dir);return true
   },
-  member(u){
-   const draw=()=>{
-    const choices=known(u.name).map(m=>btn(m.name+' • '+m.mp+' MP','Adventure.fit('+m.id+')')).join('')
-    screen('inventory',panel(u.name+' • Moves','<p>'+slots(u.name).map((id,i)=>(i+1)+' '+spells[id].name).join(' / ')+'</p>'+choices+btn('Back','inventory()')))
-   }
-   draw()
-  },
-  fit(id,index){
-   const m=spells[id],set=slots(m.who)
-   if(index===undefined)return screen('inventory',panel(m.name,Array.from({length:4},(_,i)=>btn((i+1)+' • '+(spells[set[i]]?.name||'Empty'),'Adventure.fit('+id+','+i+')')).join('')+btn('Back','inventory()')))
-   const at=set.indexOf(id)
-   if(at>=0)set[at]=set[index]
-   set[index]=id;act().loadouts[m.who]=set
-   this.member({name:m.who})
-  },
+  member(u){manage(u.name)},
+  fit(id){if(spells[id])manage(spells[id].who)},
   get grid(){return !!run&&!!field},get roster(){return field?party:[]},
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
