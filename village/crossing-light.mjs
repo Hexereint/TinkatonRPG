@@ -4,7 +4,7 @@ import * as T from './three.module.min.js'
 const looks={
  default:[0xffdc9c,1420,83],orchard:[0xffe1a6,1620,88],
  pine:[0xa0ddff,1250,80],hill:[0xb6e4ff,1460,84],
- dig:[0xffcf96,1440,84],willow:[0xffd398,1380,86],
+ dig:[0xffcf96,1440,84],willow:[0xffd398,1380,86],mill:[0xffd398,1450,92],
  marsh:[0xaccbdf,1550,92],sluice:[0xb6eaff,3650,126],
  king:[0xc4d9ff,1200,75],bramble:[0xd4def7,1330,78],
  walls:[0xb8cefb,1240,78],ruin:[0xc8c4ee,1200,78],keep:[0xafbffe,1040,70],
@@ -29,7 +29,7 @@ export function crossingLightStage(scene,id,coordinates=(x,z)=>[24*x,24*z]){
  function update(routes){
   const keep=new Set()
   let changed=false
-  for(const {at,index,cells,locked} of routes){
+  for(const {at,index,cells,locked,to} of routes){
    if(locked)continue
    const key=at.join(',')
    if(keep.has(key))continue
@@ -37,16 +37,20 @@ export function crossingLightStage(scene,id,coordinates=(x,z)=>[24*x,24*z]){
    if(cues.has(key))continue
    const [x,z]=coordinates(...at)
    const northBreach=id==='dig'&&index===2
-   const tint=northBreach?0xc6edff:color
-   const glow=new T.PointLight(tint,northBreach?3700:power,northBreach?116:reach,2)
+   const willowLink=(id==='mill'&&(to==='marsh'||to==='willow'))||((id==='marsh'||id==='willow')&&to==='mill')
+   const tint=northBreach?0xc6edff:willowLink?0xffda9a:color
+   const glow=new T.PointLight(tint,northBreach?3700:willowLink?4600:power,northBreach?116:willowLink?150:reach,2)
    glow.name='Crossing spill '+key
-   glow.position.set(x,id==='clover-road'||id==='mine'?48:33,z)
+   const inward=willowLink?15:0
+   const [ux,uz]=[[1,0],[-1,0],[0,1],[0,-1]][index]??[0,0]
+   glow.position.set(x+ux*inward,id==='clover-road'||id==='mine'?48:willowLink?26:33,z+uz*inward)
    glow.userData.crossingLight=true
    scene.add(glow)
    const pool=Number.isInteger(index)?lightPool(tint):null
    if(pool){
     const wide=Math.max(45,Math.min(124,(cells?.length||1)*24+17))
-    pool.position.set(x,.45,z)
+    pool.position.set(x+ux*inward,.58,z+uz*inward)
+    if(willowLink)pool.material.opacity=.48
     pool.rotation.x=-Math.PI/2
     pool.scale.set(index<2?52:wide,index<2?wide:52,1)
     pool.name='Crossing glow '+key

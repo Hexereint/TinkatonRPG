@@ -3,7 +3,7 @@ export const moves={
  Bisharp:{'Psycho Cut':[6,22],Slash:[5,27],'Crosscut Command':[9,12],Guillotine:[11,45]},
  Swampert:{'Muddy Water':[8,12],'Mud Bomb':[5,0],'Rock Slide':[6,15],
  'Hammer Arm':[6,24],'Reckless Charge':[11,29]},
- Dhelmise:{'Anchor Shot':[7,15],'Iron Head':[5,20],'Power Whip':[3,18],'Brutal Swing':[7,28]}
+ Dhelmise:{'Anchor Shot':[7,15],'Iron Head':[5,20],'Power Whip':[3,18],'Brutal Swing':[7,28],Rupture:[12,18]}
 }
 const add=([x,y],[a,b],i=1)=>[x+a*i,y+b*i]
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
@@ -57,10 +57,23 @@ export function pattern(name,{body,target,guards=[],floor,empty=floor,random=Mat
  case 'Brutal Swing':
   cells=body.flatMap(p=>offsets.flatMap(a=>offsets.map(b=>add(p,[a,b]))));break
  case 'Iron Head':cells=face.map(p=>add(p,f));break
+ case 'Rupture':cells=ruptureRing(body,pass,valid);break
  case 'Power Whip':cells=[1,2,3,4,5].flatMap(i=>row(i,[-1,1]));break
  }
  return {name,pass,lanes,pullLanes,forward:f,move:name==='Reckless Charge'?4:0,
   cells:[...new Map(cells.filter(valid).map(p=>[String(p),p])).values()]}
+}
+// One Chebyshev shell outside the original occupied footprint, never a filled square.
+export function ruptureRing(body,depth,floor){
+ if(!body.length||!Number.isInteger(depth)||depth<1||depth>3)return []
+ const xs=body.map(p=>p[0]),zs=body.map(p=>p[1]),cells=[]
+ for(let z=Math.min(...zs)-depth;z<=Math.max(...zs)+depth;z++){
+  for(let x=Math.min(...xs)-depth;x<=Math.max(...xs)+depth;x++){
+   const at=[x,z]
+   if(floor(at)&&Math.min(...body.map(p=>Math.max(Math.abs(x-p[0]),Math.abs(z-p[1]))))===depth)cells.push(at)
+  }
+ }
+ return cells
 }
 // The endpoint deals damage. The rest of the tether only pulls.
 export function anchorCoverage(lanes=[],canPass){
@@ -100,6 +113,8 @@ export function schedule(clock,kind,t,ctx){
  clock.turn=t
  const last=clock.warning,table=moves[kind],used=clock.used??={}
  if(last?.due>=t)return last
+ // The remaining Rupture pulses own their warning turns, not Dhelmise’s movement.
+ if(clock.wave?.rows[0]?.name==='Rupture'&&t<clock.wave.start+clock.wave.rows.length)return clock.warning=null
  const ready=n=>used[n]==null||t>=used[n]+table[n][0]
  function select(w,delay=0){
   return clock.warning={...w,due:t+delay,damage:table[w.name][1]}
@@ -115,9 +130,12 @@ export function schedule(clock,kind,t,ctx){
  for(const name of candidates){
   const w=pattern(name,ctx)
   if(!w.cells.length)continue
-  if(name==='Muddy Water'){
-   // Snapshot all rows at cast time. Movement and facing changes cannot move the wave.
-   clock.wave={start:t,rows:[w,...[2,3,4].map(pass=>pattern(name,ctx,pass))]}
+  if(name==='Muddy Water'||name==='Rupture'){
+   // Snapshot the footprint at cast time. Movement cannot move a pending hazard.
+   const passes=name==='Rupture'?[2,3]:[2,3,4]
+   const origin=ctx.body.reduce((p,v)=>[p[0]+v[0]/ctx.body.length,p[1]+v[1]/ctx.body.length],[0,0])
+   clock.wave={start:t,damage:table[name][1],rows:[w,...passes.map(pass=>pattern(name,ctx,pass))].map(row=>({...row,origin}))}
+   w.origin=origin
   }
   used[name]=t
   return select(w,name==='Reckless Charge'?2:0)
@@ -125,14 +143,14 @@ export function schedule(clock,kind,t,ctx){
  return clock.warning=null
 }
 
-// The first row is the cast. Following rows are independent of the main action.
+// The first pulse is the cast. Following pulses use the stored footprint.
 export function waveWarning(clock,t){
  const wave=clock.wave
  if(!wave)return null
  const i=t-wave.start
  if(i>=wave.rows.length){delete clock.wave;return null}
  const w=wave.rows[i]
- return i>0&&w?.cells.length?{...w,due:t,damage:moves.Swampert[w.name][1],continuation:true}:null
+ return i>0&&w?.cells.length?{...w,due:t,damage:wave.damage,continuation:true}:null
 }
 
 // Cardinal unit translations of the entire footprint. The validator belongs to

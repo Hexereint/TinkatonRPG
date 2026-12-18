@@ -129,6 +129,8 @@ const CombatFX=(()=>{
  function reset(){pending.length=0}
  function emit(id,origin,cells,pass=1){
   if(!cells.length)return
+  // An old geyser ring must not read as dangerous when the new shell erupts.
+  if(id==='Rupture')for(let i=pending.length-1;i>=0;i--)if(pending[i].id===id)pending.splice(i,1)
   if(pending.length>=18)pending.shift()
   pending.push({id,a:copy(origin),cells:cells.map(copy),pass,t:0,last:null})
  }
@@ -344,6 +346,30 @@ const CombatFX=(()=>{
     });break
    case 'Hammer Arm':points.forEach(p=>stones(p,0,.83));break
    case 'Reckless Charge':points.forEach((p,i)=>{const k=clamp(t*1.6-Math.floor(i/3)*.18);if(k)sprite('spray',p,.72,k*15)});break
+   case 'Rupture':{
+    // One rooted water jet per active tile. Previous ring cells never get new VFX.
+    const ordered=[...points].sort((a,b)=>a.y-b.y||a.x-b.x)
+    for(const [i,p] of ordered.entries()){
+     const u=clamp(t*1.13-(i%4)*.035)
+     const rise=Math.min(1,u/.23),fall=clamp((u-.45)/.55)
+     const height=(46+pass*3)*rise*(1-.77*fall),x=Math.round(p.x),y=Math.round(p.y)
+     ring(p,10+12*u,'#82edff')
+     sprite('spray',at(p,0,-5),.65,frame,0,.75)
+     for(let k=0;k<3;k++){
+      const side=k-1,h=height*(k===1?1:.63)
+      const lip=Math.round(x+side*(5+5*u)),top=Math.round(y-h)
+      g.fillStyle=k===1?'#8bf5ff':'#378ec9'
+      g.fillRect(lip-3,top,7,Math.max(2,Math.round(h)))
+      g.fillStyle='#e7ffff';g.fillRect(lip-1,top,2,Math.max(2,Math.round(h*.59)))
+     }
+     sprite('crest',at(p,0,-height),.45,frame,0,.87)
+     if(!quiet)for(let j=0;j<5;j++){
+      const dx=((j*7+i*3)%19-9)*(1+u),dy=height*(.53+(j%3)*.22)+14*u-24*fall*fall
+      g.fillStyle=j%2?'#e9ffff':'#78dbee';g.fillRect(Math.round(x+dx),Math.round(y-dy),2+(j%2),3)
+     }
+    }
+    break
+   }
    case 'Anchor Shot':{
     const target=mix(A,points[0],front),top=at(target,0,-6)
     for(let j=0;j<=12;j++){

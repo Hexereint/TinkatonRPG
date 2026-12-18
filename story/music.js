@@ -103,7 +103,7 @@ const Music=(()=>{
  'Guillotine':[840,38,.31,.52,3.17],'Crosscut Command':[310,930,.33,.18,1.5],'dash':[950,108,.17,.75,2],
  'Muddy Water':[77,255,.37,.83,1.27],'Mud Bomb':[148,52,.26,.61,1.36],'Hammer Arm':[205,32,.38,.42,2.09],
  'Reckless Charge':[76,174,.55,.53,1.49],'Anchor Shot':[431,66,.38,.36,3.67],'Iron Head':[526,114,.23,.3,2.73],
- 'Power Whip':[144,818,.21,.62,1.01],'Gravelerock':[215,78,.25,.57,1.6],'Iron Thorn':[1300,433,.16,.23,2.2],
+ Rupture:[104,584,.39,.72,2.15],'Power Whip':[144,818,.21,.62,1.01],'Gravelerock':[215,78,.25,.57,1.6],'Iron Thorn':[1300,433,.16,.23,2.2],
  'Sticky Gooey Ball':[250,119,.27,.14,1.04],'Blast Seed':[165,33,.45,.84,2],'Sleep Seed':[597,299,.47,.05,1.5],
  'Ember Flask':[172,330,.35,.78,2],'Frost Bomb':[1402,665,.34,.19,1.56],'Spark Orb':[242,1088,.27,.3,3],
  'Gust Capsule':[230,76,.43,.89,1.8],'Stun Spike':[1030,274,.2,.4,2.9],'Swap Wand':[388,776,.34,.09,1.5],
@@ -136,7 +136,7 @@ const Music=(()=>{
     rnd=(Math.imul(rnd,1664525)+1013904223)>>>0
     lp+=(rnd/2147483648-1-lp)*(.11+.43*(1-u))
     const tonal=Math.sin(phase)+.44*Math.sin(phase*ratio)
-    const ripple=['Muddy Water','Rock Slide','Spark Orb','break'].includes(name)?.65+.35*Math.cos(25*u):1
+    const ripple=['Muddy Water','Rock Slide','Rupture','Spark Orb','break'].includes(name)?.65+.35*Math.cos(25*u):1
     data[i]=((1-harm)*tonal+2*harm*lp)*ripple*Math.min(1,sec*400)*(1-u)**1.6
    }
    sounds.set(key,b)

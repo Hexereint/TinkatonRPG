@@ -18,8 +18,9 @@ import {chestStage} from './treasure-chest.mjs'
 import {crossingLightStage} from '../../../../village/crossing-light.mjs'
 import {orchardGround,orchardUV} from './orchard-ground.mjs'
 import {darkVisible,isAmbush,lineOfSight} from './dungeon-sight.mjs'
-import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
+import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, WILLOW_WEST_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
 import { willowbankLight, willowbankBoard, setupWillowbank } from '../willowbank/willowbank.mjs'
+import { crossingDeck, landingLanterns, landingBank } from '../willowbank/landings.mjs'
 import { environmentSpriteShadows } from './sprite-shadows.mjs'
 import { installReveal, renderer, reviewFrame, qualityLevel } from '../../../../village/scene.js'
 const asset = path => new URL(path, import.meta.url)
@@ -304,6 +305,7 @@ function path(x,z){
  }
  if(village)return villageFloor(x,z)
  if(id==='hill')return x*x/80+z*z/15<=1
+ if(id==='willow'&&x>=10)return b<=1
  return Math.abs(z-Math.round(Math.sin(x*.44)))<=2
 }
 // Four interchangeable 96 px surfaces per terrain. Wear is sampled from the approved proof plates.
@@ -531,13 +533,14 @@ if(village){
  }
 }
 if(village||id==='pine')forestLink(id,prop,floor,params.get('irrigation')==='restored',id==='pine'?(x,z,s)=>trailFirs.push([x,z,s]):null,edgeX)
-if(!village&&!palace) scene.add(horizon)
+// Willowbank has a real north shore. Its old billboard sat in front of the bridge end.
+if(!village&&!palace&&id!=='mill') scene.add(horizon)
 let palaceTerrain=null
 if(palace){
  const surface=palaceGround(id,path)
  palaceTerrain={surface,mesh:floor(0,surface.z,-.12,surface.material,surface.w,surface.d)}
 }
-const paintX=dungeon?edgeX+12:24,paintZ=dungeon?edgeZ+8:id==='mill'?WILLOW_HALF_DEPTH:14
+const paintX=dungeon?edgeX+12:id==='mill'?WILLOW_HALF_WIDTH:24,paintZ=dungeon?edgeZ+8:id==='mill'?WILLOW_HALF_DEPTH:14
 if(!village)for(let z=-paintZ;z<=paintZ;z++)for(let x=-paintX;x<=paintX;x++){
  const u=x*24,v=z*24
  if(continuation(x,z)){
@@ -1116,14 +1119,21 @@ if(id==='pool'||id==='gate'){
 
 let willowbank=null
 if(id==='mill'){
- willowbank=await setupWillowbank({scene,box,prop,path,tree,lantern,forms,state,willowDistrict})
- const mirror=willowbank.water.onBeforeRender
- willowbank.water.onBeforeRender=function(...args){
-  const visible=horizon.visible
-  horizon.visible=false
-  try{return mirror.apply(this,args)}finally{horizon.visible=visible}
- }
+ willowbank=await setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict})
  document.body.dataset.willowbankWater=state
+}
+if(id==='marsh'){
+ const x=-edgeX*24
+ crossingDeck({scene,x,z:0,dir:[-1,0],box,prop,from:-61,to:80})
+ landingBank({scene,x,z:0,dir:[-1,0],start:76,depth:140,span:244,profile:'marsh',box,prop})
+ landingLanterns({x,z:0,dir:[-1,0],box,prop})
+}
+if(id==='willow'){
+ const x=edgeX*24
+ // Let the opposite end of the same timber landing be visible from Willowbank Road.
+ crossingDeck({scene,x,z:0,dir:[1,0],box,prop,from:-26,to:80})
+ landingBank({scene,x,z:0,dir:[1,0],start:76,depth:140,span:244,box,prop})
+ landingLanterns({x,z:0,dir:[1,0],box,prop})
 }
 let palaceAssets=null
 if(palace){
@@ -1513,15 +1523,17 @@ function showPattern(){
  const kind=bisharp?'Bisharp':boss.name
  const body=bisharp?[[0,-3]]:boss.cells
  const target=stage?[Math.round(x/24),Math.round(z/24)]:[0,0]
- const w=bossTurns.schedule(reviewClock,kind,stage,{body,target,
+ const pulse=bossTurns.waveWarning(reviewClock,stage)
+ const planned=bossTurns.schedule(reviewClock,kind,stage,{body,target,
   guards:bisharpParty.map(g=>({key:g.id,post:g.entry})),
   floor:([u,v])=>path(u,v)&&!blocked.has(u+','+v)})
+ const w=pulse||planned
  for(const [a,b] of w?.cells||[]){
   const m=new T.Mesh(plane,new T.MeshBasicMaterial({color:bossTurns.tint(w,stage),transparent:true,opacity:.78}))
   m.rotation.x=-Math.PI/2;m.scale.set(.92,.92,1);m.position.set(a*24,1,b*24)
   previews.add(m)
  }
- report.textContent=kind+' · '+(w?.name||'Wait')+' · '+stage+' · N advances warnings only (fixed actors)'
+ report.textContent=kind+' · '+(w?.name||'Wait')+(w?.name==='Rupture'?' '+w.pass+'/3':'')+' · '+stage+' · N advances warnings only (fixed actors)'
  if(bisharp)document.body.dataset.bisharpMove=w?.name||'Wait'
 }
 if(arena){
@@ -1595,11 +1607,16 @@ if(palace){
  }
 }
 const links={
- orchard:{west:'market'},market:{east:'orchard',west:'pine'},pine:{east:'market'}
+ orchard:{west:'market'},market:{east:'orchard',west:'pine'},pine:{east:'market'},
+ willow:{west:'dig',east:'mill'},mill:{west:'willow'},marsh:{west:'mill',east:'sluice'}
 }
 const exits=links[id]||{}
 const from=params.get('from')
 let x=24*(from && from===exits.east?extent-1:from && from===exits.west?1-extent:0),z=0,frame=0
+if(id==='mill'&&from==='willow'){x=(WILLOW_WEST_EXIT+2)*24;z=24}
+if(id==='mill'&&from==='marsh'){x=0;z=(WILLOW_NORTH_EXIT+2)*24}
+if(id==='marsh'&&from==='mill')x=(2-extent)*24
+if(id==='willow'&&from==='mill')x=(extent-2)*24
 if(id==='ruin'&&from==='walls')z=11*24
 if(id==='walls'&&from==='ruin')z=-12*24
 if(village){
@@ -1639,12 +1656,12 @@ if(village||dungeon)for(const mesh of [...scene.children]){
 const drizzle=id==='gate'?addDrizzle(scene):null
 const spriteShadows=storyMode?
  environmentSpriteShadows(scene,renderer,sun,path,{surface:dungeon?id+' dungeon floor':id==='mill'?'Willowbank boards':id+' ground',
-  bounds:dungeon?[dungeon.w,dungeon.d]:village?[27,27]:palace?[19,14]:[id==='mill'?24:12,id==='mill'?20:arena?11:6]}):null
+  bounds:dungeon?[dungeon.w,dungeon.d]:village?[27,27]:palace?[19,14]:[id==='mill'?WILLOW_HALF_WIDTH:12,id==='mill'?WILLOW_HALF_DEPTH:arena?11:6]}):null
 // Only genuinely dark procedural maps get an exploration visibility mask.
 // Other areas keep their authored lighting and silhouettes without fog-of-war.
 const dungeonDark=!!(storyMode&&dungeon&&sun.intensity<.30&&fill.intensity<.31)
 const fog=dungeonDark?{w:dungeon.w,d:dungeon.d}:null
-const crossingLights=storyMode&&!village&&id!=='mill'?crossingLightStage(scene,id):null
+const crossingLights=storyMode&&!village?crossingLightStage(scene,id):null
 let viewTile=[0,0],hammerTile=[0,0],viewKey='',seen=new Set()
 const castTile=light=>[Math.round(light.position.x/24),Math.round(light.position.z/24)]
 const mapTorches=scene.children.filter(o=>o.isPointLight&&!o.userData.hammerGlow&&o.intensity>0)
@@ -1793,6 +1810,10 @@ onkeydown=e=>{
   location.search='?review=act1&map=marsh&from=mill'
   return
  }
+ if(id==='mill'&&a<WILLOW_WEST_EXIT*24&&canStep(WILLOW_WEST_EXIT,b/24)){
+  location.search='?review=act1&map=willow&from=mill'
+  return
+ }
  if((id==='walls'||id==='ruin')&&b<-14*24&&Math.abs(a)<=48&&canStep(a/24,-14)){
   location.search='?review=act1&map='+(id==='walls'?'ruin':'keep')+'&from='+id
   return
@@ -1802,7 +1823,7 @@ onkeydown=e=>{
   return
  }
  const next=a<0?exits.west:exits.east
- if(next && Math.abs(a)>extent*24 && b===0){
+ if(id!=='mill'&&next&&Math.abs(a)>extent*24&&(id==='willow'||id==='marsh'?canStep(Math.sign(a)*extent,b/24):b===0)){
   location.search='?review=act1&map='+next+'&from='+id
   return
  }
@@ -1924,9 +1945,9 @@ if(storyMode){
    im.offset.y=1-((at[0]<0?2:6)+1)*im.repeat.y
   }
  }
- const mapWidth=id==='mill'?24:palace?19:extent
- const mapDepth=village?27:id==='mill'?20:palace?14:arena?11:edgeZ
- window.field={mine,dungeon,dungeonDark,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ const mapWidth=id==='mill'?WILLOW_HALF_WIDTH:palace?19:extent
+ const mapDepth=village?27:id==='mill'?WILLOW_HALF_DEPTH:palace?14:arena?11:edgeZ
+ window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   crossingCells:(at,index,radius)=>crossingCells(at,index,(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b),radius),
   floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b)}
