@@ -1,3 +1,5 @@
+import {environmentSpriteShadows} from '../assets/environment/act1/shared/sprite-shadows.mjs'
+import {terrainSkirt} from './world-coverage.mjs'
 import {crossingLightStage} from './crossing-light.mjs'
 import {hammerGlow} from './hammer-glow.mjs'
 import {lightMap} from './act-light.mjs'
@@ -563,7 +565,7 @@ box(320, -12, 318, 640, 23, 636, stone)
 const river = ripple.clone()
 river.map = ripple.map.clone()
 river.map.wrapS = river.map.wrapT = T.RepeatWrapping
-river.map.repeat.set(13, 1)
+river.map.repeat.set(13*2304/1450, 1)
 river.bumpMap = river.map
 // Reflect the upper bank across the water plane. Clip submerged geometry
 // so the riverbed cannot obscure the mirrored sky or shopfronts.
@@ -575,7 +577,7 @@ const reflection = new T.WebGLRenderTarget(448, 252, {
 const mirrorCamera = new T.PerspectiveCamera()
 const mirrorVP = new T.Matrix4(),
   flow = { value: 0 }
-const channel = box(320, -11, 714, 1450, 4, 165, river)
+const channel = box(320, -11, 714, 2304, 4, 165, river)
 river.onBeforeCompile = (shader) => {
   Object.assign(shader.uniforms, {
     bank: { value: reflection.texture },
@@ -622,12 +624,22 @@ function reflectBank() {
     mirrorCamera.matrixWorldInverse,
   )
   flow.value = performance.now() * 0.001
-  channel.visible = false
-  renderer.clippingPlanes = waterClip
-  renderer.setRenderTarget(reflection)
-  renderer.render(scene, mirrorCamera)
-  renderer.clippingPlanes = []
-  channel.visible = true
+  const wasVisible=channel.visible, priorClip=renderer.clippingPlanes, priorTarget=renderer.getRenderTarget()
+  const {autoUpdate,needsUpdate}=renderer.shadowMap
+  channel.visible=false
+  renderer.clippingPlanes=waterClip
+  renderer.shadowMap.autoUpdate=false
+  renderer.shadowMap.needsUpdate=false
+  try {
+    renderer.setRenderTarget(reflection)
+    renderer.render(scene,mirrorCamera)
+  } finally {
+    renderer.setRenderTarget(priorTarget)
+    renderer.clippingPlanes=priorClip
+    renderer.shadowMap.autoUpdate=autoUpdate
+    renderer.shadowMap.needsUpdate=needsUpdate
+    channel.visible=wasVisible
+  }
 }
 
 box(320, -10, 930, 1140, 19, 265, grass)
@@ -775,8 +787,7 @@ async function character(n, x, y, d = 0) {
     y * Z,
     false,
   )
-  const shadow = shade(x, y * Z, 54, 26, 0.98)
-  characters.push({ o, shadow, sheets, d, n })
+  characters.push({ o, sheets, d, n })
 }
 if (!integrated)
   await Promise.all([
@@ -1238,7 +1249,7 @@ function draw(t) {
   scene.fog.near = dist + 68
   scene.fog.far = dist + 520
   for (const u of characters) {
-    const { o, shadow, sheets, d } = u,
+    const { o, sheets, d } = u,
       {
         t: map,
         w,
@@ -1257,7 +1268,6 @@ function draw(t) {
 
     o.quaternion.copy(camera.quaternion)
     o.position.y = (foot * k) / Math.cos(pitch)
-    shadow.position.set(o.position.x, 0.4, o.position.z)
   }
   updateCutaway(position, dt)
   lights.forEach(({ light, power }, i) => {
@@ -1270,10 +1280,12 @@ function draw(t) {
   ripple.map.center.set(0.5, 0.5)
   ripple.map.rotation = t * 0.00008
   spray(t)
+  nativeCast(scene,3,player.o,characters.map(c=>c.o),t)
   composite()
   requestAnimationFrame(draw)
 }
 export function reviewFrame(world, view, depth) {
+  world.userData.castSpriteFrame?.(view)
   finish.uniforms.focus.value = depth
   finish.uniforms.lens.value.set(90, 3, 0.95)
   bright.uniforms.threshold.value = world.userData.bloomThreshold ?? 0.85
@@ -1423,6 +1435,7 @@ function buildRoad(image, light) {
   }
   geo.computeVertexNormals()
   const map = new T.Texture(image)
+  map.wrapS = map.wrapT = T.MirroredRepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.needsUpdate = true
   map.anisotropy = 4
@@ -1467,7 +1480,8 @@ function buildRoad(image, light) {
  `,
         )
   }
-  mesh(geo, path, 0, 0, 0, false)
+  const roadSurface=mesh(geo, path, 0, 0, 0, false)
+  world.add(terrainSkirt(roadSurface,{west:128,east:128,north:240,south:104,relief:19}))
   // Thick grass and small flowers on separate depth planes, with rooted stems.
   const blades = [],
     flowers = [],
@@ -1777,12 +1791,13 @@ function buildArea(key, image) {
   }
   if (trail) {
     const world=buildRoad(image,light)
-    crossingLightStage(world,'clover-road',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[3,10]},{at:[59,10]}])
+    crossingLightStage(world,'clover-road',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[3,10],index:0},{at:[59,10],index:1}])
     return world
   }
   const width = 736,
     depth = 482
   const texture = new T.Texture(image)
+  texture.wrapS = texture.wrapT = T.MirroredRepeatWrapping
   texture.colorSpace = T.SRGBColorSpace
   texture.needsUpdate = true
   // Raise the outer cliff faces and riverbanks while keeping all playable cells level.
@@ -1798,7 +1813,7 @@ function buildArea(key, image) {
     points.setY(i, height * (0.89 + 0.15 * random()))
   }
   geo.computeVertexNormals()
-  mesh(
+  const caveFloor=mesh(
     geo,
     new T.MeshStandardMaterial({
       map: texture,
@@ -1811,6 +1826,7 @@ function buildArea(key, image) {
     0,
     false,
   )
+  scene.add(terrainSkirt(caveFloor,{west:176,east:176,north:224,south:152,relief:42}))
   {
     const crystal = key === 0
     for (const side of [-1, 1]) {
@@ -1850,7 +1866,7 @@ function buildArea(key, image) {
     }
     box(368, 68, 46, 138, 10, 13, wood)
     light(368, 61, key === 1 ? 0xffdb9e : 0x77edff, 6200, 151)
-    if(key===1||key===4)crossingLightStage(scene,'mine',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[11,12]}])
+    if(key===1||key===4)crossingLightStage(scene,'mine',(x,z)=>[(x+.5)*32,(z+34/55)*32]).update([{at:[11,12],index:3}])
     const lamp = new T.PointLight(0xffcb8e, 5000, 172)
     scene.add(lamp)
     scene.userData.lamp = lamp
@@ -1899,19 +1915,8 @@ function spriteSlot() {
     new T.PlaneGeometry(),
     new T.MeshBasicMaterial({ alphaTest: 0.45 }),
   )
-  const contact = new T.Mesh(
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({
-      map: halo,
-      transparent: true,
-      opacity: 0.95,
-      depthWrite: false,
-      color: 0x110d18,
-    }),
-  )
-  contact.rotation.x = -Math.PI / 2
-  party.add(o, contact)
-  return { o, contact, textures: new Map(), flat:o.material,
+  party.add(o)
+  return { o, textures: new Map(), flat:o.material,
     lit:new T.MeshLambertMaterial({alphaTest:.45,emissive:0x20192d,emissiveIntensity:.21}) }
 }
 // Ground decals depth-test against actors, including the hammer.
@@ -1949,6 +1954,16 @@ function showWarnings(warnings) {
     m.visible = true
   }
   for (; i < marks.length; i++) marks[i].visible = false
+}
+function nativeCast(world,key,lead,actors,time){
+ if(!lead)return
+ const title=typeof key==='string'
+ const cast=world.userData.nativeCast??=environmentSpriteShadows(
+  world,renderer,world.children.find(o=>o.isDirectionalLight),null,{
+   surface:'native walkable floor',surfaceY:title?1.35:key===3?.57:.36,
+   canal:key===3,localDepth:false
+  })
+ cast.step(camera,lead,actors,[],graphics.level,time)
 }
 function renderGame(
   t,
@@ -2029,14 +2044,14 @@ function renderGame(
   }
   up.set(0, 1, 0).applyQuaternion(camera.quaternion)
   actors.forEach(({ x, y, w, h, im, f, row, hurt, hostile }, i) => {
-    const { o, contact, textures,flat,lit } = (slots[i] ??= spriteSlot())
+    const { o, textures,flat,lit } = (slots[i] ??= spriteSlot())
     const villageResident=(inTown||room)&&i>0&&!hostile
-    o.castShadow = road || hostile
+    o.castShadow = false
     o.receiveShadow = !!hostile||villageResident
     o.userData.fieldEnemy=!!hostile
     o.userData.villageResident=villageResident
     o.material=hostile||villageResident?lit:flat
-    o.visible = contact.visible = !!im.naturalWidth
+    o.visible = !!im.naturalWidth
     if (!o.visible) return
     let map = textures.get(im)
     if (!map) {
@@ -2056,9 +2071,6 @@ function renderGame(
     // Screen-parallel quads, translated along camera up from their world-space feet.
     o.quaternion.copy(camera.quaternion)
     o.position.copy(worldPoint(x, y))
-    contact.position.copy(o.position)
-    contact.position.y = 0.8
-    contact.scale.set(37 * k, 18 * k, 1)
     o.position.addScaledVector(up, 9 * k)
     // Keep a sprite at a doorway clear of the wall behind its feet.
     const lift = 11 / camera.position.distanceTo(o.position)
@@ -2066,21 +2078,12 @@ function renderGame(
     o.scale.multiplyScalar(1 - lift)
   })
   for (let i = actors.length; i < slots.length; i++)
-    slots[i].o.visible = slots[i].contact.visible = false
+    slots[i].o.visible = false
   const sprites=slots.slice(0,actors.length).map(item=>item.o)
   rig.protected=sprites.filter(o=>!o.userData.fieldEnemy&&!o.userData.villageResident)
   rig.subject=sprites[0]
   hammerGlow(scene,key,scene.userData.lamp).update(sprites[actors.findIndex(a=>a.species==='Tinkaton')])
-  // Repaint the existing key shadow as enemies move or change native cels.
-  // Share the key map and bound refresh cadence; never allocate one per enemy.
-  if(t-(scene.userData.enemyShadowTick??-Infinity)>82){
-   const signature=actors.filter(a=>a.hostile).map(a=>[a.x,a.y,a.f,a.row,a.w,a.h].join(',')).join(';')
-   if(signature!==scene.userData.enemyShadowSignature){
-    scene.userData.enemyShadowSignature=signature
-    scene.userData.enemyShadowTick=t
-    renderer.shadowMap.needsUpdate=true
-   }
-  }
+  nativeCast(scene,key,sprites[0],sprites,t)
   composite()
   return renderer.domElement
 }

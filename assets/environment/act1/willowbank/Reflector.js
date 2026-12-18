@@ -145,33 +145,27 @@ class Reflector extends Mesh {
 
 			const currentXrEnabled = renderer.xr.enabled;
 			const currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+			const pendingMainShadowUpdate = renderer.shadowMap.needsUpdate;
 
 			renderer.xr.enabled = false; // Avoid camera modification
 			renderer.shadowMap.autoUpdate = false; // Avoid re-computing shadows
+			renderer.shadowMap.needsUpdate = false; // The main camera owns pending shadow updates.
 
 			renderer.setRenderTarget( renderTarget );
 
 			renderer.state.buffers.depth.setMask( true ); // make sure the depth buffer is writable so it can be properly cleared, see #18897
 
-			if ( renderer.autoClear === false ) renderer.clear();
-			renderer.render( scene, virtualCamera );
-
-			renderer.xr.enabled = currentXrEnabled;
-			renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
-
-			renderer.setRenderTarget( currentRenderTarget );
-
-			// Restore viewport
-
-			const viewport = camera.viewport;
-
-			if ( viewport !== undefined ) {
-
-				renderer.state.viewport( viewport );
-
+			try {
+				if ( renderer.autoClear === false ) renderer.clear();
+				renderer.render( scene, virtualCamera );
+			} finally {
+				renderer.xr.enabled = currentXrEnabled;
+				renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
+				renderer.shadowMap.needsUpdate = pendingMainShadowUpdate;
+				renderer.setRenderTarget( currentRenderTarget );
+				if ( camera.viewport !== undefined ) renderer.state.viewport( camera.viewport );
+				scope.visible = true;
 			}
-
-			scope.visible = true;
 
 		};
 

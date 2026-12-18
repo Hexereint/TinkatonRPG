@@ -99,7 +99,7 @@ export async function plant(scene,model,sites,options={}){
   scene.add(batch)
  })
  // Grounded trees use the real bank and root shadows, not a disk over water.
- if(options.shoreRoots)return
+ if(options.shoreRoots||options.contactShadow===false)return
  const c=document.createElement('canvas');c.width=c.height=64
  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,32)
  g.addColorStop(0,'#201729b0');g.addColorStop(.45,'#18152752');g.addColorStop(1,'#17142800')

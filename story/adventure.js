@@ -114,7 +114,8 @@ const Adventure = (() => {
   if(modal==='remold')Music.bench=false
   cloverSpeaker=null
   shopControls=null;pauseResidents(false)
-  if(speakingResident){speakingResident.talk=null;speakingResident=null;if(field)paint()}
+  field?.setConversation?.(false)
+  if(speakingResident){speakingResident.talk=null;speakingResident=null}
   ui.style.zIndex=''
   modal=''
   views.replaceChildren()
@@ -122,15 +123,18 @@ const Adventure = (() => {
   else refreshTest()
   window.focus()
  }
- function menu(title,items,exit=close,kind='menu',text='',speaker=''){
+ function menu(title,items,exit=close,kind='menu',text='',speaker='',mood){
   stopWalking()
   if(field){hud.hidden=true;g.clearRect(0,0,1152,648)}
   ui.style.zIndex='52'
   modal=kind
+  field?.setConversation?.(kind==='speech')
   back=exit
   options=items
-  views.innerHTML='<div class="mask"><div class="choices"></div></div>'
+  const mask=kind==='speech'?views.querySelector(':scope > .speechMask'):null
+  if(!mask)views.innerHTML='<div class="mask'+(kind==='speech'?' speechMask':'')+'"><div class="choices"></div></div>'
   const box=views.querySelector('.choices')
+  if(mask){box.replaceChildren();box.className='choices'}
   if(kind==='speech'){
    pauseResidents(true)
    Music.cue('ui')
@@ -140,8 +144,9 @@ const Adventure = (() => {
   }
   if(speaker){
    const img=new Image()
-   img.alt=speaker
-   img.src=expression(speaker,text)
+   img.alt=''
+   const ally=speaker==='Aegislash'&&party.find(u=>u.name===speaker)
+   img.src=expression(ally?AegislashLook.key(ally):speaker,text,mood)
    box.append(img)
   }
   const copyBox=kind==='speech'?document.createElement('div'):box
@@ -156,10 +161,10 @@ const Adventure = (() => {
   box.querySelector('button')?.focus({preventScroll:true})
  }
  function film(kind,done){
-  Music.scene=kind
+  if(kind!=='interception')Music.scene=kind
   cancelAnimationFrame(drawing);drawing=0
   const current=field
-  hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film'
+  hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film';field?.setConversation?.(false)
   views.replaceChildren()
   refreshTest()
   let complete=false
@@ -169,17 +174,18 @@ const Adventure = (() => {
    advanceScene=null
    done()
   }
-  advanceScene=()=>{current.finale.stop();finish()}
-  current.finale.run(kind,partyModels,finish).catch(err=>{console.error(err);finish()})
+  advanceScene=()=>{current.finale.stop();if(kind==='interception')paint();finish()}
+  current.finale.run(kind,partyModels,finish,(cue)=>Music.cue(cue)).catch(err=>{console.error(err);current.finale.stop();finish()})
  }
  let advanceScene
  function speak(lines,done=close){
   const pages=lines.flatMap(line=>typeof line==='string'?actLines[line]:[line]).filter(page=>page&&(page[2]!=='companion'||act().friends.includes(page[0])))
+  warmDialogueFaces(pages)
   function nextPage(){
    if(!pages.length){advanceScene=null;return done()}
-   const [name,text]=pages.shift()
+   const [name,text,,mood]=pages.shift()
    advanceScene=()=>{pages.length=0;nextPage()}
-   menu(name||'',[choice('Continue',nextPage)],null,'speech',text,name)
+   menu(name||'',[choice('Continue',nextPage)],null,'speech',text,name,mood)
   }
   nextPage()
  }
@@ -410,8 +416,6 @@ const Adventure = (() => {
    for(const [name,actor] of world.actors){
     if(act().friends.includes(name)){
      actor.visible=false
-     const contact=field.actorShadows.get(name)
-     if(contact)contact.visible=false
      field.occupied.delete(String(posOf(actor)))
     }
    }
@@ -601,7 +605,6 @@ const Adventure = (() => {
    const [x,z]=posOf(npc),[a,b]=party.find(u=>u.name==='Tinkaton')?.at||entry()
    speakingResident=npc.userData.resident
    speakingResident.talk=(Math.round(Math.atan2(a-x,b-z)*4/Math.PI)+8)%8
-   paint()
   }
   const f=flags(),id=areaId()
   if(id==='mill'){
@@ -621,11 +624,13 @@ const Adventure = (() => {
   if(name==='Froslass'||name==='Aegislash'){
    const ice=name==='Froslass'
    if(f[ice?'pool':'court'])return recruit(name)
-   return speak(ice?['frost']:['watch','release','stolen','crest'],()=>{
-    flags()[ice?'ice':'guard']=true
-    checkpointAct()
-    close()
-   })
+   const finish=()=>{flags()[ice?'ice':'guard']=true;checkpointAct();close()}
+   if(ice)return speak(['frost'],finish)
+   if(f.guard)return speak(['crest'],finish)
+   const stolen=actLines.stolen
+   return speak(['watch','release',...stolen.slice(0,8)],()=>film('interception',()=>{
+    speak([...stolen.slice(11),'crest'],finish)
+   }))
   }
   if(name==='Swampert')return speak([['Swampert','Plenty of soft earth here. And no houses downhill.']])
   if(name==='Tsareena'&&f.pool&&!f.harvest){
@@ -656,7 +661,7 @@ const Adventure = (() => {
   }
   const stock=a.stock.filter(n=>Object.hasOwn(prices,n)).map(n=>({name:n,price:prices[n],description:berryEffects[n],icon:'story/berries/'+n+'.png',owned:()=>a.berries?.[n]||0}))
   stopWalking();pauseResidents(true);hud.hidden=true;g.clearRect(0,0,1152,648)
-  ui.style.zIndex='52';modal='shop';back=close;options=[]
+  ui.style.zIndex='52';modal='shop';field?.setConversation?.(true);back=close;options=[]
   const box=document.createElement('div')
   views.replaceChildren(box)
   shopControls=MerchantShop.open(box,{name,line,location:namesById[areaId()],portrait:expression(name,line),stock,wallet:()=>s.coins,buy:(n,quantity)=>{
@@ -1160,7 +1165,7 @@ const Adventure = (() => {
     const adjusted=field.bossTurns.pattern(w.name,{...ctx,body:owned(e)})
     Object.assign(w,adjusted)
    }
-   if(!w&&!wave&&e.name==='Dhelmise')w=dhelmiseStrike(e)
+   if(!w&&!wave&&e.name==='Dhelmise'&&field.bossTurns.dhelmiseCanAct(turn))w=dhelmiseStrike(e)
    e.warnings=[wave,w].filter(Boolean)
   }
   for(const e of foes)if(e.hp)for(const w of e.warnings){
@@ -1412,7 +1417,7 @@ const Adventure = (() => {
     const step=field.bossTurns.approachStep(e.at,reach,at=>bossCanOccupy(e,at))
     if(step&&!await moveBoss(e,[step],step.map((n,i)=>n-e.at[i]),'Walk'))return
    }
-   if(e.hp&&e.name==='Dhelmise'&&!stalled(e)&&(!items||items.enemyCanMove(e))&&
+   if(e.hp&&e.name==='Dhelmise'&&field.bossTurns.dhelmiseCanAct(turn)&&!stalled(e)&&(!items||items.enemyCanMove(e))&&
       turn>=(e.lastChaseTurn??-2)+2&&!e.warnings.some(w=>w.due>turn)&&party.some(u=>u.hp)){
     const goal=dhelmiseTargets(e)[0]
     if(goal){
@@ -1707,7 +1712,7 @@ const Adventure = (() => {
     logEvent(message,'xp')
    }
   })
-  for(const e of foes){e.actor.visible=false;const sh=field.actorShadows.get(e.key);if(sh)sh.visible=false}
+  for(const e of foes)e.actor.visible=false
   foes=[]
   camp=-1
   initial=null
@@ -1926,8 +1931,6 @@ const Adventure = (() => {
   const tiles=[...mud.map(m=>[...m.at,0x825234]),...hazards.map(m=>[...m.at,m.color])],marked=new Map()
   for(const e of foes){
    e.actor.visible=e.hp>0
-   const shadow=field.actorShadows.get(e.key)
-   if(shadow){shadow.visible=e.hp>0;shadow.position.set(e.at[0]*24,.6,e.at[1]*24)}
    if(!e.hp)continue
    const shift=e.large?12:0
    e.actor.userData.goal=e.at
@@ -2267,7 +2270,6 @@ const Adventure = (() => {
  },true)
  function pauseEntries(){
   const items=[]
-  if(field)items.push(['Party','Adventure.party'])
   if(unlocked)items.push(['Debug Menu','Adventure.openDebug'])
   return items
  }

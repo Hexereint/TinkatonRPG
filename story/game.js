@@ -522,7 +522,7 @@ function prefs() {
           ),
         )
         .join('') +
-        Music.sliders() + '<p>WASD Move • Combine keys for diagonals • F Talk • Space Attack • Q Brace (−15% damage this turn)<br>1–4 Aim • Click Cast • Right click Cancel<br>I Inventory • E Hammercraft • Esc Menu</p>' +
+        Music.sliders() +
         btn('Back', 'back()'),
     ),
   )
@@ -547,113 +547,83 @@ function moves() {
   }
   return loadout
 }
-function journal(category = 0) {
-  const tasks = [
-    ['Speak to Carbink', s.rescue],
-    ['Clear the mine', s.rescued],
-    ['Reach Cloverbridge', s.visited],
-    ['Visit Audino', s.doctor],
-    ['Show Torkoal the hammer', s.finish],
-  ]
-  const pages = [
-    [
-      'Journey',
-      tasks
-        .filter(([, done], i) => done || i === tasks.findIndex((t) => !t[1]))
-        .map(([label, done]) => (done ? '✓  ' : '◆  ') + label),
-    ],
-    [
-      'Exploration',
-      [
-        'Hold WASD to walk. Combine two directions for a diagonal step.',
-        'Approach a resident and press F to talk. Press Space or Enter to advance dialogue.',
-        ...(s.visited
-          ? [
-              'Press F at the gold arrows to enter the inn or clinic. Leave through the south doorway.',
-              'Walk south across the bridge to revisit Clover Road. Head east to return to town.',
-            ]
-          : []),
-      ],
-    ],
-    [
-      'Combat',
-      [
-        'Moving, swinging and casting each spend one turn. Aim with the mouse and press Space to strike the adjacent tile.',
-        'Red tiles mark the next attack. Step clear before it lands. Diagonal attacks cannot pass through a blocked corner.',
-        ...(s.rescue
-          ? [
-              'Q braces for one turn: 15% less damage taken. Each turn restores MP.',
-              'A wide attack may progress from yellow to orange to red. Only red resolves on the next turn.',
-            ]
-          : []),
-      ],
-    ],
-    [
-      'Moves',
-      [
-        'Select a move with its number or click its icon. Left click to cast, right click to cancel. Change slots under I → Tinkaton → Moves.',
-        ...learned().map(
-          (id) =>
-            moveInfo[id].name +
-            ' · ' +
-            moveInfo[id].mp +
-            ' MP — ' +
-            moveInfo[id].desc,
-        ),
-      ],
-    ],
-    [
-      'Hammercraft',
-      [
-        'Press E to examine the hammer. Fit Fragments into its open cells to gain their bonuses.',
-        'Drag a Fragment or select it and click the top left of its new position. Click a fitted piece to lift it. Shapes cannot rotate.',
-        'The black splinter holds the hammer together.',
-      ],
-    ],
-    [
-      'Inventory',
-      [
-        'Press I to view coins, Fragments and party status. Select a party member to manage their equipment.',
-        'Defeated foes leave coins. Walk over a pickup to collect it. Hover over the event log to read older messages.',
-      ],
-    ],
-    [
-      'Recovery',
-      [
-        'Fainting restores the last safe checkpoint. Use Esc to save outside combat or export a backup.',
-        ...(s.rescued
-          ? [
-              'Carbink restored your HP and MP at the cave exit. This is a safe checkpoint.',
-            ]
-          : []),
-        ...(s.visited
-          ? [
-              'Cloverbridge is now your recovery point. Audino restores HP and MP at the clinic.',
-            ]
-          : []),
-      ],
-    ],
-  ]
-  const [name, lines] = pages[category]
-  screen(
-    'journal',
-    panel(
-      'Journal',
-      '<div class="book"><div class="chapters">' +
-        pages
-          .map(([n], i) =>
-            btn(n, 'journal(' + i + ')', category === i ? 'active' : ''),
-          )
-          .join('') +
-        '</div><div class="page"><h2>' +
-        name +
-        '</h2>' +
-        lines.map((v) => '<p>' + v + '</p>').join('') +
-        '</div></div>' +
-        btn('Back', 'pause()'),
-    ),
-  )
+function journeyEntries(state) {
+  const notes=[['The cave-in','Tinkaton woke in the collapsed mine. A black splinter held her broken hammer together, and Diancie’s crystal signal cut out mid-warning.']]
+  const remember=(done,title,text)=>{if(done)notes.push([title,text])}
+  remember(state.rescue,'Three taps on the rail','Carbink and its family were sheltering in the mine. Tinkaton promised to clear a way out and signal them with three taps.')
+  remember(state.rescued,'Out of the mine','Tinkaton cleared the passage and brought the family to safety. Carbink tended to her injuries at the cave mouth.')
+  remember(state.visited,'Cloverbridge','Tinkaton followed Clover Road to Cloverbridge, where the villagers gave her a place to recover.')
+  remember(state.doctor,'A visit to the clinic','Audino treated Tinkaton at the clinic and told her to come back if her head started hurting again.')
+  remember(state.finish,'The cold splinter','Torkoal examined the hammer at his forge. No matter how hot the metal grew, the black splinter stayed cold.')
+  const chapters={
+    letter:['The west gate letter','Pelipper entrusted Tinkaton with an unsigned letter for the guard at the west gate.'],
+    guard:['The Last Watch','At the castle ruins, Tinkaton found Aegislash still guarding an empty castle. Bisharp cut off the pursuit as Pawniard made for the keep with a ceremonial crest.'],
+    court:['The stolen crest','Tinkaton defeated Bisharp and recovered the crest from the keep.'],
+    guardAsked:['A duty fulfilled',state.act?.friends?.includes('Aegislash')?'With the crest recovered, Aegislash chose to travel alongside Tinkaton.':'With the crest recovered, Aegislash remained at the ruins.'],
+    market:['Frost in Orangrove','An untimely frost had spoiled Orangrove’s harvest. The villagers asked Tinkaton to find out what had happened upstream.'],
+    ice:['Under the ice','Froslass was holding back a mudslide, not trying to freeze the orchard. Tinkaton headed farther upstream to find what had disturbed the hillside.'],
+    pool:['The mudslide','Tinkaton fought Swampert in the excavation. When Swampert came to its senses, it could not explain what had made it so furious.'],
+    iceAsked:['Froslass’s choice',state.act?.friends?.includes('Froslass')?'With the orchard safe, Froslass joined Tinkaton for a change of scenery.':'With the danger past, Tinkaton and Froslass went their separate ways.'],
+    harvest:['The orchard thaws','Tinkaton returned to Tsareena with news that the water was running again. Orangrove thanked her with berries and a way to carry them into battle.'],
+    summons:['Word from Diancie','Back in Cloverbridge, Carbink passed on Diancie’s summons to the Crystal Domain. The way now led through the excavation toward Willowbank.'],
+    arrival:['A river at a standstill','At Willowbank, Floatzel’s ferry was stranded. With the water dropping downstream and rising upstream, Tinkaton went to find the source of the blockage.'],
+    gate:['The Ancient Sluice','Tinkaton defeated Dhelmise at the Ancient Sluice and obtained a Water Gem. The river began flowing toward Willowbank again.'],
+    stone:['Willowbank’s thanks','The villagers rewarded Tinkaton for restoring the river. A Hard Stone was the party’s first piece of held equipment.'],
+    sailed:['Downriver','The ferry finally left Willowbank. Tinkaton set out for the Riverlands on the next leg of the journey.'],
+  }
+  // Read the attained flags in save order so either Act I branch can come first.
+  for(const [event,done] of Object.entries(state.act?.flags??{})){
+    if(done&&Object.hasOwn(chapters,event))notes.push(chapters[event])
+  }
+  return notes
 }
+function journal(category = 0) {
+  const flags=s.act?.flags??{}
+  const companions=(s.act?.friends?.length??0)>0
+  const pages=[
+    ['Journey',journeyEntries(s)],
+    ['Exploration',[
+      ['Walk and explore','Use WASD to move; combine two directions to walk diagonally. Open or close the enlarged map with M and drag the map to pan.'],
+      ['Talk and travel','Stand near a resident and press F to talk. Space or Enter advances dialogue. Walk through a marked passage to change area.'],
+      ...(s.visited?[['Town interiors','Press F by an inn or clinic doorway to go inside. Use the south doorway to leave.']]:[]),
+      ...(flags.letter||flags.market?[['Dungeon runs','Procedural dungeons use one tile per step. Smash chests with the hammer, then walk over their loot to collect it.']]:[]),
+    ]],
+    ['Combat',[
+      ['Actions spend turns','Moving, attacking and casting each take a turn in combat. Aim with the cursor and press Space to strike. Diagonal attacks cannot pass through blocked corners.'],
+      ['Read the floor','Red marks the attack that resolves next. An attack with extra warning may start yellow; move off the danger tiles before it lands.'],
+      ['Brace instead','Press Q to take 15% less damage that turn. You recover some MP as turns pass.'],
+      ...(companions?[['Change the leader','Press Tab to swap control and positions with the next conscious party member. The swap is free before you commit an action. Shift toggles moving the party together.']]:[]),
+    ]],
+    ['Moves',[
+      ['Aim and cast','Press 1–4 or click a move to aim. Left click to cast and right click to cancel. Choose a party member in the Bag and open Moves to change their equipped slots.'],
+      ...learned().map(id=>[moveInfo[id].name+' · '+moveInfo[id].mp+' MP',moveInfo[id].desc]),
+    ]],
+    ['Hammercraft',[
+      ['Fit Fragments','Press E to open Hammercraft. Fit Fragments into open hammer slots to gain their bonuses. Shapes cannot rotate.'],
+      ['Place and remove','Drag a Fragment into place, or select it and click where its top-left cell should go. Click a fitted Fragment to lift it.'],
+      ...(flags.smith||flags.workshop?[['Remold Fragments','Speak to a blacksmith with a remolding bench to reshape Fragments you aren’t using.']]:[]),
+    ]],
+    ['Bag',[
+      ['Find what you picked up','Press I for the Bag. Use the categories on the left to find items; select a party member on the right to see their stats, moves and passive.'],
+      ...(flags.harvest?[['Berry pouches','Outside battle, drag berries into a party member’s pouch. A pouch berry can trigger automatically without spending a turn. Eating one from the Bag lets you pick a recipient, but costs a turn in battle.']]:[]),
+      ...(flags.stone||flags.heldItems?[['Held items','Equip one held item per party member outside combat. Held items generally stay equipped after use.']]:[]),
+    ]],
+    ['Recovery',[
+      ['Keep a checkpoint','Fainting lets you retry from the last checkpoint. Open Esc outside combat to save, or export a backup.'],
+      ...(s.visited?[['Free treatment','Audino restores HP and MP at the Cloverbridge clinic.']]:[]),
+    ]],
+  ]
+  const [name,entries]=pages[category]??pages[0]
+  const heading=category?'Tutorial recap · '+name:'The story so far'
+  screen('journal',panel('Journal',
+    '<div class="book"><nav class="chapters" aria-label="Journal chapters">'+
+    pages.map(([label],i)=>btn(label,'journal('+i+')',category===i?'active':'').replace('<button ', '<button aria-pressed="'+(category===i)+'" ')).join('')+
+    '</nav><section class="page journal-page" aria-label="'+heading+'" tabindex="0"><h2>'+heading+'</h2>'+
+    entries.map(([title,prose])=>'<article class="journal-entry"><h3>'+inventoryEscape(title)+'</h3><p>'+inventoryEscape(prose)+'</p></article>').join('')+
+    '</section></div>'+btn('Back','pause()')
+  ))
+}
+
 function back() {
   s ? pause() : home()
 }
@@ -833,9 +803,7 @@ function pause() {
           ['Resume', 'resume'],
           ...Adventure.pauseEntries(),
           ['Journal', 'journal'],
-          ['Inventory', 'inventory'],
-          ['Hammercraft', 'openHammer'],
-          ['Settings', 'prefs'],
+                      ['Settings', 'prefs'],
           ['Save game', 'manual'],
           ['Export .sav', 'download'],
           ['Return to title', 'quit'],
@@ -1207,18 +1175,19 @@ function begin(i) {
   )
 }
 function say(lines, done = resume) {
+  warmDialogueFaces(lines)
   scene = lines
   after = done
   next()
 }
 function next() {
   if (!scene.length) return after()
-  const [n, t] = scene.shift()
+  const [n, t,, mood] = scene.shift()
   const portrait =
     n === 'Diancie'
       ? '<div class="transmission" role="img" aria-label="Diancie’s broken crystal signal"><i></i></div>'
       : cast[n]
-        ? `<img src="${expression(n,t)}">`
+        ? `<img src="${expression(n,t,mood)}" alt="">`
         : ''
   const speaker = n ? `<b>${n}</b><br>` : ''
   screen(

@@ -68,7 +68,8 @@ export function hammerGlow(world,id,existing=null){
  aura.scale.set(31+opacity*17,31+opacity*17,1);aura.renderOrder=12
  world.add(aura)
  const point=new T.Vector3(),o=new T.Vector3(),q=new T.Quaternion()
- const api={light,aura,update(actor,groundY=0){
+ const api={light,aura,wielder:null,update(actor,groundY=0){
+  api.wielder=actor
   light.visible=aura.visible=Boolean(actor?.visible)
   if(!light.visible)return
   const [u,v]=celCenter(actor.material?.map)

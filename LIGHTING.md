@@ -19,3 +19,18 @@
 ## Review checklist
 
 Capture old and new shots on the same gameplay camera, then walk through the scene. Check bright and shaded areas, actual foreground/background separation, clear silhouettes and route edges, doors, dialogue, water reflections, combat warnings and UI. For story-state changes compare before/after states as well. Verify Full and fallbacks on the heaviest representative scene; report browser/software tests separately from real-device performance. Keep the established mood of each location rather than applying one preset everywhere.
+
+### Grounded sprite cast shadows
+
+Cast silhouettes replace contact ovals across the playable campaign, native
+prologue, villages and interiors, procedural dungeons, and story cinematics.
+We sample the actual animation cel's lowest opaque pixels, then intersect the
+displayed sole's camera ray with the receiving ground plane. The projective
+silhouette keeps that exact point of contact regardless of sprite padding,
+camera pitch, or which side of the sprite carries a weapon or prop.
+
+Sky light, torches, lanterns, and the party's hammer light influence the
+direction and strength on a per-actor basis. The ground projection stays on
+walkable surfaces rather than across water or void. Basic cast silhouettes
+also work on Base; Full retains nearby shared depth-map casters without
+adding a shadow texture per actor. Environmental shadow maps remain enabled.

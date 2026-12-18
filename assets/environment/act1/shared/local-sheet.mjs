@@ -16,7 +16,8 @@ export function resolveSheet(xml,action){
  return null
 }
 export async function localSheet(name,loader){
- const root='assets/'+encodeURIComponent(name)+'/sprite/'
+ const folder=globalThis.AegislashLook?.directory(name)??name
+ const root='assets/'+folder.split('/').map(encodeURIComponent).join('/')+'/sprite/'
  const response=await fetch(root+'AnimData.xml')
  if(!response.ok)return null
  const xml=new DOMParser().parseFromString(await response.text(),'application/xml')

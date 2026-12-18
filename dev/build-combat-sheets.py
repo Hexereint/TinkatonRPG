@@ -26,4 +26,20 @@ for n in sorted(names):
    clips[action]=cast[n][action]+[1]
  spec[n]={k:v for k,v in clips.items() if not isinstance(v,str) or v in clips}
  print(n,','.join(k+('='+v if type(v)==str else '') for k,v in spec[n].items() if k not in ['Idle','Walk']))
+looks={'Aegislash':'Aegislash','Aegislash/Blade':'Aegislash/Blade',
+       'Aegislash/Shiny':'Aegislash/Shiny','Aegislash/Blade/Shiny':'Aegislash/Blade-Shiny'}
+for key,folder in looks.items():
+ p=root/'assets'/folder/'sprite'
+ clips={}
+ for a in ET.parse(p/'AnimData.xml').iter('Anim'):
+  name=a.findtext('Name').strip()
+  if a.findtext('CopyOf'):
+   clips[name]=a.findtext('CopyOf').strip()
+   continue
+  w,h=int(a.findtext('FrameWidth')),int(a.findtext('FrameHeight'))
+  ticks=[int(x.text) for x in a.iter('Duration')]
+  iw,ih=Image.open(p/(name+'-Anim.png')).size
+  assert iw==w*len(ticks) and ih in (h,h*8),(folder,name,iw,ih)
+  clips[name]=[w,h,ticks]
+ spec[key]=clips
 (root/'story/combat-sheets.js').write_text('// Generated from packaged AnimData and original story/cast.js. Only validated local PNG grids.\nconst combatSheets='+json.dumps(spec,separators=(',',':')).replace('},"','},\n"')+'\n')
