@@ -6,6 +6,8 @@ In Act 1, open **Esc → Party → Moves** beside a recruited member. Choose a m
 
 All members use Tinkaton's current level. Existing saves and new recruits immediately know eligible moves. No companion XP is stored. The global level cap and save import ceiling are 50. See [progression rules](PROGRESSION.md). Act I alone is not intended to provide enough EXP to reach Lv. 50.
 
+Froslass's base HP is `30 + round((level − 1) × 120 / 19)` (Lv. 15: 118, Lv. 20: 150, Lv. 50: 339). ATK, DEF and MP are unchanged. On load, a surviving Froslass keeps current HP up to her new maximum; fainted allies stay fainted.
+
 ## Move and cue checklist
 
 Damage factors multiply ATK before equipment and criticals and are provisional. Costs are base MP before held effects. A hit, miss, counter, Disable or Freeze uses its own outcome cue. The move name identifies its synthesized cast sound.

@@ -17,7 +17,7 @@ export function pattern(name,{body,target,guards=[],floor,empty=floor,random=Mat
  const row=(i,lanes=offsets)=>lanes.map(j=>add(add(face[0],f,i),side,j))
  const valid=p=>floor(p)&&!body.some(q=>same(q,p))
  const rows=[1,2,3,4].map(i=>row(i).filter(valid))
- let cells=[],lanes=[]
+ let cells=[],lanes=[],pullLanes=[]
  switch(name){
  case 'Psycho Cut':cells=[1,2,3,4].map(i=>add(face[0],f,i));break
  case 'Slash':cells=row(1,[-1,1]);break
@@ -43,14 +43,57 @@ export function pattern(name,{body,target,guards=[],floor,empty=floor,random=Mat
  case 'Rock Slide':cells=[target,...[[1,0],[-1,0],[0,1],[0,-1]].map(v=>add(target,v))];break
  case 'Hammer Arm':cells=rows.slice(0,2).flat();break
  case 'Reckless Charge':cells=rows.flat();break
- case 'Anchor Shot':cells=row(4).concat(row(3,[-2,2]));break
+ case 'Anchor Shot':{
+  const tips=row(4).concat(row(3,[-2,2]))
+  for(const tip of tips){
+   const start=face.reduce((best,p)=>Math.abs(p[0]-tip[0])+Math.abs(p[1]-tip[1]) < Math.abs(best[0]-tip[0])+Math.abs(best[1]-tip[1]) ? p : best)
+   const along=dot(tip)-dot(start)
+   pullLanes.push(Array.from({length:along},(_,i)=>start.map((v,k)=>v+Math.round((tip[k]-v)*(i+1)/along))))
+  }
+  const shot=anchorCoverage(pullLanes,valid)
+  cells=shot.cells;pullLanes=shot.lanes
+  break
+ }
  case 'Brutal Swing':
   cells=body.flatMap(p=>offsets.flatMap(a=>offsets.map(b=>add(p,[a,b]))));break
  case 'Iron Head':cells=face.map(p=>add(p,f));break
  case 'Power Whip':cells=[1,2,3,4,5].flatMap(i=>row(i,[-1,1]));break
  }
- return {name,pass,lanes,forward:f,move:name==='Reckless Charge'?4:0,
+ return {name,pass,lanes,pullLanes,forward:f,move:name==='Reckless Charge'?4:0,
   cells:[...new Map(cells.filter(valid).map(p=>[String(p),p])).values()]}
+}
+// The endpoint deals damage. The rest of the tether only pulls.
+export function anchorCoverage(lanes=[],canPass){
+ const clipped=lanes.filter(line=>line.length&&line.every(canPass))
+ const unique=ps=>[...new Map(ps.map(p=>[String(p),p])).values()]
+ return {lanes:clipped,cells:unique(clipped.map(l=>l.at(-1))),pull:unique(clipped.flat())}
+}
+// Resolve frontmost units first, without crossing blockers or occupied cells.
+export function anchorPull(lanes,units,canEnter,canCross){
+ const swept=new Map()
+ for(const lane of lanes)lane.forEach((at,i)=>{
+  const paths=swept.get(String(at))??[]
+  paths.push(lane.slice(0,i).reverse())
+  swept.set(String(at),paths)
+ })
+ const candidates=units.filter(u=>swept.has(String(u.at))).sort((a,b)=>
+  Math.min(...swept.get(String(a.at)).map(p=>p.length))-Math.min(...swept.get(String(b.at)).map(p=>p.length)))
+ const taken=new Map(units.map(u=>[String(u.at),u])),moves=[]
+ for(const u of candidates){
+  if(u.anchored)continue
+  let best=u.at,steps=0
+  for(const path of swept.get(String(u.at))){
+   let at=u.at,count=0
+   for(const to of path){
+    const neighbor=taken.get(String(to))
+    if(neighbor&&neighbor!==u||!canEnter(to,u)||!canCross(at,to))break
+    at=to;count++
+   }
+   if(count>steps){best=at;steps=count}
+  }
+  if(steps){taken.delete(String(u.at));taken.set(String(best),u);moves.push({unit:u,to:best})}
+ }
+ return moves
 }
 export function schedule(clock,kind,t,ctx){
  if(clock.turn===t)return clock.warning

@@ -55,6 +55,8 @@ const Adventure = (() => {
  const trail=()=>Boolean(wild[areaId()])
  const armed=()=>trail()||active()
  const active=()=>foes.some(e=>e.hp>0)
+ const gridLocked=()=>!!run||active()
+ const excavationOpened=()=>!!(flags().harvest&&flags().summons)
  const posOf=o=>o.userData.resident?.tile??[Math.round(o.position.x/24),Math.round(o.position.z/24)]
  const entry=()=>party[0].at
  const owned=(e,at=e.at)=>e.large?[at,plus(at,[1,0]),plus(at,[0,1]),plus(at,[1,1])]:[at]
@@ -73,6 +75,7 @@ const Adventure = (() => {
   Minimap.reset()
   serial++
   advanceScene=null
+  speakingResident=null;shopControls=null
   stage.hidden=views.hidden=false
   delete stage.dataset.travel
   stage.replaceChildren()
@@ -97,10 +100,20 @@ const Adventure = (() => {
   b.onclick=()=>item.run()
   container.append(b)
  }
- let speakingResident
+ let speakingResident,shopControls
+ function pauseResidents(paused){
+  if(!field)return
+  for(const actor of world.actors.values()){
+   const track=actor.userData.resident
+   if(!track)continue
+   if(paused)track.pausedAt??=track.now()
+   else if(track.pausedAt!=null){track.walk+=track.now()-track.pausedAt;delete track.pausedAt}
+  }
+ }
  function close(){
   if(modal==='remold')Music.bench=false
   cloverSpeaker=null
+  shopControls=null;pauseResidents(false)
   if(speakingResident){speakingResident.talk=null;speakingResident=null;if(field)paint()}
   ui.style.zIndex=''
   modal=''
@@ -119,6 +132,7 @@ const Adventure = (() => {
   views.innerHTML='<div class="mask"><div class="choices"></div></div>'
   const box=views.querySelector('.choices')
   if(kind==='speech'){
+   pauseResidents(true)
    Music.cue('ui')
    box.className='choices speech panel dialog'
    if(!speaker)box.classList.add('narration')
@@ -130,11 +144,9 @@ const Adventure = (() => {
    img.src=expression(speaker,text)
    box.append(img)
   }
-  const heading=document.createElement('strong')
-  heading.textContent=title
   const copyBox=kind==='speech'?document.createElement('div'):box
   if(copyBox!==box)box.append(copyBox)
-  copyBox.append(heading)
+  if(title){const heading=document.createElement('strong');heading.textContent=title;copyBox.append(heading)}
   const body=document.createElement(kind==='overlay'?'pre':'p')
   body.textContent=text
   copyBox.append(body)
@@ -167,7 +179,7 @@ const Adventure = (() => {
    if(!pages.length){advanceScene=null;return done()}
    const [name,text]=pages.shift()
    advanceScene=()=>{pages.length=0;nextPage()}
-   menu(name||'Fragments of Memory',[choice('Continue',nextPage)],null,'speech',text,name)
+   menu(name||'',[choice('Continue',nextPage)],null,'speech',text,name)
   }
   nextPage()
  }
@@ -300,6 +312,7 @@ const Adventure = (() => {
   sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
   hover=null;aim=null;message='';field?.finale.stop()
+  speakingResident=null;shopControls=null
   cancelAnimationFrame(drawing);drawing=0
   pendingTrail=false
   const my=++serial
@@ -371,7 +384,7 @@ const Adventure = (() => {
    }
    if(flags().gate&&['mill','sluice'].includes(id))query.set('state','flowing')
    if(id==='market'&&flags().pool)query.set('irrigation','restored')
-   if(id==='dig'&&flags().summons&&flags().harvest)query.set('state','cleared')
+   if(id==='dig'&&excavationOpened())query.set('state','cleared')
    trip.mark(12)
    frame.src='./?'+query
    stage.replaceChildren(frame)
@@ -466,7 +479,7 @@ const Adventure = (() => {
     const allies=Object.entries(partyModels).map(([name,a])=>[a,name])
     const mobs=wild[id]?[...foes,...camps.flatMap(c=>c.units)].map(e=>[e.actor,e.name]):[]
     await current.prepareMotion(mobs,{allies,lead:()=>current.leader,
-     foot:(a,action)=>a===partyModels.Froslass&&action==='Walk'?-4:null,spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!run&&!!walk,town:['market','mill'].includes(id)})
+     foot:(a,action)=>a===partyModels.Froslass&&action==='Walk'?-4:null,spriteRow,spriteFrame,actionTicks,facing,stride,continuous:()=>!gridLocked()&&!!walk,town:['market','mill'].includes(id)})
     await warm
     if(my!==serial)return
     trip.mark(93)
@@ -524,7 +537,13 @@ const Adventure = (() => {
   }else if(id==='mill'&&flags().paid&&!flags().stone)giveStone(false)
   else if(id==='mill'&&flags().sailed)titleCard()
   else if(bosses[id])speak([{pool:'mud',court:'steel',gate:'anchor'}[id]])
-  else checkpointAct()
+  else{
+   if(id==='dig'&&excavationOpened())once('breachCharted',()=>{
+    toast('North passage cleared • Willowbank exit charted')
+    logEvent('The northern breach is clear. Follow the new exit on the map.')
+   })
+   checkpointAct()
+  }
  }
  function giveStone(paidNow){
   speak([...(paidNow?[['','Received 200 gold.']]:[]),'stone'],()=>{
@@ -573,10 +592,10 @@ const Adventure = (() => {
  function talkTo(name){
   const npc=world.actors.get(name)
   if(npc?.userData.resident){
+   pauseResidents(true)
    const [x,z]=posOf(npc),[a,b]=party.find(u=>u.name==='Tinkaton')?.at||entry()
    speakingResident=npc.userData.resident
    speakingResident.talk=(Math.round(Math.atan2(a-x,b-z)*4/Math.PI)+8)%8
-   speakingResident.walk=-Infinity
    paint()
   }
   const f=flags(),id=areaId()
@@ -590,7 +609,7 @@ const Adventure = (() => {
     return speak([line],()=>menu('Ferry to the Riverlands',[choice('Depart',()=>speak(actLines.sail.slice(0,4),departure))]))
    }
    if(name==='Indeedee'){healAll();checkpointAct();return speak([line,['','Party restored.']])}
-   if(name==='Lanturn')return speak([line],shop)
+   if(name==='Lanturn')return speak([line],()=>shop('Lanturn',line[1]))
    const extra={Lotad:'lotad',Bibarel:act().friends.includes('Aegislash')&&'guards',Floatzel:act().friends.includes('Froslass')&&'ice',Ludicolo:party.length===3&&'inn'}[name]
    return speak(!f.gate&&extra?[line,extra]:[line])
   }
@@ -611,7 +630,7 @@ const Adventure = (() => {
     speak([['','100 gold • Berry pouches unlocked. Return to Cloverbridge for news.']])
    })
   }
-  if(name==='Appletun'&&f.harvest)return shop()
+  if(name==='Appletun'&&f.harvest)return shop('Appletun','Fresh from the orchard. Take a look!')
   const townsfolk={
    Tsareena:f.harvest?'The water is running again. Thank you!':'Follow Frostwood Trail to the hillside.',
    Lombre:'I had to throw out another basket.',Tropius:'There’s fresh earth all along the upper bank.',
@@ -621,22 +640,31 @@ const Adventure = (() => {
   }
   speak([[name,townsfolk[name]||'Good to see you.']])
  }
- function shop(){
+ function shop(name,line){
   const prices={Oran:15,Leppa:25,Pecha:20,Rawst:20,Cheri:20,Chesto:20,Aspear:20,Persim:20,Lum:40}
-  if(!act().stock){
+  const a=act()
+  if(!Array.isArray(a.stock)||!a.stock.some(n=>Object.hasOwn(prices,n))){
    const pool=Object.keys(prices).slice(1)
    const take=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
-   act().stock=['Oran',take(),take()]
+   a.stock=['Oran',take(),take()]
    checkpointAct()
   }
-  menu('Berries • '+s.coins+' gold',act().stock.map(n=>choice(n+'  '+prices[n],()=>{
-   if(s.coins>=prices[n]){
-    s.coins-=prices[n]
-    act().berries[n]=(act().berries[n]||0)+1
-    checkpointAct()
-    shop()
-   }
-  })))
+  const stock=a.stock.filter(n=>Object.hasOwn(prices,n)).map(n=>({name:n,price:prices[n],description:berryEffects[n],icon:'story/berries/'+n+'.png',owned:()=>a.berries?.[n]||0}))
+  stopWalking();pauseResidents(true);hud.hidden=true;g.clearRect(0,0,1152,648)
+  ui.style.zIndex='52';modal='shop';back=close;options=[]
+  const box=document.createElement('div')
+  views.replaceChildren(box)
+  shopControls=MerchantShop.open(box,{name,line,location:namesById[areaId()],portrait:expression(name,line),stock,wallet:()=>s.coins,buy:(n,quantity)=>{
+   if(modal!=='shop'||a!==act()||!a.stock.includes(n)||!Object.hasOwn(prices,n)||!Number.isInteger(quantity)||quantity<1||quantity>99)return false
+   const cost=prices[n]*quantity
+   if(!(s.coins>=cost))return false
+   s.coins-=cost
+   const berries=a.berries??={}
+   berries[n]=(berries[n]||0)+quantity
+   checkpointAct();Music.cue('ui')
+   return true
+  },close})
+  refreshTest()
  }
  function shapeKey(cells){
   return [1,-1].flatMap(i=>[1,-1].flatMap(j=>[true,false].map(swap=>{
@@ -644,6 +672,17 @@ const Adventure = (() => {
    const left=Math.min(...pts.map(a=>a[0])),top=Math.min(...pts.map(a=>a[1]))
    return pts.map(([x,y])=>[x-left,y-top]).sort().join('|')
   }))).sort()[0]
+ }
+ // Same index order as the six Fragment stats in game.js. Caps are percentages
+ // per generated fragment, not per enemy defeated or per chest slot.
+ const fragmentStatWeights=Object.freeze([24,24,18,15,12,7])
+ function rollFragmentStat(draw=Math.random()){
+  let roll=draw*100
+  for(const [stat,weight] of fragmentStatWeights.entries()){
+   if(roll<weight)return stat
+   roll-=weight
+  }
+  return fragmentStatWeights.length-1
  }
  function fragment(inputs=[],tier=1){
   const all=Object.keys(SHP)
@@ -653,7 +692,7 @@ const Adventure = (() => {
   })
   let roll=Math.random()*weights.reduce((a,b)=>a+b,0)
   const shape=all.find((n,i)=>(roll-=weights[i])<=0)||'single'
-  return {...block(Math.floor(Math.random()*6),shape),tier}
+  return {...block(rollFragmentStat(),shape),tier}
  }
  function remold(smithId){
   const workshop=Remolding.workshop(smithId)
@@ -764,7 +803,7 @@ const Adventure = (() => {
    blocked:at=>field.occupied.has(String(at))&&!dormant(at),
    terrain:fieldWall,
    unit:at=>findEnemy(at)||(dormant(at)?{dormant:true}:null)||(closedChestAt(at)?{chest:true}:null),
-   occupied:at=>party.slice(1).some(u=>sameCell(u.at,at))||(!active()&&routes().some(r=>sameCell(r.at,at))),
+   occupied:at=>party.slice(1).some(u=>sameCell(u.at,at))||(!active()&&routes().some(r=>onCrossing(r,at))),
    large:e=>e?.large||e?.boss||e?.post||e?.dormant||e?.chest})
  }
  function resetArts(){cursor=shield=null;ice=[];storms=[];effects=[];guard=iron=-1}
@@ -1061,15 +1100,29 @@ const Adventure = (() => {
   foes.push(e)
   return e
  }
- const ring=e=>{
-  const cells=[]
-  for(const at of owned(e))for(const v of dirs){
-   const tile=plus(at,v)
-   if(!owned(e).some(a=>sameCell(a,tile))&&!cells.some(a=>sameCell(a,tile)))cells.push(tile)
-  }
-  return cells
- }
  const guards=()=>foes.filter(e=>e.post&&e.hp)
+ const dhelmiseReach=(e,at,origin=e.at)=>Math.min(...owned(e,origin).map(v=>delta(v,at)))
+ function dhelmiseTargets(e){
+  return [items?.decoy(),...party.filter(u=>u.hp&&!items?.hidden(u)).map(u=>u.at)]
+   .filter(Boolean).sort((a,b)=>dhelmiseReach(e,a)-dhelmiseReach(e,b))
+ }
+ const anchorOpen=at=>field.floor(...at)&&!fieldWall(at)
+ function dhelmiseStrike(e){
+  for(const at of dhelmiseTargets(e)){
+   const nearest=owned(e).find(p=>delta(p,at)===1&&field.canSeeThrough(p,at)&&
+    (p[0]===at[0]||p[1]===at[1]||anchorOpen([p[0],at[1]])&&anchorOpen([at[0],p[1]])))
+   if(nearest)return {name:'Strike',basic:true,cells:[[...at]],forward:at.map((x,i)=>x-nearest[i]),due:turn,damage:12}
+  }
+  return null
+ }
+ function applyAnchorPull(w){
+  const units=party.map(u=>({u,at:u.at,anchored:!u.hp||!!items?.mitigatePush(u)}))
+  const moves=field.bossTurns.anchorPull(w.pullLanes,units,
+   to=>passable(to),(from,to)=>from[0]===to[0]||from[1]===to[1]||
+    anchorOpen([from[0],to[1]])&&anchorOpen([to[0],from[1]]))
+  for(const {unit,to} of moves){items?.noteMove(unit.u,to);unit.u.at=to}
+  return moves.length
+ }
  const announced=new WeakMap()
  function plan(){
   for(const e of foes){
@@ -1102,6 +1155,7 @@ const Adventure = (() => {
     Object.assign(w,adjusted)
    }
    const wave=e.name==='Swampert'?field.bossTurns.waveWarning(e.clock,turn):null
+   if(!w&&e.name==='Dhelmise')w=dhelmiseStrike(e)
    e.warnings=[wave,w].filter(Boolean)
   }
   for(const e of foes)if(e.hp)for(const w of e.warnings){
@@ -1131,7 +1185,7 @@ const Adventure = (() => {
   }
  }
  function castKeys(e,w){
-  if(!e.boss)return ['Attack']
+  if(!e.boss||w.basic)return ['Attack']
   if(e.name==='Swampert'&&w.name==='Reckless Charge')return ['Charge']
   if(e.name!=='Bisharp')return ['Move']
   if(w.name==='Psycho Cut')return ['Charge','Shoot']
@@ -1297,7 +1351,10 @@ const Adventure = (() => {
    if(!e.hp||e.hammerStun===turn||items&&!items.enemyCanAct(e))continue
    for(const w of e.warnings.filter(w=>w.due===turn)){
     if(!e.hp)break
-    if(['Anchor Shot','Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
+    if(w.name==='Anchor Shot'){
+     const shot=field.bossTurns.anchorCoverage(w.pullLanes,anchorOpen)
+     w.cells=shot.cells;w.pullLanes=shot.lanes
+    }else if(['Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
     if(w.ambush){e.cornerOpening=null;e.actor.userData.ambushHidden=false}
     if(w.lanes?.length&&!guards().length)continue
     paint()
@@ -1322,17 +1379,17 @@ const Adventure = (() => {
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
-     const hit=hurt(u,w.damage,{source:e,basic:!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
+     const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
      if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
      if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
-     if(w.name==='Anchor Shot'&&!items?.mitigatePush(u)){
-      const best=ring(e).filter(vacant).sort((a,b)=>delta(a,u.at)-delta(b,u.at))[0]
-      if(best)u.at=best
-     }
      if(['Muddy Water','Reckless Charge'].includes(w.name)&&!items?.mitigatePush(u)){
       const next=plus(u.at,w.forward)
       if(vacant(next))u.at=next
      }
+    }
+    if(w.name==='Anchor Shot'&&applyAnchorPull(w)){
+     logEvent('Anchor Shot pulled the party along its tether','cast')
+     paint()
     }
     if(!e.hp)reactions.push(reaction(e,w.forward))
     if(reactions.length&&!await present(reactions))return
@@ -1349,6 +1406,19 @@ const Adventure = (() => {
     const reach=at=>Math.min(...owned(e,at).map(v=>delta(v,goal)))
     const step=field.bossTurns.approachStep(e.at,reach,at=>bossCanOccupy(e,at))
     if(step&&!await moveBoss(e,[step],step.map((n,i)=>n-e.at[i]),'Walk'))return
+   }
+   if(e.hp&&e.name==='Dhelmise'&&!stalled(e)&&(!items||items.enemyCanMove(e))&&
+      turn>=(e.lastChaseTurn??-2)+2&&!e.warnings.some(w=>w.due>turn)&&party.some(u=>u.hp)){
+    const goal=dhelmiseTargets(e)[0]
+    if(goal){
+     const reach=at=>dhelmiseReach(e,goal,at)
+     const step=field.bossTurns.approachStep(e.at,reach,at=>bossCanOccupy(e,at))
+     if(step){
+      e.warnings=e.warnings.filter(w=>w.due>turn)
+      if(!await moveBoss(e,[step],step.map((n,i)=>n-e.at[i]),'Walk'))return
+      e.lastChaseTurn=turn
+     }
+    }
    }
    if(e.hp&&!stalled(e)&&(!items||items.enemyCanMove(e))&&!e.boss&&!e.post&&!e.warnings.length){
     e.at=pursue(e)
@@ -1664,7 +1734,7 @@ const Adventure = (() => {
   const id=areaId(),f=flags()
   return (roadsGraph[id]||[]).flatMap((to,index)=>{
    if(!to||bosses[to]&&f[to]||id==='dig'&&!f.dig&&to!=='hill')return []
-   if(to==='willow'&&id==='dig'&&!(f.harvest&&f.summons))return []
+   if(to==='willow'&&id==='dig'&&!excavationOpened())return []
    if(to==='marsh'&&id==='mill'&&!f.workshop)return []
    if(to==='dig'&&id==='hill'&&!f.ice||to==='keep'&&id==='ruin'&&!f.guard)return []
    if(to==='pine'&&id==='market'&&!f.market)return []
@@ -1678,9 +1748,14 @@ const Adventure = (() => {
    if(id==='mill')at=index?[0,-17]:[-22,1]
    if(id==='walls')at=index?[0,-14]:[-17,0]
    if(id==='ruin')at=index===2?[-1,-14]:[0,14]
-   return [{to,index,locked,at:field.dungeon?at:nearest(at,passable)}]
+   if(!field.dungeon)at=nearest(at,p=>field.floor(...p))
+   // Hub thresholds cross the road throat, not the entire bank or village edge.
+   const cells=field.crossingCells?.(at,index,['market','mill'].includes(id)?1:8)??[at]
+   if(!cells.length)return []
+   return [{to,index,locked,at:cells[Math.floor(cells.length/2)],cells,announced:id==='dig'&&to==='willow'}]
   })
  }
+ const onCrossing=(r,at)=>r.cells?.some(cell=>sameCell(cell,at))||sameCell(r.at,at)
  function destinations(){
   return [...routes().map(r=>({...r,label:arrows[r.index]+' '+namesById[r.to]})),
    ...[...world.actors].filter(([,a])=>a.visible).map(([name,a])=>({name,at:posOf(a),label:name}))]
@@ -1688,7 +1763,7 @@ const Adventure = (() => {
  function interact(dest){
   if(active())return
   const d=dest||destinations().filter(r=>r.name).sort((a,b)=>delta(a.at,entry())-delta(b.at,entry()))[0]
-  if(!d||delta(d.at,entry())>1){message='Stand beside someone to talk. Follow the path to the edge.';return hudAct()}
+  if(!d||!(d.cells||[d.at]).some(at=>delta(at,entry())<=1)){message='Stand beside someone to talk. Follow the path to the edge.';return hudAct()}
   if(d.name)return talkTo(d.name)
   if(d.locked){message='Clear the remaining encounter before continuing.';return hudAct()}
   checkpointAct()
@@ -1699,15 +1774,15 @@ const Adventure = (() => {
   aim=null
   act().dir=facing(...v)
   field.motion?.face(act().dir)
+  if(!active()&&!field.floor(...next)){
+   const exit=routes().find(r=>onCrossing(r,entry())&&v[r.index<2?0:1]===vectors[r.index][r.index<2?0:1])
+   if(exit){interact(exit);return false}
+  }
   if(v[0]&&v[1]&&(icy(plus(entry(),[v[0],0]))||icy(plus(entry(),[0,v[1]]))))return false
   if(v[0]&&v[1]&&['market','mill'].includes(areaId())&&
      (!passable(plus(entry(),[v[0],0]))||!passable(plus(entry(),[0,v[1]]))))return false
   if(v[0]&&v[1]&&(!field.floor(entry()[0]+v[0],entry()[1])||!field.floor(entry()[0],entry()[1]+v[1])||closedChestAt([entry()[0]+v[0],entry()[1]])||closedChestAt([entry()[0],entry()[1]+v[1]])))return false
-  if(!passable(next)){
-   const exit=routes().find(r=>sameCell(r.at,entry())&&sameCell(v,vectors[r.index]))
-   if(exit&&!active())interact(exit)
-   return false
-  }
+  if(!passable(next))return false
   const ally=party.find(u=>sameCell(u.at,next))
   if(team&&party.length>1){
    const targets=party.map(u=>plus(u.at,v))
@@ -1735,9 +1810,7 @@ const Adventure = (() => {
   collectCache()
   if(camps.length&&engage()){plan();paint();hudAct();return true}
   if(!active()&&walkingTo!==serial){
-   const crossing=routes().find(r=>sameCell(r.at,entry())||
-    (areaId()==='orchard'&&r.to==='home'?entry()[1]===6&&Math.abs(entry()[0]-7)<=1:
-     ['king','orchard'].includes(areaId())&&r.at[0]===entry()[0]&&Math.abs(entry()[1])<=2))
+   const crossing=routes().find(r=>onCrossing(r,entry()))
    if(crossing){
     if(!crossing.locked){checkpointAct();travelTo(crossing.to,areaId());return true}
     message='Clear the remaining encounter before continuing.'
@@ -1758,7 +1831,7 @@ const Adventure = (() => {
  function guideTo(dest){
   const queue=[[entry(),[]]],seen=new Set([String(entry())])
   for(const [at,path] of queue){
-   if(delta(at,dest.at)<=(dest.name?1:0)){
+   if(dest.name?delta(at,dest.at)<=1:onCrossing(dest,at)){
     team=false
     close()
     const ticket=++serial;walkingTo=ticket
@@ -1769,7 +1842,7 @@ const Adventure = (() => {
      const now=performance.now()
      while(path.length&&deadline<=now){
       if(!step(path.shift())||ticket!==serial||active()){walkingTo=0;return}
-      if(run){deadline=now+240;break}
+      if(gridLocked()){deadline=now+240;break}
       deadline+=105
      }
      setTimeout(follow,Math.max(0,deadline-performance.now()))
@@ -1796,9 +1869,10 @@ const Adventure = (() => {
   const f=flags(),id=areaId()
   if(run){
    const unclaimed=caches.filter(c=>c.chest.state!=='spent').length
-   return unclaimed+'/'+caches.length+' chests left'
+   return unclaimed+'/'+caches.length+' chests left'+(id==='dig'&&excavationOpened()?' • North exit to Willowbank':'')
   }
   if(active())return 'Clear the encounter'
+  if(id==='sluice')return f.gate?'Return west to Willowbank':'Cross the east bridge to Dhelmise'
   if(id==='mill')return f.gate?'Speak to Floatzel at the ferry':f.workshop?'Cross the north bridge':'Visit Drednaw’s workshop'
   if(id==='ruin'&&!f.guard)return 'Deliver Pelipper’s letter to Aegislash'
   if(id==='hill'&&!f.ice)return 'Ask Froslass about the hillside'
@@ -1820,7 +1894,7 @@ const Adventure = (() => {
    const here=posOf(actor),index=actor.userData.route||0
    if(party.some(u=>delta(u.at,here)<=2))continue
    const at=plus(here,vectors['adws'.indexOf(path[index])])
-   if(!vacant(at)||routes().some(r=>sameCell(at,r.at)))continue
+   if(!vacant(at)||routes().some(r=>onCrossing(r,at)))continue
    const m=actor.userData.resident
    if(m)Object.assign(m,{dx:at[0]-here[0],dz:at[1]-here[1],dir:{a:6,d:2,w:4,s:0}[path[index]],walk:m.now()})
    field.occupied.delete(String(here));field.groundActor(name,actor,...at)
@@ -1854,11 +1928,16 @@ const Adventure = (() => {
    e.actor.userData.goal=e.at
    e.actor.position.set(e.at[0]*24+shift,2,e.at[1]*24+shift)
    for(const w of e.warnings){
-    const projectile=['Anchor Shot','Power Whip','Psycho Cut'].includes(w.name)
-    const cells=projectile?w.cells.filter(p=>!screened(e,p,w.forward)):w.lanes?.length?w.lanes.filter(l=>guards().some(g=>g.key===l.key)).flatMap(l=>l.cells):w.cells
+    const anchor=w.name==='Anchor Shot'?field.bossTurns.anchorCoverage(w.pullLanes,anchorOpen):null
+    const projectile=['Power Whip','Psycho Cut'].includes(w.name)
+    const cells=anchor?anchor.cells:projectile?w.cells.filter(p=>!screened(e,p,w.forward)):w.lanes?.length?w.lanes.filter(l=>guards().some(g=>g.key===l.key)).flatMap(l=>l.cells):w.cells
+    for(const v of anchor?.pull??[]){
+     const k=String(v)
+     if(!marked.has(k))marked.set(k,{v,due:w.due,pullOnly:true,color:0x48afc9})
+    }
     for(const v of cells){
      const k=String(v),prior=marked.get(k)
-     if(!prior||w.due<prior.due)marked.set(k,{v,due:w.due,color:field.bossTurns.tint(w,turn)})
+     if(!prior||prior.pullOnly||w.due<prior.due)marked.set(k,{v,due:w.due,color:field.bossTurns.tint(w,turn)})
     }
    }
   }
@@ -1896,7 +1975,7 @@ const Adventure = (() => {
    bar.className='bossHP'
    bar.style.cssText='position:absolute;top:2%;left:30%;width:34%;background:#241528;padding:.6cqw;text-align:center;border:2px solid #c4a069'
    bar.innerHTML=boss.name+' • '+boss.hp+' / '+boss.max+' HP<div style="height:.65cqw;background:#563241"><div style="height:100%;background:#eb6453;width:'+100*boss.hp/boss.max+'%"></div></div>'
-   const labels=boss.warnings.map(w=>w.name+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.due>turn?' +'+(w.due-turn):''))
+   const labels=boss.warnings.map(w=>w.name+(w.name==='Anchor Shot'?' · Blue pulls, red hits + pulls':'')+(w.name==='Crosscut Command'?' '+w.pass+'/2':w.name==='Muddy Water'?' '+w.pass+'/4':w.due>turn?' +'+(w.due-turn):''))
    if(disabled(boss))labels.push('Disabled '+(1+boss.silencedUntil-turn))
    if(labels.length)bar.append(labels.join(' · '))
    views.append(bar)
@@ -1905,7 +1984,7 @@ const Adventure = (() => {
   const warning=foes.filter(e=>e.hp&&(e.boss||field.visibleTile(...e.at)&&e.actor.material.visible)).map(e=>e.name+' '+e.hp+' '+[...new Set(e.warnings.map(w=>w.name))].join(' + ')).join(' · ')
   const local=destinations()
   field.setCrossingLights?.(local.filter(r=>r.to))
-  updateMinimap(false,local.filter(r=>r.to).map(r=>[...r.at,r.locked]))
+  updateMinimap(false,local.filter(r=>r.to).map(r=>[...r.at,r.locked,r.announced,r.cells]))
   const near=local.find(r=>r.name&&delta(r.at,entry())<=1)
   const effects=items?.status(u)?.map(b=>({iron:'Iron Draught',stone:'Stone Skin',sub:'Doll',anchor:'Anchor',spikes:'Spiked Guard',dodge:'Dodge Feather',shield:'Shield'}[b.id]+(b.remaining?' '+b.remaining+'T':b.shield?' '+b.shield+' HP':b.hits?' '+b.hits+' hits':''))).join(' · ')
   refresh({...u,kit:kit(u.name),followers:party.slice(1),title:namesById[areaId()],objective:objective(),safe:['market','mill','ruin'].includes(areaId()),
@@ -2132,6 +2211,7 @@ const Adventure = (() => {
  const code=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','a','b']
  window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase()
+  if(modal==='shop'){sequence=0;e.stopImmediatePropagation();if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing)shopControls?.key(e);return}
   if(modal==='remold'){e.stopImmediatePropagation();Remolding.key(views.querySelector('.rem-screen'),e);return}
   const editable=e.target.isContentEditable||e.target.matches?.('input,textarea,select')
   if(modal&&(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey&&k!=='shift')){e.stopImmediatePropagation();sequence=0;return}
@@ -2210,12 +2290,15 @@ const Adventure = (() => {
   },
   member(u){manage(u.name)},
   fit(id){if(spells[id])manage(spells[id].who)},
-  get grid(){return !!run&&!!field},get roster(){return field?party:[]},
+  get grid(){return !!field&&gridLocked()},get roster(){return field?party:[]},
   get ready(){return mode==='act'&&!!field&&!modal},
   get fighting(){return !!field&&active()},
   move(d){if(targeted(aim)||party[0]?.name==='Tinkaton'&&TinkatonMoves.targeted(aim)){cursor=plus(cursor||entry(),dirs[d]);hudAct();return false}if(itemAim){itemTile=plus(itemTile||entry(),dirs[d]);hudAct();return false}serial++;return step(dirs[d])},
   capture,tick(t){
-   if(!this.ready)return
+   if(!this.ready){
+    if(mode==='act'&&field&&(modal==='speech'||modal==='shop'))field.flush?.(t,true)
+    return
+   }
    if(pendingTrail){pendingTrail=false;paint()}
    field.motion?.tick()
    field.flush?.(t)

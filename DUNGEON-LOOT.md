@@ -12,6 +12,21 @@ Each roll is independent. **7% Super Rare**, **13% Rare**; current tuning defaul
 
 Closed chests block a tile. Tinkaton can shatter them with an attack, leaving loot on the floor. Step onto the loot to collect it. A chest cannot pay twice, including after reload. The floor seed and chest index determine the contents. The floor can refresh only after all chest loot has been collected and the party leaves; this does not revive defeated enemies. Each enemy in a procedural dungeon rolls once at 60% for a Plate Fragment.
 
+### Fragment stat odds
+
+Random Plate Fragments roll the following stat probabilities **per fragment generated**:
+
+| Stat | Chance |
+| --- | ---: |
+| DEF | 24% |
+| HP | 24% |
+| ATK | 18% |
+| MP | 15% |
+| Critical damage | 12% |
+| Critical chance | 7% |
+
+The overall 60% procedural-enemy fragment drop rate is unchanged. Per eligible defeat, critical damage fragments drop 7.2% of the time and critical chance fragments drop 4.2%. A chest roll still has an 18% chance to award two fragments (60% Common × 30% fragment); both roll their stats separately. Remolding uses the same stat odds and its existing shape weights. Authored tutorial drops and existing inventory are unchanged.
+
 ## Use in campaign
 
 - Open **Inventory** (I) and select a consumable. Hover or use movement keys to aim, then click or press Space to confirm. Escape cancels without spending anything. A valid use spends one action; an invalid target does not spend the item.

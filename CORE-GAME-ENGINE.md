@@ -130,3 +130,11 @@ Capture current lead order and party HP/MP on return to Cloverbridge. In the nat
 ### Orchard Road terrain and canopy
 
 Use the Orchard-specific world-XZ ground material for both the walkable lane and its southward continuation. Keep positive, equal source-texel spacing across both axes; do not project the old wide proof image with the sine UV curve. The planar meadow tiles underneath the lane should not use the painted horizon strip. Keep the previous collision, route cues and camera intact. Warm side-key shadows, cooler fill and a short canopy-light pocket keep the south junction readable in Base, while the Full preset adds the local haze and rays.
+
+
+## Act I conversations and crossings
+
+- Conversations and berry shops keep the map, lighting and idle cels alive without advancing combat, tracking or NPC patrol positions. Patrols resume from their suspended stride. Narration has no speaker header.
+- A map crossing uses the contiguous walkable opening, including its outer tiles. The same crossing supplies map markers and a localized light source; locked routes do not emit exit light. Keep authored story gates and procedural turn movement. Handheld/keyboard movement is discrete in combat; cleared handcrafted trails allow smooth walking.
+- Muddy Excavation keeps the northern throat obstructed by a visible mud, log and frozen-debris pile until the existing Froslass/Willowbank handoff is complete. The same northern throat clears, lights up and is charted on the minimap, even if its far tiles have not been visited.
+- Dhelmise translates its whole footprint one tile on a two-turn chase cadence. When no special can be queued, an adjacent target can receive a normal telegraphed strike. Anchor Shot telegraphs its damaging tips in red and its pull-only tethers in blue; an unobstructed tether can move multiple allies without stacking or pulling through solid terrain.

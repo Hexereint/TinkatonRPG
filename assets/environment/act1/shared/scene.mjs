@@ -122,6 +122,7 @@ if(id==='market'){
 }
 const forms={foliage:new T.IcosahedronGeometry(.62,1),box:new T.BoxGeometry(),rock:new T.DodecahedronGeometry(.57,0),pine:new T.ConeGeometry(.58,1,9),pole:new T.CylinderGeometry(.47,.55,1,9)}
 forms.needles=forms.pine;forms.firSnow=forms.pine
+if(id==='dig')forms.log=new T.CylinderGeometry(.49,.55,1,9).rotateZ(Math.PI/2)
 const groups={}
 function prop(type,x,y,z,w,h,d,color,turn=0,lean=0){
  if(id==='gate'&&z<=-80&&z>=-181&&Math.abs(x)<290&&h>1&&y>=0)z-=124
@@ -174,6 +175,7 @@ function rail(x,z){
 }
 import {buildDungeon} from './layout.mjs'
 import {excavation} from './excavation.mjs'
+import {crossingCells} from './route-threshold.mjs'
 const mine=id==='dig'?excavation(+params.get('layout')||17,state==='cleared'):null
 const dungeon=mine||(procedural?buildDungeon(seed,id):null)
 const network=dungeon?.cells
@@ -596,7 +598,24 @@ if(id==='willow')for(let i=-4;i<=4;i++){
  prop('rock',i*70,-8,-143,93,15,64,0x536638)
 }
 if(id==="hill")for(let j=0;j<10;j++)prop("pine",-41+random()*82,0,-115+random()*21,19,25+random()*49,17,0xceeaff)
-if(id==='dig'&&state==='blocked')for(let j=0;j<30;j++)prop('rock',random()*62-31,0,(mine?(-edgeZ+2)*24:-120)+random()*12,22,14+random()*28,22,j%3?stone:0x99cdda)
+if(mine&&state!=='cleared'){
+ // This choked throat is the exact same three-tile passage as the open variant.
+ const z=(-edgeZ+2)*24
+ const rubble=(()=>{let v=+params.get('layout')||17;return ()=>((v=Math.imul(v,1664525)+1013904223>>>0)/4294967296)})()
+ for(let j=0;j<30;j++){random();random();random()} // Keep the scenic prop RNG stable.
+ for(const [x,h,d] of [[-31,31,32],[-16,39,37],[0,48,40],[19,37,35],[34,29,31]]){
+  prop('rock',x,-2,z+2,35,h,d,0x523b2f,rubble()*2)
+  prop('rock',x,2,z+11,25,h*.63,21,0x79553e,rubble()*2)
+ }
+ for(const [x,y,d,yaw,lean] of [[-5,14,12,.15,.14],[5,26,4,-.28,-.10],[-1,39,-2,.43,.21]]){
+  prop('log',x,y,z+d,75,10,10,0x684332,yaw,lean)
+  prop('log',x+2,y+6,z+d,39,3,3,0xa77a53,yaw,lean)
+ }
+ for(let j=0;j<13;j++){
+  const x=(rubble()-.5)*70,b=8+rubble()*18
+  prop('rock',x,3+rubble()*28,z+(rubble()-.20)*17,8+rubble()*12,b,7+rubble()*12,j%3?0x98cde4:0xd7f1ff,rubble()*6,rubble()-.5)
+ }
+}
 if(id==='pool')for(const side of [-1,1])for(let i=-12;i<=12;i++){
  for(const [u,v] of [[side*294,i*24],[i*24,side*294]])prop('rock',u,-6,v,35,random()*35+12,35,0x755448)
 }
@@ -1889,11 +1908,10 @@ if(storyMode){
   }
   if(!ownedTrail)setTimeout(refresh,200)
  }
- function flush(t){
-  if(!ownedTrail||document.hidden)return
+ function flush(t,conversation=false){
+  if(document.hidden||(!ownedTrail&&!conversation))return
   lastFlush=performance.now()
-  const ambient=drizzle&&!drizzle.reduced.matches?t-lastAmbient>=45:
-   !reduced&&(village||quality&&daylight?.shade)&&t-lastAmbient>=180
+  const ambient=(conversation&&t-lastAmbient>=95)||(drizzle&&!drizzle.reduced.matches?t-lastAmbient>=45:!reduced&&(village||quality&&daylight?.shade)&&t-lastAmbient>=180)
   if(!needsFrame&&!ambient)return
   if(daylight)daylight.seconds=reduced?0:t*.001
   if(village&&!reduced)irrigation?.update(t*.001)
@@ -1910,7 +1928,8 @@ if(storyMode){
  const mapDepth=village?27:id==='mill'?20:palace?14:arena?11:edgeZ
  window.field={mine,dungeon,dungeonDark,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
-  floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&path(a,b)&&!blocked.has(a+','+b)}
+  crossingCells:(at,index,radius)=>crossingCells(at,index,(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b),radius),
+  floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b)}
 }
 if(palaceAssets?.flicker?.length&&!reduced){
  let timer=0

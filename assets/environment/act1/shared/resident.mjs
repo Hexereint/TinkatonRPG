@@ -31,7 +31,8 @@ export async function resident(actor,name,town,loader){
  const scale=actor.scale.y/clips.Idle.h,ref=clips.Idle.feet[name==='Barboach'?2:0]
  const m=actor.userData.resident={now:()=>performance.now(),dir,talk:null,walk:-Infinity,dx:0,dz:0}
  actor.advanceResident=now=>{
-  const elapsed=now-m.walk,walking=m.talk===null&&elapsed<480&&clips.Walk
+  const elapsed=(m.pausedAt??now)-m.walk,striding=elapsed>=0&&elapsed<480&&clips.Walk
+  const walking=m.pausedAt==null&&m.talk===null&&striding
   const row=m.talk??m.dir,c=walking?clips.Walk:clips.Idle
   let time=walking?elapsed/480*c.total:(now*.06+dir*7)%c.total,f=0
   while(f<c.durations.length-1&&time>=c.durations[f])time-=c.durations[f++]
@@ -43,7 +44,7 @@ export async function resident(actor,name,town,loader){
   // vertically in camera space and can put half a northbound sprite underground.
   actor.center.set(.5,1-foot/c.h)
   if(m.tile){
-   const remaining=walking?Math.min(1,1-elapsed/480):0
+   const remaining=striding?Math.min(1,1-elapsed/480):0
    actor.position.x=24*(m.tile[0]-remaining*m.dx)
    actor.position.z=24*(m.tile[1]-remaining*m.dz)
   }
