@@ -66,7 +66,7 @@ export function terrainSkirt(surface,{west=240,east=240,north=192,south=192,reli
 
 // Keep the camera's tracking point inside the transition. This never adjusts a
 // player tile, doorway, or light. The remaining axis follows normally.
-export function holdCameraAtCrossing(x,z,openCrossings=[],tile=24){
+export function holdCameraAtCrossing(x,z,openCrossings=[],tile=24,lockLane=false){
  const out=[x,z]
  for(const {at,index,cells} of openCrossings){
   if(!Number.isInteger(index)||index<0||index>3)continue
@@ -79,7 +79,14 @@ export function holdCameraAtCrossing(x,z,openCrossings=[],tile=24){
   if(gap>=2*tile)continue
   const t=T.MathUtils.clamp((inward/tile-2)/1.5,0,1)
   const target=(2+1.5*t*t*(2-t))*tile
-  out[axis]+=sign*(target-inward)*(1-ramp(gap/(2*tile)))
+  const acrossWeight=1-ramp(gap/(2*tile))
+  out[axis]+=sign*(target-inward)*acrossWeight
+  // Bramblewood's lane bends toward its mouth. Stop the lateral drift too,
+  // easing onto the shared doorway centre before entering the final two cells.
+  if(lockLane){
+   const mid=(Math.min(...width)+Math.max(...width))/2
+   out[across]+=(mid-out[across])*(1-ramp(t))*acrossWeight
+  }
  }
  return out
 }

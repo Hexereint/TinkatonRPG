@@ -71,3 +71,9 @@ Click or press a key to start audio. In Settings, Sound mutes both channels. Mus
 ## Party moves
 
 Open Esc → Party → Moves in an Act 1 field to assign the selected companion's learned moves to 1–4. Space uses their free basic attack. See [companion controls, progression and cues](COMPANIONS.md).
+
+### Orangrove visit
+- After the first encounter, residents walk back to their stations in-engine.
+- Tropius restores the party’s HP and MP for free.
+- Accepting Froslass after defeating Swampert returns the party to Tsareena in Orangrove. Declining leaves the player at Upper Hillside; the reward is still available by returning manually. Sewaddle walks in before presenting the berry pouches and stays near Tsareena afterward.
+- Thin yellow outlines mark the four tiles a large boss currently occupies. They are not attack warnings.
