@@ -19,9 +19,13 @@ const image = (file) => {
   im.src = 'story/' + file
   return im
 }
-const maps = names.map((_, i) => image(i + '.webp')),
-  frames = {}
-for (let n in cast) for (let a in cast[n]) frames[n + a] = image(n + a + '.png')
+const maps=[],frames={}
+function localImage(bank,key,file){
+  let cached
+  Object.defineProperty(bank,key,{get:()=>cached??=image(file)})
+}
+names.forEach((_,i)=>localImage(maps,i,i+'.webp'))
+for(const n in cast)for(const a in cast[n])localImage(frames,n+a,n+a+'.png')
 let lastMap = -1,
   previous = 0
 const motion = new WeakMap()
@@ -866,6 +870,7 @@ function draw(t) {
       battle(),
       marked.values(),
     )
+    Trip.paint()
     g.clearRect(0, 0, 1152, 648)
     if (s.room && !door()) {
       const exit = onMap(pos(9, 10))

@@ -18,7 +18,9 @@ window.combatArt=(()=>{
    const im=c.url.startsWith('story/')&&frames[name+c.resolved]||new Image()
    if(!im.src)im.src=c.url
    const ready=im.decode().then(()=>im.naturalWidth===c.w*c.ticks.length&&[1,8].includes(im.naturalHeight/c.h)).catch(()=>false)
-   cache.set(c.url,{im,ready})
+   const entry={im,ready}
+   cache.set(c.url,entry)
+   ready.then(ok=>{if(!ok&&cache.get(c.url)===entry)cache.delete(c.url)})
   }
   return {...c,...cache.get(c.url)}
  }

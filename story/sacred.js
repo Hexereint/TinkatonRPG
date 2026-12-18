@@ -235,8 +235,13 @@ const CombatFX=(()=>{
   const front=clamp(t*1.45),z=at(A,0,-18)
   switch(id){
    case 'Hammer':
-    arc('lilac',points[0],theta-.6+1.3*t,.91)
-    if(!quiet)sprite('earth',at(points[0],0,-12),.78,3+frame*.7)
+    ring(points[0],12+17*Math.sqrt(t),'#ffc582')
+    sprite('earth',at(points[0],0,-3),.5,3+frame*.72)
+    if(!quiet)for(let j=0;j<7;j++){
+     const a=tau*j/7
+     g.fillStyle=j%2?'#f2cb8f':'#a26b52'
+     g.fillRect(Math.round(points[0].x+Math.cos(a)*29*t),Math.round(points[0].y+Math.sin(a)*14*t-52*t*(1-t)),4,3)
+    }
     break
    case 'Rock Smash':points.forEach((p,i)=>stones(p,i*2,1+i*.18));break
    case 'Brutal Swing':case 'Undertow':{
@@ -259,7 +264,7 @@ const CombatFX=(()=>{
      sprite('shield',at(p,0,-17),id===11?1.15:.81,id===15?4+frame*.45:frame,0,id===15?.56:.86)
      if(id===11)ring(p,33,'#ffd451')
     });break
-   case 12:streak('shade',A,B,front,.74);break
+   case 12:ring(A,19*(1-t),'#9768ce');break
    case 13:points.forEach((p,i)=>arc('shade',p,theta+.65,.62,clamp(t*1.2-i*.1)));break
    case 20:sprite('shard',at(mix(A,B,front),0,-14),.77,frame,theta+Math.PI/2);break
    case 21:case 24:
