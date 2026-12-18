@@ -933,3 +933,5 @@ main .splitBag .partyTile>img,#journey .splitBag .partyTile>img{width:4.5cqw;hei
 .splitBag .memberDetail{margin:-.7cqw 0 .45cqw}
 main .splitBag .memberDetail button.movePick,#journey .splitBag .memberDetail button.movePick{display:flex;padding:.28cqw .42cqw;margin:.19cqw 0}
 
+.splitBag .movePick kbd{position:static;display:inline-flex;justify-content:center;flex:none;width:auto;min-width:1.25cqw;height:auto;margin:0;white-space:nowrap;line-height:1.12;border-radius:0;box-shadow:none;color:#f5d995}
+.splitBag .movePick>b{flex:1;text-align:left;min-width:0}
