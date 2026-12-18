@@ -78,8 +78,8 @@ const Minimap = (() => {
   if(!expanded.hidden)drawExpanded()
  }
  function markers(context,units,reveal,factor,dx,dy,size){
-  for(const [u,v,locked] of exits){
-   if(reveal||known.has(k(u,v)))diamond(context,dx+(left+(u+.5)*scale)*factor,dy+(top+(v+.5)*scale)*factor,3*size,locked?'#d39b70':'#8be8c2')
+  for(const [u,v,locked,announced,cells] of exits){
+   if(reveal||announced||known.has(k(u,v))||cells?.some(([x,z])=>known.has(k(x,z))))diamond(context,dx+(left+(u+.5)*scale)*factor,dy+(top+(v+.5)*scale)*factor,3*size,locked?'#d39b70':'#8be8c2')
   }
   for(let i=units.length-1;i>=0;i--){
    const [u,v]=units[i],a=dx+(left+(u+.5)*scale)*factor,b=dy+(top+(v+.5)*scale)*factor

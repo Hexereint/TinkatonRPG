@@ -1107,9 +1107,12 @@ function bind(state) {
   const previousLevel = s.level
   levelUp(false)
   const gainedLevels = s.level - previousLevel
-  if (gainedLevels && s.act?.health) {
+  if (s.act?.health) {
     for (const [name, health] of Object.entries(s.act.health)) {
-      if (health[0] > 0) health[0] = Math.min(memberStats(name).max, health[0] + gainedLevels * (name === 'Aegislash' ? 15 : 10))
+      if (health?.[0] > 0) {
+        const growth = gainedLevels ? memberBaseHP(name, s.level) - memberBaseHP(name, previousLevel) : 0
+        health[0] = Math.min(memberStats(name).max, health[0] + growth)
+      }
     }
   }
   // Older saves could be standing directly on a newly solid post.
@@ -1391,10 +1394,15 @@ function fragmentValue(b) {
 }
 const bonus = (k) =>
   s.bag.reduce((v, b) => v + (b.at && b.stat === k ? fragmentValue(b) : 0), 0)
+// Keep Froslass's starting HP while reaching exactly 150 at level 20.
+function memberBaseHP(name, level) {
+  const step=level-1
+  return startingHP+(name==='Froslass'?Math.round(step*120/19):(name==='Aegislash'?15:10)*step)
+}
 function memberStats(name){
   const step=s.level-1,t=name==='Tinkaton',blade=name==='Aegislash'
   return {
-    max:startingHP+(blade?15:10)*step+(t?bonus(1):0),
+    max:memberBaseHP(name,s.level)+(t?bonus(1):0),
     capacity:20+(t?bonus(3)+(s.kit?.held===2?5:0):0),
     atk:t?22+2*step+bonus(2)+(s.kit?.held===1?3:0):blade?16+step:8+Math.floor(step/2),
     def:4+(t?bonus(0):2)
