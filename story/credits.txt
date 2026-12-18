@@ -219,3 +219,8 @@ portrait
 Diancie • Normal portrait by baronessfaron • CC BY-NC 4.0
 https://github.com/PMDCollab/SpriteCollab/tree/master/portrait/0719
 https://creativecommons.org/licenses/by-nc/4.0/ • In-game transmission effect applied.
+
+Combat effects • Sprite Fusion by Hugo Duprez, MIT License
+Copyright (c) 2026 Hugo Duprez
+Slash, Holy Light, Ice, Snow, Explosion and Shield. Adapted local animation atlases.
+See story/sacred/LICENSE.txt and story/sacred/SOURCES.md for the license and exact sources.

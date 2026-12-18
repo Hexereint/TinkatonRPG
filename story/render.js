@@ -187,7 +187,8 @@ function actor(u, t, delta, collect = false) {
    if(!coreTracks.get(u)?.length)departing.delete(u)
    return
   }
-  const name=u===p?NativeParty.look():u.n
+  const identity=u===p?NativeParty.look():u.n
+  const name=identity==='Aegislash'&&s.act?.blade?'Aegislash/Blade':identity
   const baked=cast[name]?.[a]
   const c=baked||native?null:combatArt.request(name,a)||combatArt.request(name,'Idle')
   if(!baked&&!c&&!native)return
@@ -973,6 +974,7 @@ function draw(t) {
         text('▼', x, y + 3 * Math.sin(t / 440), '#ffdf90', 17)
     }
   }
+  CombatFX.paint(g,(x,y)=>onMap(pos(x,y)),t)
   fx = fx.filter(f=>f.amount!=null&&(!f.frames||f.frames===1)||t-f.time<(f.t?750:300))
   for (let f of fx) {
     if(f.amount!=null&&!f.frames)f.time=t

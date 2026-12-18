@@ -86,7 +86,7 @@ Proposed recovery amount for Oran and Leppa is 25% of the relevant maximum.
 - The party shares one action per turn. The player controls the leader, including their normal attack and four equipped moves. Followers take no independent actions.
 - Followers travel in single file, each entering the tile vacated by the member ahead. Stepping onto an ally exchanges their positions. Terrain blocks movement, and an enemy in the line blocks the affected follower. Followers never walk through enemies.
 - **Swap** exchanges the leader’s position and control with a chosen conscious follower. The former leader becomes a follower. The new leader’s four moves appear immediately.
-- Swap is free once per turn. It consumes no MP, advances no timers, triggers no red tiles and restores no MP. Moving, attacking, casting or bracing spends the party action. Brace reduces damage taken by 15% for that enemy phase. Resolve pending attacks on their usual schedule. Swap refreshes next turn.
+- Swap is free and repeatable before acting. It consumes no MP, advances no timers, triggers no red tiles and restores no MP. Moving, attacking, casting or bracing spends the party action. Brace reduces damage taken by 15% for that enemy phase. Resolve pending attacks on their usual schedule.
 - Each member keeps their HP, MP and status effects through a Swap. Apply the following modifiers according to each member’s role when a hit lands and when the turn ends.
 
 | Role | Damage taken after defenses | MP restored per turn |
@@ -117,7 +117,7 @@ Proposed recovery amount for Oran and Leppa is 25% of the relevant maximum.
 | Trick Room | Exchange one party member’s position with a targeted enemy. |
 | Teleport | Relocate the whole party to a viable destination with room for the formation. |
 
-These skills spend the party action. The once-per-turn Swap command is separate. Exact costs, ranges, companion move lists beyond Reuniclus and the Swap shortcut are open for playtesting.
+These skills spend the party action. The unlimited free Swap command is separate. Exact costs, ranges, companion move lists beyond Reuniclus are open for playtesting.
 
 ## Recruitment proposal • Five acts
 

@@ -34,7 +34,7 @@ export function createConsumables(ctx) {
   const notifyEnemyHit = e => {if(ailments.has(e))delete ailments.get(e).sleep}
   const liveZones = kind => zones.filter(z=>z.end>=ctx.turn()&&(!kind||z.kind===kind))
   const contains = (kind,t) => liveZones(kind).some(z=>z.tiles.some(v=>same(v,t)))
-  const blocked = t => contains('wall',t)
+  const blocked = t => contains('wall',t)||!!ctx.ice?.(t)
   const vacant = t => isFloor(t)&&!blocked(t)&&ctx.vacant(t)
   const makeZone = (kind,tiles,turns) => {
     const onFloor=tiles.filter(isFloor)
@@ -262,6 +262,7 @@ export function createConsumables(ctx) {
   const colors={fire:0xed6b32,smoke:0x898299,mist:0x76c4df,wall:0x9e8067,decoy:0xe4bc61}
   return {
     use,preview:(name,target)=>aim(name,target)?.tiles??[],onTurn,modifyIncoming,
+    freeze:e=>afflict(e,"frozen",1),ailing:e=>Object.keys(state(e)).some(id=>activeAilment(e,id)),
     mitigatePush,enemyCanAct,enemyCanMove,hidden,blocked,decoy,expose,reset,protectsStatus,notifyEnemyHit,noteMove,
     status:u=>Object.entries(buffs.get(u)??{}).filter(([id])=>!!buffActive(u,id)).map(([id,b])=>({
       id,remaining:b.end==null?null:b.end-ctx.turn()+1,shield:b.hp,hits:b.hits

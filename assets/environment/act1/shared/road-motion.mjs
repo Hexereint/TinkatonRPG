@@ -30,7 +30,8 @@ export async function roadMotion(loader,player,foes,render,core){
   const clips=await atlas(loader,name)
   const scale=actor===player?69/80:actor.scale.x/clips.Idle.w
   const foot=actor===player?0:(actor.center.y-.5)*clips.Idle.h
-  tracks.set(actor,{actor,clips,scale,foot,queue:[],row:0,idle:0})
+  const blade=name==="Aegislash"?await atlas(loader,"Aegislash/Blade"):null
+  tracks.set(actor,{actor,clips,blade,shield:clips,scale,foot,queue:[],row:0,idle:0})
  }))
  let last=performance.now(),dirty=false
  function play(actor,action,vector){
@@ -90,6 +91,22 @@ export async function roadMotion(loader,player,foes,render,core){
   }
   return changed
  }
+ // The next sync binds these sprites directly to their exchanged cells.
+ // Never synthesize a walking stride or interpolate across intervening terrain.
+ function form(actor,blade){
+  const t=tracks.get(actor)
+  t.clips=blade?t.blade:t.shield
+  dirty=true
+  advance()
+ }
+ function exchange(...actors){
+  for(const a of actors){
+   const t=tracks.get(a)
+   t.at=null
+   t.queue.length=0
+  }
+  dirty=true
+ }
  function sync(dir){
   const start=performance.now(),lead=core.lead()
   const dest=lead.userData.goal,prev=tracks.get(lead)?.at
@@ -146,5 +163,5 @@ export async function roadMotion(loader,player,foes,render,core){
    render()
   }
  }
- return {companions:core.allies.map(([a])=>a),sync,play,face,tick,finishStep}
+ return {companions:core.allies.map(([a])=>a),form,exchange,sync,play,face,tick,finishStep}
 }

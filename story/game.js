@@ -235,7 +235,7 @@ const NativeParty=(()=>{
  }
  const status=()=>order().map(name=>{
   const [h,m]=s.act.health?.[name]||[p.max,s.maxMP]
-  return {name,hp:name==='Tinkaton'&&h!==0?p.h:Math.min(h,p.max),mp:name==='Tinkaton'?s.mp:Math.min(m,s.maxMP),max:p.max,capacity:s.maxMP}
+  return {name,blade:name==="Aegislash"&&!!s.act.blade,hp:name==='Tinkaton'&&h!==0?p.h:Math.min(h,p.max),mp:name==='Tinkaton'?s.mp:Math.min(m,s.maxMP),max:p.max,capacity:s.maxMP}
  })
  const id=u=>u.x+','+u.y,move=(at,a,b)=>({x:at.x+a,y:at.y+b})
  const neighbors=at=>dirs.map(([a,b])=>move(at,a,b))
@@ -288,13 +288,15 @@ const NativeParty=(()=>{
   const name=cycle[(cycle.indexOf(leader)+1)%cycle.length],next=dolls.get(name)
   if(!next)return false
   stopWalking()
-  const former=unit(leader,p.x,p.y);former.d=p.d
-  motion.set(former,pos(X(p),Y(p)))
+  // p represents the front tile. Only the actor occupying each slot changes.
+  const slots=order(),index=slots.indexOf(name)
+  const former=unit(leader,next.x,next.y)
+  former.d=next.d
   dolls.set(leader,former);dolls.delete(name)
-  const q=motion.get(next)
-  Object.assign(p,{x:next.x,y:next.y,d:next.d,a:'Idle'});s.dir=next.d
-  if(q)motion.set(p,{...q});else motion.delete(p)
-  s.act.order=[name,...order().filter(n=>n!==name)]
+  motion.delete(next);motion.delete(p)
+  p.a='Idle'
+  slots[0]=name;slots[index]=leader
+  s.act.order=slots
   refresh();save()
   return true
  }
@@ -945,7 +947,7 @@ function importFile(i) {
             q.p.d,
           ].every(Number.isSafeInteger) ||
           q.level < 1 ||
-          q.level > (q.act ? 22 : 5) ||
+          q.level > (q.act ? 40 : 5) ||
           q.p.h < 1 ||
           q.dir < 0 ||
           q.dir > 7 ||
@@ -1006,6 +1008,7 @@ function importFile(i) {
   input.click()
 }
 function bind(state) {
+  CombatFX.reset()
   clearCoreArt()
   if (state.map === 3 && state.villageVersion === 2) {
     if (state.p.y >= 31) state.p.y++
@@ -1209,6 +1212,7 @@ function next() {
   tone(520, 0.07)
 }
 function enter(m) {
+  CombatFX.reset()
   clearCoreArt()
   NativeParty.reset()
   motion.delete(p)
@@ -1391,7 +1395,7 @@ function heal() {
   s.mp = s.maxMP
 }
 function levelUp() {
-  while (s.level < (s.act?22:5) && s.xp >= s.level * 100) {
+  while (s.level < (s.act?40:5) && s.xp >= s.level * 100) {
     s.level++
     p.h += 10
     toast(
@@ -1674,21 +1678,22 @@ function refresh(area=null) {
   const key=(k,t,a,m,cost)=>`<button type="button" class="cmd-button${k==='Q'?' cmd-brace':''}${m&&selected===m?' active':''}" onclick="${a}"${k==='Q'?' title="Brace: take 15% less damage this turn"':''}><kbd>${k}</kbd><svg class="cmd-icon" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="${glyphs[k]||glyphs.skill}"/></svg><span class="cmd-label">${t}</span>${cost===undefined?'':`<span class="cmd-cost">${cost}<span class="cmd-mp"> MP</span></span>`}</button>`
   const passage=!area&&door()
   const neighbor=!area&&nearby()
-  const hint=selected&&moveInfo[selected]
+  const companion=area?.kit,info=id=>companion?.bar.find(m=>m.id===id)||moveInfo[id]
+  const hint=selected&&info(selected)
   const note=hint?hint.name+' · '+hint.desc+' Click to cast.':area?area.note:passage?'F · '+(s.room?'Leave':'Enter '+houses[passage].name):neighbor?'F · Talk to '+neighbor.n:s.foes.some(e=>e.warn)?warningHint():''
   const showCombat=area?area.combat:s.map!==3
   const utilities=key('I','Bag','inventory()')+key('E','Hammer','openHammer()')
-  const combat=showCombat?key('Space','Attack','strike(0)')+moves().map((id,i)=>id?key(i+1,moveInfo[id].name,'target('+id+')',id,moveInfo[id].mp):`<span class="cmd-vacant" aria-hidden="true"><kbd>${i+1}</kbd>·</span>`).join('')+key('Q','Brace','waitTurn()'):''
+  const combat=showCombat?key('Space',companion?.basic.name||'Attack','strike(0)')+(companion?Array.from({length:4},(_,i)=>companion.bar[i]?.id):moves()).map((id,i)=>id?key(i+1,info(id).name,'target('+id+')',id,info(id).mp):`<span class="cmd-vacant" aria-hidden="true"><kbd>${i+1}</kbd>·</span>`).join('')+key('Q','Brace','waitTurn()'):''
   const context=area?area.controls(key):passage?key('F',s.room?'Leave':'Enter','crossDoor()'):neighbor?key('F','Talk','talk()'):''
   const native=area?[]:NativeParty.status(),shown=area??native[0]
   const followers=area?.followers??native.slice(1)
   const n=String(followers.length)
   if(hud.dataset.followers!==n)hud.dataset.followers=n
   const cards=followers.map(u=>`<div class="party-status-card${u.hp?'':' fainted'}">
-    <img src="${u.name==='Tinkaton'?'story/Tinkatonface.png':expression(u.name,'')}" alt="">
+    <img src="${u.name==='Tinkaton'?'story/Tinkatonface.png':u.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(u.name,'')}" alt="">
     <div><b>${u.name}</b>${bar('HP',u.hp,u.max,'#cb4960')}${bar('MP',u.mp,u.capacity,'#377ebb')}</div>
   </div>`).join('')
-  const markup = `<div class="status-stack" aria-label="Party status"><div class="status"><img src="${shown&&shown.name!=='Tinkaton'?expression(shown.name,''):'story/Tinkatonface.png'}"><div>${shown?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', shown?.hp??p.h, shown?.max??p.max, '#cb4960')}${bar('MP', shown?.mp??s.mp, shown?.capacity??s.maxMP, '#377ebb')}</div></div>${cards}</div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="command-dock${showCombat?' has-combat':''}">${note?`<div class="context-rail${hint?' aiming':''}"><span aria-hidden="true">◆</span>${inventoryEscape(note)}</div>`:''}<div class="cmd-utility" role="group" aria-label="Equipment and inventory">${utilities}</div>${combat?`<div class="cmd-combat" role="group" aria-label="Combat commands">${combat}</div>`:''}${context?`<div class="cmd-context" role="group" aria-label="Field controls">${context}</div>`:''}</div>`
+  const markup = `<div class="status-stack" aria-label="Party status"><div class="status"><img src="${shown&&shown.name!=='Tinkaton'?shown.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(shown.name,''):'story/Tinkatonface.png'}"><div>${shown?.name??"Tinkaton"}　<b>Lv. ${s.level}</b> <small>${s.level < 5 ? (s.xp % 100) + '/100 XP' : ''}</small>${bar('HP', shown?.hp??p.h, shown?.max??p.max, '#cb4960')}${bar('MP', shown?.mp??s.mp, shown?.capacity??s.maxMP, '#377ebb')}</div></div>${cards}</div><div class="goal"><b>${area?.title??houses[s.room]?.name ?? names[s.map]}</b><br>${area?.objective??goal()}</div><div class="command-dock${showCombat?' has-combat':''}">${note?`<div class="context-rail${hint?' aiming':''}"><span aria-hidden="true">◆</span>${inventoryEscape(note)}</div>`:''}<div class="cmd-utility" role="group" aria-label="Equipment and inventory">${utilities}</div>${combat?`<div class="cmd-combat" role="group" aria-label="Combat commands">${combat}</div>`:''}${context?`<div class="cmd-context" role="group" aria-label="Field controls">${context}</div>`:''}</div>`
   if (hud.lastMarkup !== markup) {
     hud.innerHTML = markup
     hud.lastMarkup = markup
@@ -1794,7 +1799,7 @@ function strike(m, sweep=false) {
   Music.cue('cast',Music.skill[m])
   let connected=false
   let cells = targets(m)
-  cells.forEach((z) => effect(z, m === 2 ? '#de93ff' : '#ffe1a0'))
+  if(!sweep)CombatFX.emit(Music.skill[m],p,cells)
   for (let e of s.foes)
     if (sweep ? e.active : cells.some((z) => same(z, e))) {
       let crit = Math.random() * 100 < 5 + bonus(5)
@@ -1802,6 +1807,7 @@ function strike(m, sweep=false) {
         s.atk * [1, 1.2, 1][m] * (crit ? (150 + bonus(4)) / 100 : 1),
       )
       e.h -= sweep ? e.h : hit
+      if(hit&&!sweep)CombatFX.emit("contact",e,[e])
       connected=true;Music.impact(hit,e.h<=0,crit&&!sweep)
       e.active = true
       animate(e, e.h<=0?'KO':'Hurt')
@@ -1926,7 +1932,8 @@ function enemyTurn(e) {
     Music.cue('cast',e.melee?'Strike':attacks.name)
     const hit = e.warn.some((z) => same(z, p))
     const damage = e.melee ? attacks.normal : attacks.skill
-    for (const z of e.warn) effect(z, e.melee ? '#ffbf52' : '#ff765c')
+    if(e.n==='Onix')CombatFX.emit(e.melee?'Boulder':'Quake',e,e.warn)
+    else for (const z of e.warn) effect(z, e.melee ? '#ffbf52' : '#ff765c')
     if (!e.melee) {
       e.cd = 3 + (s.turn % 4)
       logEvent(e.n + ' used ' + attacks.name + (hit ? '' : ' · missed'), 'cast')
@@ -1957,6 +1964,7 @@ function endTurn(stance=null) {
     const damage = enemyTurn(e)
     if (damage) {
       const hit = braceDamage(Math.max(0, damage - bonus(0)),stance==='brace')
+      if(hit&&!Adventure.immune&&e.n==="Onix")CombatFX.emit("contact",p,[p])
       if(!Adventure.immune)p.h -= hit
       Music.impact(!Adventure.immune&&hit,p.h<=0)
       if (hit) {
@@ -2126,6 +2134,7 @@ window.onkeydown = (e) => {
   const k = e.key.toLowerCase(),
     ok = k === ' ' || k === 'enter'
   if (ok || k.startsWith('arrow')) e.preventDefault()
+  if(e.repeat&&k==='tab'&&mode==='play'&&NativeParty.active())e.preventDefault()
   if (e.repeat) return
   if (mode === 'title') {
     let buttons = [...overlay.querySelectorAll('button')],
@@ -2174,7 +2183,7 @@ window.onkeydown = (e) => {
   else if (k === 'f' || (k === 'enter' && nearby() && !aim)) talk()
   else if (k === 'q') waitTurn()
   else if (k === ' ') strike(0)
-  else if (/^[1-4]$/.test(k) && moves()[+k - 1]) target(moves()[+k - 1])
+  else if (/^[1-4]$/.test(k)) {const id=(Adventure.ready?Adventure.hotkeys():moves())[+k-1];if(id)target(id)}
   else if (k === 'enter' && aim) strike(aim)
   else if (k.length === 1 && 'sawd'.includes(k)) {
     const d = 'sawd'.indexOf(k)

@@ -85,6 +85,13 @@ const Music=(()=>{
  setInterval(change,150)
  // Hz sweep, duration, noise mix, additional partial. SFX never touch combat RNG.
  const patches={
+ 'Sword draw':[665,1480,.19,.045,2.95],
+ 'Steel Slash':[810,154,.18,.27,2.6],'King’s Shield':[285,880,.37,.12,1.5],Counter:[940,360,.19,.24,3],
+ 'Shadow Sneak':[175,62,.26,.22,1.36],'Shadow Claw':[451,94,.24,.51,2.21],
+ 'Wide Guard':[228,483,.36,.18,2],'Iron Defense':[146,584,.32,.22,3.1],'Sacred Sword':[820,132,.42,.33,1.51],
+ 'Ice Shard':[1230,590,.14,.16,2.2],'Icy Wind':[624,260,.39,.81,1.22],'Ice Beam':[590,1320,.36,.29,2.02],
+ Hex:[379,164,.32,.13,1.09],'Frost Breath':[498,156,.37,.68,1.74],'Ice Screen':[495,990,.35,.22,2.5],
+ Blizzard:[261,567,.5,.82,1.32],Disable:[315,104,.21,.19,1.5],Freeze:[990,1250,.17,.22,2],
  'Hammer':[295,61,.19,.38,2.68],'Rock Smash':[220,38,.32,.72,1.52],'Brutal Swing':[94,420,.31,.55,2],
  'Strike':[360,81,.145,.48,3],'Slam':[169,48,.27,.44,2],'Shadow Sneak':[644,83,.36,.21,1.07],
  'Rock Slide':[139,41,.46,.79,2.4],'Psycho Cut':[420,1340,.24,.23,1.52],'Slash':[1240,233,.17,.61,2.23],
