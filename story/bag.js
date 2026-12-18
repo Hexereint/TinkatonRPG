@@ -49,7 +49,7 @@ function berrySlots(member,training,editable){
  const packed=s.act?.packed?.[member]
  const slots=packed?.length?packed:training?.pouch?Array(3).fill('Oran').slice(0,training.pouch):[]
  if(!slots.length&&!training&&!s.act?.flags?.harvest)return 'Locked'
- return '<span class="berrySlots">'+Array.from({length:3},(_,i)=>slots[i]?'<span class="berryCell" title="Automatic battle use">'+berryIcon(slots[i],true)+(editable?'<button type="button" class="berryRemove" data-remove-berry="'+i+'" aria-label="Unequip '+slots[i]+' Berry">×</button>':'')+'</span>':'<span class="berryBlank" aria-label="Empty slot">·</span>').join('')+'</span>'
+ return '<span class="berrySlots">'+Array.from({length:3},(_,i)=>slots[i]?'<span class="berryCell" title="Automatic battle use">'+berryIcon(slots[i],true)+(editable?'<button type="button" class="berryRemove" data-remove-berry="'+i+'" aria-label="Unequip '+slots[i]+' Berry"><svg aria-hidden="true" viewBox="0 0 11 11" shape-rendering="crispEdges"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg></button>':'')+'</span>':'<span class="berryBlank" aria-label="Empty slot">·</span>').join('')+'</span>'
 }
 function berryInventory(stock,training){
  const rows=inventoryStock(stock)
@@ -102,6 +102,22 @@ const bagPassives={
  Froslass:['Cursed Body','Damaging moves, other than the basic attack, have a 45% chance to disable enemy moves for 5 turns.']
 }
 const bagMoveMap={
+ 'Rock Throw':['P###T'],
+ 'Metal Claw':['###','.P.'],
+ 'Slam':['###','#T#','###','.P.'],
+ 'Bulldoze':['P#####T'],
+ 'Hammer Arm':['P##'],
+ 'Flash Cannon':['P#####'],
+ 'Ice Hammer':['###','...','.P.'],
+ 'Play Rough':['###','.P.'],
+ 'Wood Hammer':['.#.','.#.','.#.','...','.P.'],
+ 'Stone Edge':['.#.','#T#','.#.','...','.P.'],
+ 'Dragon Hammer':['###','###','.P.'],
+ 'Heavy Slam':['###','#T#','###','...','...','.P.'],
+ 'Earthquake':['#####','#####','##P##','#####','#####'],
+ 'Crabhammer':['P##'],
+ 'Double Iron Bash':['###','###','.P.'],
+ 'Gigaton Hammer':['###','###','###','.P.'],
  'Rock Smash':['...','.#.','.#.','.P.'],
  'Brutal Swing':['###','#P#','###'],
  'Shadow Sneak':['P##T'],
@@ -291,33 +307,76 @@ function wireBag(box,team,open,leave){
  function drag(el,index,payload){
   el.ondragstart=()=>false
   el.onpointerdown=e=>{
-   if(e.target.closest('button:not(.partyToggle),.berryCell'))return
-   if(!allowed()||e.button!==0||!e.isPrimary)return
-   const id=e.pointerId,x=e.clientX,y=e.clientY
-   let armed=!!payload,moved=false,over
-   const timer=setTimeout(()=>{armed=true;el.classList.add('holding')},240)
+   if(e.target.closest('button:not(.partyToggle),.berryCell')||!allowed()||e.button!==0||!e.isPrimary)return
+   const id=e.pointerId,x=e.clientX,y=e.clientY,source=el.getBoundingClientRect()
+   let armed=!!payload,moved=false,over=null,ghost=null
+   const timer=payload?null:setTimeout(()=>{
+    if(!allowed()){cleanup();return}
+    armed=true;lift(x,y)
+   },240)
    el.setPointerCapture(id)
+   function lift(px,py){
+    if(ghost)return
+    const art=payload?el.querySelector('img')?.cloneNode(false):el.cloneNode(true)
+    if(!art)return
+    ghost=document.createElement('div')
+    ghost.className='bagDragGhost '+(payload?'supplyGhost':'partyGhost')
+    ghost.setAttribute('aria-hidden','true');ghost.inert=true
+    art.removeAttribute('id');art.removeAttribute('data-member')
+    ghost.append(art);box.append(ghost)
+    if(!payload)ghost.style.width=(source.width*box.offsetWidth/box.getBoundingClientRect().width)+'px'
+    el.classList.add('holding','dragSource')
+    place(px,py)
+   }
+   function place(px,py){
+    if(!ghost||!box.isConnected)return
+    const bounds=box.getBoundingClientRect(),sx=box.offsetWidth/bounds.width,sy=box.offsetHeight/bounds.height
+    if(!Number.isFinite(sx)||!Number.isFinite(sy))return
+    const size=.92
+    const ax=payload?ghost.offsetWidth/2:(x-source.left)*sx,ay=payload?ghost.offsetHeight/2:(y-source.top)*sy
+    ghost.style.transform='translate3d('+((px-bounds.left)*sx-ax*size)+'px,'+((py-bounds.top)*sy-ay*size)+'px,0) scale('+size+')'
+   }
    function cleanup(){
-    clearTimeout(timer);over?.classList.remove('dropHere');el.classList.remove('holding')
+    if(timer!==null)clearTimeout(timer)
+    over?.classList.remove('dropHere');ghost?.remove();ghost=null
+    el.classList.remove('holding','dragSource')
     el.onpointermove=el.onpointerup=el.onpointercancel=el.onlostpointercapture=null
+    if(el.hasPointerCapture(id))el.releasePointerCapture(id)
+   }
+   function targetAt(px,py){
+    const target=document.elementFromPoint(px,py)?.closest(payload?'[data-slot="'+payload[0]+'"]':'.partyTile')
+    const j=cards.indexOf(target?.closest('.partyTile'))
+    if(j<0)return null
+    if(!payload)return index!==j&&team[index]?.hp&&team[j]?.hp?target:null
+    if(payload[0]==='berries'){
+     const name=team[j].name
+     if(payload[2]){
+      if(name!=='Tinkaton'||field||!s.kit?.stock||s.kit.pouch>=3)return null
+     }else if(!a?.berries?.[payload[1]]||(a.packed?.[name]?.length??0)>=3)return null
+    }
+    return target
    }
    el.onpointermove=v=>{
-    if(v.pointerId!==id||Math.hypot(v.clientX-x,v.clientY-y)<5)return
+    if(v.pointerId!==id)return
+    if(!allowed()){cleanup();return}
+    if(!moved&&Math.hypot(v.clientX-x,v.clientY-y)<5){place(v.clientX,v.clientY);return}
     if(!armed){cleanup();return}
-    moved=true
-    over?.classList.remove('dropHere')
-    over=document.elementFromPoint(v.clientX,v.clientY)?.closest(payload?'[data-slot="'+payload[0]+'"]':'.partyTile')
-    if(over&&box.contains(over))over.classList.add('dropHere')
+    moved=true;lift(v.clientX,v.clientY);place(v.clientX,v.clientY)
+    const next=targetAt(v.clientX,v.clientY)
+    if(next!==over){over?.classList.remove('dropHere');next?.classList.add('dropHere');over=next}
    }
    el.onlostpointercapture=el.onpointercancel=cleanup
    el.onpointerup=v=>{
-    const target=document.elementFromPoint(v.clientX,v.clientY)?.closest(payload?'[data-slot="'+payload[0]+'"]':'.partyTile')
+    if(v.pointerId!==id)return
+    const target=moved&&allowed()?targetAt(v.clientX,v.clientY):null
+    const suppress=moved||!!ghost
     cleanup()
-    if(!moved)return
-    el.addEventListener('click',stop,{once:true,capture:true})
-    function stop(event){event.stopImmediatePropagation();event.preventDefault()}
-    setTimeout(()=>el.removeEventListener('click',stop,true),350)
-    if(!target||!box.contains(target))return
+    if(suppress){
+     el.addEventListener('click',stop,{once:true,capture:true})
+     function stop(event){event.stopImmediatePropagation();event.preventDefault()}
+     setTimeout(()=>el.removeEventListener('click',stop,true),350)
+    }
+    if(!target)return
     const j=cards.indexOf(target.closest('.partyTile'))
     if(payload)supply(j,...payload)
     else swap(index,j)

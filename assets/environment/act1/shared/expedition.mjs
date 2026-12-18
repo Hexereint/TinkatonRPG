@@ -1,6 +1,28 @@
 import {cornerPosts} from './dungeon-sight.mjs'
 export const expeditionIds=['king','pine','dig','keep','marsh']
 export const isExpedition=id=>expeditionIds.includes(id)
+// Separate authored area levels from species' stats; an evolved enemy remains
+// worth more than a weaker neighbor while the same species can vary by area.
+const enemyLevels = {
+ king: {Nuzleaf: 3, Beedrill: 5},
+ pine: {Mudkip: 8, Marshtomp: 12},
+ dig: {Aron: 8, Carbink: 9, Mudkip: 8, Barboach: 9, Wooper: 8, Poliwag: 9, Durant: 11, Marshtomp: 12, Lairon: 12, Whiscash: 12},
+ keep: {Pawniard: 8, Durant: 10, Ariados: 10, Beedrill: 10, Bisharp: 12},
+ marsh: {Poliwag: 14, Wooper: 14, Mudkip: 14, Barboach: 15, Poliwhirl: 16, Marshtomp: 16, Whiscash: 18},
+}
+const areaLevel = {king: 4, pine: 10, dig: 10, keep: 10, marsh: 16}
+const xpPercentByLead = [75, 50, 25, 10, 2]
+export function encounterXP(base, playerLevel, id, roster) {
+ if(base <= 0 || !roster.length) return 0
+ const xpWeight = roster.reduce((sum, name) => {
+  const level = enemyLevels[id]?.[name] ?? areaLevel[id] ?? 1
+  const lead = playerLevel - level
+  return sum + (lead < 6 ? 100 : xpPercentByLead[Math.min(lead - 6, xpPercentByLead.length - 1)])
+ }, 0)
+ // Round once per encounter. At 10+ levels the entire group gives at most
+ // 1 XP at current Act 1 budget values; no changes to gold or fragment rolls.
+ return Math.max(1, Math.floor(base * xpWeight / (100 * roster.length)))
+}
 const tables={
  king:[[['Nuzleaf'],['Beedrill']],[['Nuzleaf'],['Beedrill']],[['Nuzleaf'],['Beedrill']]],
  pine:[[['Marshtomp']],[['Mudkip']]],

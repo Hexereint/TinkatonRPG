@@ -264,6 +264,8 @@ export function createConsumables(ctx) {
     use,preview:(name,target)=>aim(name,target)?.tiles??[],onTurn,modifyIncoming,
     freeze:e=>afflict(e,"frozen",1),ailing:e=>Object.keys(state(e)).some(id=>activeAilment(e,id)),
     mitigatePush,enemyCanAct,enemyCanMove,hidden,blocked,decoy,expose,reset,protectsStatus,notifyEnemyHit,noteMove,
+    ownWall:at=>contains('wall',at),
+    removeWall:at=>{for(const z of liveZones('wall'))z.tiles=z.tiles.filter(p=>!same(p,at))},
     status:u=>Object.entries(buffs.get(u)??{}).filter(([id])=>!!buffActive(u,id)).map(([id,b])=>({
       id,remaining:b.end==null?null:b.end-ctx.turn()+1,shield:b.hp,hits:b.hits
     })),

@@ -935,3 +935,41 @@ main .splitBag .memberDetail button.movePick,#journey .splitBag .memberDetail bu
 
 .splitBag .movePick kbd{position:static;display:inline-flex;justify-content:center;flex:none;width:auto;min-width:1.25cqw;height:auto;margin:0;white-space:nowrap;line-height:1.12;border-radius:0;box-shadow:none;color:#f5d995}
 .splitBag .movePick>b{flex:1;text-align:left;min-width:0}
+
+/* Bag pass: denser grids, square pixel-scroll rails and cursor-mounted drag previews. */
+.splitBag .inv-item-list{gap:.27cqw;margin:.22cqw 0}
+.splitBag .inv-item-list .inv-item{margin:0;min-height:3.2cqw;padding:.24cqw .65cqw;border-radius:0}
+main .splitBag .bagBody>button:not(.bagOption):not(.pickerBack),#journey .splitBag .bagBody>button:not(.bagOption):not(.pickerBack){min-height:3.2cqw;margin:.12cqw 0;padding:.25cqw .6cqw;border-radius:0}
+main .splitBag .bagBody img.itemGlyph,#journey .splitBag .bagBody img.itemGlyph{width:2.6cqw;height:2.6cqw;margin-right:.55cqw}
+main .splitBag .bagBody .berryRow>img,#journey .splitBag .bagBody .berryRow>img{--fruit:2.65cqw}
+.splitBag .bagPane,.splitBag aside,.splitBag .bagBody,.splitBag .inv-item-list,.splitBag .items{
+ scrollbar-width:auto;scrollbar-color:auto
+}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar{width:max(8px,.78cqw);height:max(8px,.78cqw)}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar-track{background:#100e20;border:1px solid #594562;border-radius:0;box-shadow:inset 0 0 0 1px #282139}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar-thumb{border:2px solid #261e32;border-radius:0;background:repeating-linear-gradient(to bottom,#dcad72 0 3px,#bd895b 3px 5px,#dcad72 5px 8px);box-shadow:inset 1px 1px 0 #f7cea0,inset -1px -1px 0 #956140}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar-thumb:hover{background:#e5bb80}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar-button{display:none;width:0;height:0}
+.splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items)::-webkit-scrollbar-corner{background:#100e20}
+@supports not selector(::-webkit-scrollbar){
+ .splitBag :is(.bagPane,aside,.bagBody,.inv-item-list,.items){scrollbar-width:thin;scrollbar-color:#cea26d #171327}
+}
+main .splitBag button.partyToggle,#journey .splitBag button.partyToggle{
+ position:absolute;float:none;top:0;left:0;width:1px;height:1px;margin:0;padding:0;
+ border:0;overflow:hidden;opacity:0;pointer-events:none
+}
+.splitBag .partyToggle::before,.splitBag .partyToggle[aria-expanded=true]::before{content:none}
+.splitBag .partyTile:has(.partyToggle:focus-visible){outline:2px solid #f3ca83;outline-offset:-2px}
+main .splitBag button.berryRemove,#journey .splitBag button.berryRemove{
+ inset:0;width:100%;height:100%;display:grid;place-items:center;margin:0;padding:0;
+ background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0
+}
+main .splitBag button.berryRemove>svg,#journey .splitBag button.berryRemove>svg{display:block;width:100%;height:100%;fill:#fff2d4}
+main .splitBag button.berryRemove:focus-visible>svg,#journey .splitBag button.berryRemove:focus-visible>svg{fill:#ffd385}
+.splitBag .dragSource{opacity:.35;outline:none!important}
+.splitBag .bagDragGhost{position:absolute;left:0;top:0;z-index:20;pointer-events:none!important;transform-origin:0 0;will-change:transform;filter:drop-shadow(.15cqw .5cqw .35cqw #06030dca)}
+.splitBag .bagDragGhost *{pointer-events:none!important}
+main .splitBag .partyGhost>.partyTile,#journey .splitBag .partyGhost>.partyTile{margin:0;outline:1px solid #f1c686;border-color:#caa06d;background:#382a47}
+.splitBag .supplyGhost{width:3.35cqw;height:3.35cqw;padding:.2cqw;background:#261c36;border:1px solid #d1a26a;display:grid;place-items:center}
+main .splitBag .supplyGhost>img,#journey .splitBag .supplyGhost>img{width:100%;height:100%;margin:0;object-fit:contain;image-rendering:pixelated;box-shadow:none;border:0}
+
