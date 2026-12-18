@@ -1,5 +1,6 @@
 import * as T from '../../../../village/three.module.min.js'
 import { makePracticalShadow } from './indirect-light.mjs'
+import { plant as plantDetailedTrees } from '../greenware/trees.mjs'
 import { GLTFLoader } from '../greenware/loaders/GLTFLoader.js'
 const palette=[0x7d827c,0x898c81,0x96968a,0x6e7471,0x626867,0xa09d88]
 const plant=[0x424d38,0x566543,0x697a4e,0x788257,0x8d955e]
@@ -51,7 +52,7 @@ export async function palaceArchitecture({id,scene,box,prop,floor,path,forms,blo
  const court=id==='court',safe=id==='ruin'
  let throneLoaded=false
  let brazierCount=0, hallWallSegments=0
- const flatDebris=[],practicals=[],occluders=[],flicker=[]
+ const flatDebris=[],practicals=[],occluders=[],flicker=[],ruinTrees=[]
  forms.ashlar??=new T.BoxGeometry()
  const slab=(...args)=>prop('ashlar',...args)
  const r=rand(court?1284:safe?7337:3917),n=(a,b)=>a+(b-a)*r(),pick=p=>p[Math.floor(r()*p.length)]
@@ -165,6 +166,12 @@ export async function palaceArchitecture({id,scene,box,prop,floor,path,forms,blo
   box(x,y+h*.67,z+.78,.68,h*.35,.17,0xa18a68)
  }
  function tree(x,z,s){
+  if(safe){
+   ruinTrees.push([x,z,s*.88,-.5]);
+   // Keep the downstream dressing deterministic when replacing the crown mesh.
+   for(let i=0;i<21*5;i++)r();
+   return
+  }
   prop('pole',x,-1,z,9*s,57*s,10*s,0x585144)
   for(let i=0;i<21;i++){
    const a=i*2.399
@@ -261,6 +268,18 @@ export async function palaceArchitecture({id,scene,box,prop,floor,path,forms,blo
    for(const [xx,zz,ss] of [[side*190,-61,1.49],[side*202,72,1.34],[side*225,105,1.61],[side*239,-125,1.34],[side*294,-26,1.42]]){
     greenShoulder(xx,zz,ss);ivy(xx,1,zz,.94,side)
     for(let j=0;j<14;j++)prop('foliage',xx+n(-17,17),n(-.35,5.4),zz+n(-14,14),n(6,13),n(4,7),n(5,11),pick(plant),n(0,6.2))
+   }
+  }
+  for(const side of [-1,1])for(const [x,z,s] of [[106,348,1.05],[142,414,1.16],[252,361,1.05],[388,322,1.12],[485,212,1.06],[517,86,.96],[488,-72,1.03],[392,-272,1.12],[250,-367,.96]])ruinTrees.push([side*x,z,s,-.5]);
+  try{await plantDetailedTrees(scene,'orchard-broadleaf',ruinTrees,{contactShadow:false})}
+  catch(e){
+   console.warn('Detailed ruins trees unavailable',e);
+   for(const [x,z,s] of ruinTrees){
+    prop('pole',x,-1,z,7*s,57*s,8*s,0x585144);
+    for(let j=0;j<16;j++){
+     const a=j*2.399,rad=(10+j%4*5)*s;
+     prop('foliage',x+Math.cos(a)*rad,(37+j%5*5)*s,z+Math.sin(a)*rad,29*s,(6+j%4)*s,20*s,plant[j%5],a,Math.sin(a)*.2);
+    }
    }
   }
   const innerGlow=new T.PointLight(0xc6d4c4,820,76,1.77);innerGlow.position.set(-26,38,-161);scene.add(innerGlow)
@@ -450,7 +469,9 @@ export async function palaceArchitecture({id,scene,box,prop,floor,path,forms,blo
 export function palaceGround(id,path){
  const rnd=rand(id==='court'?3883:id==='walls'?511:9872)
  const c=document.createElement('canvas')
- const W=1152,H=768, ww=1056,hh=704,z0=-44
+ const ruins=id==='ruin'
+ // One terrain surface extends outside every reachable gameplay camera view.
+ const W=ruins?1536:1440,H=ruins?1536:1200, ww=ruins?2112:1856,hh=ruins?2016:1440,z0=-44
  c.width=W;c.height=H
  const g=c.getContext('2d'), img=g.createImageData(W,H), data=img.data
  const dims={w:ww,d:hh,z:z0}
@@ -462,9 +483,9 @@ export function palaceGround(id,path){
   const l=u*u*(3-2*u),m=v*v*(3-2*v)
   return lerp(lerp(hash(X,Y),hash(X+1,Y),l),lerp(hash(X,Y+1),hash(X+1,Y+1),l),m)
  }
- const valid=new Map()
- for(let a=-24;a<=24;a++)for(let b=-20;b<=20;b++)valid.set(a+':'+b,path(a,b))
- const cell=(a,b)=>valid.get(a+':'+b)===true
+ const cells=new Uint8Array(49*41)
+ for(let a=-24;a<=24;a++)for(let b=-20;b<=20;b++)cells[(b+20)*49+a+24]=path(a,b)?1:0
+ const cell=(a,b)=>a>=-24&&a<=24&&b>=-20&&b<=20&&cells[(b+20)*49+a+24]===1
  const chars=[
    [104,111,108],[127,129,117],[121,124,113],[141,139,123],[117,119,114],[132,129,114],[105,116,105]
  ]
@@ -488,6 +509,14 @@ export function palaceGround(id,path){
   }
   const coarse=cn(x,z,24), rough=cn(x+971,z-103,8),sp=hash(px,py)
   let stone=Math.max(0,Math.min(1,(border+8+18*(coarse-.48)+14*(rough-.44))/14))
+  if(ruins){
+   // Only the scenery continues past the trigger; route cells are unchanged.
+   const distance=Math.max(0,Math.abs(z)-326),gate=z>0?0:-24;
+   const t=Math.min(1,distance/260),drift=(z>0?-1:1)*124*t*t;
+   const width=(z>0?58:35)*(1-.49*t);
+   const shoulders=Math.max(0,Math.min(1,(width+18+25*(coarse-.5)-Math.abs(x-gate-drift))/26));
+   stone=Math.max(stone,shoulders*Math.min(1,distance/13)*(1-t*t));
+  }
   // Bleached flagstones and broad sediment patches, not a hard rectangular floor border.
   if(court)stone=Math.max(stone,.19+.14*coarse)
   if(!court&&coarse>.65)stone*=1-Math.max(0,rough-.40)*.32

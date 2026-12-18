@@ -16,6 +16,7 @@ import { hammerRoad } from '../palace/hammer-road.mjs'
 import {hammerGlow} from '../../../../village/hammer-glow.mjs'
 import {chestStage} from './treasure-chest.mjs'
 import {crossingLightStage} from '../../../../village/crossing-light.mjs'
+import {centeredGround,worldGround,holdCameraAtCrossing} from '../../../../village/world-coverage.mjs'
 import {orchardGround,orchardUV} from './orchard-ground.mjs'
 import {darkVisible,isAmbush,lineOfSight} from './dungeon-sight.mjs'
 import { WILLOW_HALF_WIDTH, WILLOW_HALF_DEPTH, WILLOW_NORTH_EXIT, WILLOW_WEST_EXIT, willowStations, willowPath, willowDistrict, willowFootprints } from '../willowbank/districts.mjs'
@@ -33,6 +34,7 @@ div.reviewBar,aside,#status,#feedback {position:absolute;background:#161422ed;pa
 div.reviewBar {top:1%;left:1%;display:flex;align-items:center;gap:.5em}
 aside {bottom:1%;right:1%;display:flex;align-items:center;gap:.4em}
 #status,#feedback {bottom:1%;left:1%;max-width:64%}
+.aegislash-comparison{position:absolute;bottom:2%;left:8%;right:8%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:1cqw}.aegislash-comparison figure{display:grid;grid-template-columns:4.5cqw 1fr;place-items:center;min-width:0;margin:0;background:#141224f5;border:1px solid #ac8b5d;color:#ffe4ad;font:1.6cqw Jersey10,monospace;padding:.55cqw}.aegislash-comparison img{width:4.3cqw;image-rendering:pixelated} body[data-gallery] .reviewBar,body[data-gallery] #status,body[data-gallery] #feedback{display:none}
 div.reviewBar :is(button,select),aside select {font:inherit;background:#342f43;color:inherit;padding:.2em;border:1px solid #baa475}
 aside img {width:6cqw;image-rendering:pixelated}
 [hidden] {display:none!important}
@@ -402,14 +404,24 @@ const surfaceMap=new T.CanvasTexture(ripple)
 surfaceMap.colorSpace=T.SRGBColorSpace
 surfaceMap.wrapS=surfaceMap.wrapT=T.RepeatWrapping
 surfaceMap.repeat.set(5,5)
+const focusOffset=core?0:profile==='town'?60:32
+const visualHalfX=(id==='mill'?WILLOW_HALF_WIDTH:palace?19:village?27:extent)*24
+const visualHalfZ=(id==='mill'?WILLOW_HALF_DEPTH:village?27:palace?14:(id==='pool'||id==='gate')?11:edgeZ)*24
+const coverage=centeredGround({halfX:visualHalfX,halfZ:visualHalfZ,pitch,distance,focusOffset,
+ minWidth:dungeon?4200:1600,minDepth:dungeon?2250:1200})
 const water=new T.MeshStandardMaterial({map:surfaceMap,color:id==='pool'?0x60432e:0x235363,roughness:.28})
 if(orchardSurface){
  const verge=new T.MeshStandardMaterial({map:orchardSurface.verge.map,color:0xbdbaa1,roughness:.93})
- floor(0,0,-2,verge,orchardSurface.underWidth,orchardSurface.underDepth).name='Orchard verge • world texels'
-}else if(id!=='mill')floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}),dungeon?4200:1600,dungeon?2250:1200)
+ worldGround(floor(0,0,-2,verge),coverage.width,coverage.depth,orchardSurface.underWidth,orchardSurface.underDepth).name='Orchard verge • world texels'
+}else if(id!=='mill'){
+ const bed=floor(0,0,-2,wet?water:new T.MeshStandardMaterial({map:under,color:palace?(id==='court'?0x43494b:0x70836a):castle?0x878690:0xc6bfb1}))
+ worldGround(bed,coverage.width,coverage.depth,dungeon?4200:1600,dungeon?2250:1200).name='View-safe continuous '+(wet?'water':'ground')
+}
 const horizon=new T.Mesh(new T.PlaneGeometry(1600,310),new T.MeshBasicMaterial({map:back}))
-horizon.position.set(0,134,village?-1050:dungeon?-edgeZ*24-230:-335)
-if(dungeon)horizon.scale.x=2.6
+// Recede beyond the gameplay floor instead of bisecting walkable paths.
+const backZ=-(visualHalfZ+(core?310:505))
+horizon.position.set(0,134,backZ)
+horizon.scale.set(Math.max(1.2,coverage.width/1330),1.22,1)
 if(village){
  horizon.scale.x=2
  // One ground draw call. Tint the painted road to separate planting beds and lanes.
@@ -482,12 +494,22 @@ if(village){
    if(i%13===0&&Math.abs(z)>83)tree(x,z,.64+roll()*.39)
   }
  }
+ // Feather only the outer paint. Planting/collision coordinates remain exact.
+ brush.globalCompositeOperation='destination-in'
+ for(const axis of [0,1]){
+  const length=axis?apron.height:apron.width,pad=axis?61:156
+  const fade=brush.createLinearGradient(0,0,axis?0:length,axis?length:0)
+  fade.addColorStop(0,'transparent');fade.addColorStop(pad/length,'#fff')
+  fade.addColorStop(1-pad/length,'#fff');fade.addColorStop(1,'transparent')
+  brush.fillStyle=fade;brush.fillRect(0,0,apron.width,apron.height)
+ }
+ brush.globalCompositeOperation='source-over'
  const texture=new T.CanvasTexture(apron)
  texture.colorSpace=T.SRGBColorSpace
- floor((east-west)*.3,0,0,new T.MeshStandardMaterial({map:texture}),apron.width*.6,1320)
+ floor((east-west)*.3,0,0,new T.MeshStandardMaterial({map:texture,alphaTest:.015,transparent:true,depthWrite:false}),apron.width*.6,1320)
  const fringe=under.clone()
  fringe.repeat.set(16,22);fringe.needsUpdate=true
- floor(0,0,-1,new T.MeshStandardMaterial({map:fringe,color:0x879363}),2500,2500)
+ worldGround(floor(0,0,-1,new T.MeshStandardMaterial({map:fringe,color:0x879363})),Math.max(2500,coverage.width),Math.max(2500,coverage.depth),2500,2500)
  const {GLTFLoader}=await import('../greenware/loaders/GLTFLoader.js')
  const shrub=(await new GLTFLoader().loadAsync(asset('../greenware/berry-bush.glb').href)).scene
  shrub.updateMatrixWorld(true)
@@ -1119,7 +1141,7 @@ if(id==='pool'||id==='gate'){
 
 let willowbank=null
 if(id==='mill'){
- willowbank=await setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict})
+ willowbank=await setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict,coverage})
  document.body.dataset.willowbankWater=state
 }
 if(id==='marsh'){
@@ -1265,10 +1287,6 @@ walk.offset.set(0,.625)
 const player=new T.Mesh(new T.PlaneGeometry(69,82.8),new T.MeshBasicMaterial({map:walk,alphaTest:.4,fog:false}))
 scene.add(player)
 const roadHammer=hammerOnly?hammerRoad(scene,sun,fill,renderer,id):null
-const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x1c1323,transparent:true,opacity:.6}))
-shadow.rotation.x=-Math.PI/2
-shadow.scale.set(15,6,1)
-scene.add(shadow)
 if(!village&&id!=='mill'){
  const profileId=id==='sluice'&&state==='flowing'?'running':id==='dig'&&state==='cleared'?'dug':id
  lightMap(scene,profileId,sun,fill,profile==='core')
@@ -1350,13 +1368,6 @@ async function standee(name,x,z){
  }
  actor.position.set(x,2,z)
  actor.center.set(.5,1-feet/h)
- if(!village&&id!=='mill'&&(!palace||id==='walls')){
-  const contact=new T.Mesh(new T.CircleGeometry(1,18),new T.MeshBasicMaterial({color:0x131529,transparent:true,opacity:.43,depthWrite:false}))
-  const r=['Dhelmise','Bisharp','Swampert'].includes(name)?17:8
-  contact.rotation.x=-Math.PI/2;contact.scale.set(r,r*.53,1)
-  scene.add(contact)
-  scene.userData.daylight.extras.push({actor,contact})
- }
  actor.renderOrder=10
  actor.userData.atlasRow=row
  actor.userData.authoredFeet=feet
@@ -1385,6 +1396,7 @@ report.id='feedback'
 const guide=main.querySelector('#status')
 const storyMode=window!==parent && params.has('campaign')
 const restored=village&&storyMode&&params.get('irrigation')==='restored'
+const gallery=id==='ruin'&&params.get('gallery')==='aegislash'&&!storyMode
 const cast=Object.keys(maps[config.name] || {}).filter(name=>!(storyMode&&id==='keep')&&(id!=='ruin'||name==='Aegislash')&&!(id==='court'&&name==='Pawniard'))
 const panel=main.querySelector('aside')
 const picker=panel.querySelector('select')
@@ -1403,7 +1415,6 @@ function townSpot(name){
  options.sort((a,b)=>a[2]-b[2])
  return options[0]?.slice(0,2)||spots.find(([a,b])=>canStep(a,b))||[0,-2]
 }
-const actorShadows=new Map()
 
 function groundActor(name,actor,a,b){
  // Both the Willowbank boards and the orchard lanes have a y=0 walking surface.
@@ -1411,18 +1422,9 @@ function groundActor(name,actor,a,b){
  if(actor.userData.resident)actor.userData.resident.tile=[a,b]
  actor.position.set(a*24,2,b*24)
  occupied.set(a+','+b,actor)
- if(!village&&!palace&&id!=='mill')return
- let contact=actorShadows.get(name)
- if(!contact){
-  contact=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x191d2b,transparent:true,opacity:scene.userData.daylight?.55:.36,depthWrite:false}))
-  contact.rotation.x=-Math.PI/2
-  contact.scale.set(9,5,1)
-  scene.add(contact)
-  actorShadows.set(name,contact)
- }
- contact.position.set(a*24,.58,b*24)
+
 }
-for (const name of cast) {
+for (const name of (gallery?[]:cast)) {
  picker.add(new Option(name,name))
  if (maps[config.name][name]==='boss') continue
  const [a,b]=id==='mill'&&willowStations[name]?willowStations[name].tile:id==='ruin'&&name==='Aegislash'?[-2,-2]:id==='court'&&name==='Pawniard'?[9,-4]:villageSettled?townSpot(name):spots.find(([a,b])=>canStep(a,b))||[0,-2]
@@ -1506,7 +1508,32 @@ if(village){
  }
  document.body.dataset.townPhase=villageSettled?'settled':'first'
 }
-if(cast.length){
+if(gallery){
+ panel.hidden=true
+ const compare=document.createElement('div')
+ compare.className='aegislash-comparison'
+ compare.setAttribute('aria-label','Aegislash SpriteCollab form comparison')
+ for(const [i,look] of globalThis.AegislashLook.looks.entries()){
+  const at=[[-6,0],[-2,0],[2,0],[6,0]][i]
+  const actor=await standee(look.key,at[0]*24,at[1]*24)
+  const scale=1.36,cel=parent.combatArt.sheet(look.key,'Idle')
+  if(cel){
+   actor.scale.set(cel.w*scale,cel.h*scale,1)
+   actor.material.map.offset.y=1-actor.material.map.repeat.y
+  }
+  actor.name=look.label
+  actors.set(look.key,actor)
+  groundActor(look.key,actor,...at)
+  const card=document.createElement('figure'),portrait=new Image(),text=document.createElement('figcaption')
+  portrait.src=AegislashLook.portrait(look.key,look.blade?'Determined':'Normal')
+  portrait.alt=look.label
+  text.textContent=look.label
+  card.append(portrait,text);compare.append(card)
+ }
+ main.append(compare)
+ document.body.dataset.gallery='4'
+}
+if(cast.length&&!gallery){
  panel.hidden=false
  picker.onchange=()=>{picker.blur();
   portrait.src='assets/'+picker.value+'/portrait/Normal.png'
@@ -1619,6 +1646,7 @@ if(id==='marsh'&&from==='mill')x=(2-extent)*24
 if(id==='willow'&&from==='mill')x=(extent-2)*24
 if(id==='ruin'&&from==='walls')z=11*24
 if(id==='walls'&&from==='ruin')z=-12*24
+if(gallery){x=0;z=4*24}
 if(village){
  sun.position.set(-663,775,-395)
  Object.assign(sun.shadow.camera,{left:-950,right:950,top:920,bottom:-920,far:2600})
@@ -1654,9 +1682,14 @@ if(village||dungeon)for(const mesh of [...scene.children]){
  scene.remove(mesh)
 }
 const drizzle=id==='gate'?addDrizzle(scene):null
-const spriteShadows=storyMode?
- environmentSpriteShadows(scene,renderer,sun,path,{surface:dungeon?id+' dungeon floor':id==='mill'?'Willowbank boards':id+' ground',
-  bounds:dungeon?[dungeon.w,dungeon.d]:village?[27,27]:palace?[19,14]:[id==='mill'?WILLOW_HALF_WIDTH:12,id==='mill'?WILLOW_HALF_DEPTH:arena?11:6]}):null
+const spriteShadows=environmentSpriteShadows(scene,renderer,sun,path,{authoredSpots:palace,surface:dungeon?id+' dungeon floor':id==='mill'?'Willowbank boards':id+' ground',
+  bounds:dungeon?[dungeon.w,dungeon.d]:village?[27,27]:palace?[24,16]:[id==='mill'?WILLOW_HALF_WIDTH:24,id==='mill'?WILLOW_HALF_DEPTH:14]})
+scene.userData.castSpriteFrame=(view,extra=[])=>{
+ const foes=scene.children.filter(o=>o.userData.fieldEnemy)
+ const party=window.field?.motion?.companions||[]
+ const focus=extra[0]||window.field?.leader||player
+ spriteShadows.step(view,focus,[player,...actors.values(),...foes,bisharp,window.probe?.proxy,...bisharpParty.map(x=>x.actor),...extra],party,qualityLevel(),performance.now())
+}
 // Only genuinely dark procedural maps get an exploration visibility mask.
 // Other areas keep their authored lighting and silhouettes without fog-of-war.
 const dungeonDark=!!(storyMode&&dungeon&&sun.intensity<.30&&fill.intensity<.31)
@@ -1717,8 +1750,9 @@ function dimKeepActors(){
 
 // Ordinary campaign trails render once, at the end of the parent's frame.
 const ownedTrail=storyMode&&['market','king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice','gate'].includes(id)
-let needsFrame=true,lastAmbient=0,lastFlush=-Infinity
+let needsFrame=true,lastAmbient=0,lastFlush=-Infinity,conversationOpen=false
 function render(){
+ if(document.body.dataset.cut?.startsWith('lastWatch-'))return
  if(ownedTrail&&window.field?.motion&&(!drizzle||performance.now()-lastFlush<150)){needsFrame=true;return}
  drawScene()
 }
@@ -1727,11 +1761,11 @@ function drawScene(){
   const now=performance.now()
   for(const [name,obj] of actors)if(obj.advanceResident){
    obj.advanceResident(now)
-   actorShadows.get(name)?.position.set(obj.position.x,.58,obj.position.z)
   }
  }
  const follow=storyMode&&window.field?.leader?.userData.tile
- focus.set(follow?follow[0]*24:x,0,(follow?follow[1]*24:z)-(core?0:profile==='town'?60:32))
+ const [viewX,viewZ]=holdCameraAtCrossing(follow?follow[0]*24:x,follow?follow[1]*24:z,crossingLights?.tiles())
+ focus.set(viewX,0,viewZ-(core?0:profile==='town'?60:32))
  scene.userData.treeFocus?.(focus)
  camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch,0).add(focus)
  camera.lookAt(focus)
@@ -1747,12 +1781,10 @@ function drawScene(){
  }
  player.quaternion.copy(camera.quaternion)
  player.position.set(x,0,z).add(new T.Vector3(0,6,0).applyQuaternion(camera.quaternion))
- shadow.position.set(x,.58,z)
  if(storyMode&&player.userData.tile){
   const [a,b]=player.userData.tile
   player.position.x+=24*a-x
   player.position.z+=24*b-z
-  shadow.position.set(a*24,.58,b*24)
  }
  if(willowbank){const district=willowDistrict(x/24,z/24);guide.textContent=(district??'Willowbank')+' · '+(state==='flowing'?'River restored':'River stopped')+' · North bridge to Floodplain Marsh'}
  if(village){
@@ -1765,16 +1797,7 @@ function drawScene(){
  treasure?.align(camera,visibleTile)
  if(storyMode)updateEnemySight()
  if(fog)fog.subjects=[player,...window.field?.motion?.companions||[]].filter(a=>a.visible&&visibleTile(...(a.userData.goal||[Math.round(a.position.x/24),Math.round(a.position.z/24)])))
- if(scene.userData.daylight){
-  scene.userData.daylight.subject=window.field?.leader||player
-  for(const {actor,contact} of scene.userData.daylight.extras||[]){
-   contact.visible=actor.visible&&actor.material.visible;contact.position.set(actor.position.x,.49,actor.position.z)
-  }
- }
- if(spriteShadows&&!document.body.dataset.cut&&(id==='mill'||dungeon||scene.children.some(o=>o.userData.fieldEnemy))){
-  const cast=id==='mill'?[...actors.values(),...scene.children.filter(o=>o.userData.fieldEnemy)]:scene.children.filter(o=>o.userData.fieldEnemy)
-  spriteShadows.step(camera,player,cast,window.field?.motion?.companions||[],scene.userData.daylight.quality,performance.now())
- }
+ if(scene.userData.daylight)scene.userData.daylight.subject=window.field?.leader||player
  dimKeepActors()
  reviewFrame(scene,camera,distance)
  document.body.dataset.pose=JSON.stringify([camera.rotation.x,...focus.toArray(),camera.position.distanceTo(focus),camera.fov,camera.zoom])
@@ -1844,14 +1867,14 @@ function loop(){
  }
  if(!reduced && state==='flowing')surfaceMap.offset.y+=.006
  if(!reduced && state==='flowing')for(const m of currents)m.position.z=(m.position.z+231)%460-230
- render()
+ if(!conversationOpen)render()
  if(!ownedTrail&&!document.body.dataset.cut){
   if(drizzle&&!drizzle.reduced.matches)setTimeout(loop,document.hidden?700:48)
   else if(!reduced&&(state==="flowing"||restored))setTimeout(loop,145)
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-if(!storyMode&&cast.length)picker.onchange()
+if(!storyMode&&cast.length&&!gallery)picker.onchange()
 if(storyMode){
  document.head.insertAdjacentHTML('beforeend','<style>main> :not(canvas){display:none!important}</style>')
  onkeydown=null
@@ -1902,7 +1925,7 @@ if(storyMode){
   }
   render()
  }
- const finale=makeFinale({scene,camera,player,shadow,walk,water,boss:window.probe?.proxy,actors,render,squares,distance})
+ const finale=makeFinale({scene,camera,player,walk,water,boss:window.probe?.proxy,actors,render,squares,distance})
  let quality=qualityLevel()
  const daylight=scene.userData.daylight
  if(daylight){
@@ -1923,7 +1946,7 @@ if(storyMode){
   const refresh=()=>{
    if(!document.hidden&&!mode.matches&&!document.body.dataset.cut){
     update()
-    if(state!=='flowing'&&!restored&&(!daylight.id||daylight.quality&&daylight.shade))render()
+    if(!conversationOpen&&state!=='flowing'&&!restored&&(!daylight.id||daylight.quality&&daylight.shade))render()
    }
    setTimeout(refresh,180)
   }
@@ -1938,7 +1961,7 @@ if(storyMode){
   if(village&&!reduced)irrigation?.update(t*.001)
   needsFrame=false;lastAmbient=t;drawScene()
  }
- const {perform,crosscut,travel}=(await import('./crosscut.mjs')).combatStage(actorShadows,drawScene)
+ const {perform,crosscut,travel}=(await import('./crosscut.mjs')).combatStage(drawScene)
  for(const {actor} of bisharpParty){
   actor.userData.facePost=at=>{
    const im=actor.material.map
@@ -1947,7 +1970,7 @@ if(storyMode){
  }
  const mapWidth=id==='mill'?WILLOW_HALF_WIDTH:palace?19:extent
  const mapDepth=village?27:id==='mill'?WILLOW_HALF_DEPTH:palace?14:arena?11:edgeZ
- window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,actorShadows,occupied,blocked,config,player,shadow,
+ window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,setConversation(open){conversationOpen=open;needsFrame=true},async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,occupied,blocked,config,player,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   crossingCells:(at,index,radius)=>crossingCells(at,index,(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b),radius),
   floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b)}
@@ -1958,7 +1981,7 @@ if(palaceAssets?.flicker?.length&&!reduced){
   if(timer||document.hidden)return
   timer=setInterval(()=>{
    updatePracticalFlicker(palaceAssets.flicker,performance.now())
-   render()
+   if(!conversationOpen)render()
   },125)
  }
  function stop(){clearInterval(timer);timer=0}
@@ -1967,5 +1990,5 @@ if(palaceAssets?.flicker?.length&&!reduced){
  window.addEventListener('pagehide',stop)
  window.addEventListener('pageshow',play)
 }
-window.review={path,canStep,cast,actors,markers,previews,camera,shop:orchardShop,palaceAssets,bisharp,bisharpParty,roadHammer,hammer,willowbank,willowStations:id==='mill'?willowStations:null,localLightNames:()=>scene.children.filter(o=>o.isPointLight||o.isSpotLight).map(o=>o.name),position:()=>[x/24,z/24]}
+window.review={path,canStep,cast,actors,spriteShadows,markers,previews,camera,shop:orchardShop,palaceAssets,bisharp,bisharpParty,roadHammer,hammer,willowbank,willowStations:id==='mill'?willowStations:null,localLightNames:()=>scene.children.filter(o=>o.isPointLight||o.isSpotLight).map(o=>o.name),position:()=>[x/24,z/24]}
 loop()

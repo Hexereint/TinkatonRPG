@@ -1,7 +1,7 @@
 import * as T from '../../../../village/three.module.min.js'
 
 // Textures have actor-local UVs but share immutable, decoded source images.
-export function combatStage(shadows,draw){
+export function combatStage(draw){
  const art=parent.combatArt, textures=new WeakMap()
  const row=d=>(Math.round(Math.atan2(d[0],d[1])*4/Math.PI)+8)%8
  const next=()=>new Promise(r=>requestAnimationFrame(r))
@@ -78,7 +78,7 @@ export function combatStage(shadows,draw){
      j.actor.material.color.copy(j.tint);j.actor.material.opacity=j.alpha
     }
     j.slot.restore()
-    if(j.dead){j.actor.visible=false;const shadow=shadows.get(j.actor.name);if(shadow)shadow.visible=false}
+    if(j.dead)j.actor.visible=false
    }
   }
  }
@@ -90,10 +90,9 @@ export function combatStage(shadows,draw){
   if(!path.length)return
   const base=actor.position.clone(),slot=snapshot(actor)
   const movement=await clip(name,action)||await clip(name,'Walk')
-  const at=path.at(-1),contact=shadows.get(actor.name),shadow=contact?.position.clone()
+  const at=path.at(-1)
   const place=(x,z)=>{
    actor.position.set(base.x+(x-start[0])*24,base.y,base.z+(z-start[1])*24)
-   if(shadow)contact.position.set(shadow.x+(x-start[0])*24,shadow.y,shadow.z+(z-start[1])*24)
   }
   try{
    await animate(path.length*(action==='Walk'?240:100),t=>{

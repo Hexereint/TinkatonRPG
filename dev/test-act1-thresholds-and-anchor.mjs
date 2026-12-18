@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {crossingCells} from '../assets/environment/act1/shared/route-threshold.mjs';
 import {excavation} from '../assets/environment/act1/shared/excavation.mjs';
-import {anchorCoverage,anchorPull,pattern,schedule,approachStep} from '../assets/environment/act1/shared/boss-turns.mjs';
+import {anchorCoverage,anchorPull,pattern,schedule,approachStep,dhelmiseCanAct} from '../assets/environment/act1/shared/boss-turns.mjs';
 
 const field=t=>t[0]>=-12&&t[0]<=12&&t[1]>=-6&&t[1]<=6;
 test('three-wide crossing includes both shoulders, not adjacent cliff tiles',()=>{
@@ -40,10 +40,15 @@ test('Anchor Shot: original tips are damaging, visible tethers pull, and cover i
 });
 test('Anchor Shot still schedules Brutal Swing, and footprint path takes single cardinal steps',()=>{
  const clock={};
- assert.equal(schedule(clock,'Dhelmise',0,c).name,'Anchor Shot')
- assert.equal(schedule(clock,'Dhelmise',1,c).name,'Brutal Swing')
- assert.equal(schedule(clock,'Dhelmise',2,c).name,'Iron Head')
- assert.equal(schedule(clock,'Dhelmise',3,c).name,'Power Whip')
+ assert.equal(dhelmiseCanAct(0),false)
+ assert.equal(dhelmiseCanAct(1),false)
+ assert.equal(schedule(clock,'Dhelmise',0,c),null)
+ assert.equal(schedule(clock,'Dhelmise',1,c),null)
+ assert.deepEqual(clock,{})
+ assert.equal(schedule(clock,'Dhelmise',2,c).name,'Anchor Shot')
+ assert.equal(schedule(clock,'Dhelmise',3,c).name,'Brutal Swing')
+ assert.equal(schedule(clock,'Dhelmise',4,c).name,'Iron Head')
+ assert.equal(schedule(clock,'Dhelmise',5,c).name,'Power Whip')
  const step=approachStep([0,0],([a,b])=>Math.max(Math.abs(5-a),Math.abs(2-b)),([a,b])=>a>=0&&a<8&&b>=0&&b<8);
  assert.equal(Math.abs(step[0])+Math.abs(step[1]),1)
 });

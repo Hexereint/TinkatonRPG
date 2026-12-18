@@ -3,7 +3,7 @@ import {resolveSheet} from './local-sheet.mjs'
 
 
 async function atlas(loader,name){
- const root='assets/'+name+'/sprite/'
+ const root='assets/'+(globalThis.AegislashLook?.directory(name)??name)+'/sprite/'
  const xml=new DOMParser().parseFromString(await (await fetch(root+'AnimData.xml')).text(),'application/xml')
  const clips={}
  await Promise.all(['Idle','Walk','Attack','Hurt'].map(async action=>{

@@ -973,3 +973,6 @@ main .splitBag .partyGhost>.partyTile,#journey .splitBag .partyGhost>.partyTile{
 .splitBag .supplyGhost{width:3.35cqw;height:3.35cqw;padding:.2cqw;background:#261c36;border:1px solid #d1a26a;display:grid;place-items:center}
 main .splitBag .supplyGhost>img,#journey .splitBag .supplyGhost>img{width:100%;height:100%;margin:0;object-fit:contain;image-rendering:pixelated;box-shadow:none;border:0}
 
+
+.book .chapters{position:static;inset:auto;padding:0;align-self:start}.book .chapters button{font-size:2.15cqw;line-height:1.12;border-bottom:1px solid #544763;text-shadow:none}.book .chapters button.active{color:#ffd17d;background:#33283c!important}.book .chapters button.active::before{content:none}
+.book .journal-page{position:static;inset:auto;display:block;width:auto;max-width:100%;min-width:0;background:none}.journal-page{scrollbar-width:thin;scrollbar-color:#b88a5d #252037;padding-right:.9cqw}.journal-page h2{margin-bottom:.75cqw}.journal-entry{padding:.9cqw 0;border-bottom:1px solid #544763}.journal-entry:last-child{border-bottom:0}.journal-entry h3{margin:0 0 .35cqw;font:inherit;color:#ffd17d}.journal-entry p{margin:0;padding:0;border:0}

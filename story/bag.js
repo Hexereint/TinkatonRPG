@@ -11,7 +11,7 @@ function showBag(host,team,content,actions,open,leave){
    const training=n==='Tinkaton'&&!Adventure.mounted&&s.kit
    const fruit=berrySlots(n,training,!battle()&&!Trip.busy)
    const item=s.act?.equipment?.[n]||(training?.held?gear[training.held]:s.act?.flags?.stone||s.act?.flags?.heldItems||training?'None':'Locked')
-   const src=n==='Tinkaton'?'story/Tinkatonface.png':u.blade?'assets/Aegislash/Blade/portrait/Normal.png':expression(n,'')
+   const src=n==='Tinkaton'?'story/Tinkatonface.png':n==='Aegislash'?AegislashLook.portrait(AegislashLook.key(u)):expression(n,'')
    const gauge=(label,v,max,c)=>'<div class="bagMeter" style="--fill:'+c+';--amount:'+Math.min(100,100*v/max)+'%">'+label+'<span>'+v+' / '+max+'</span></div>'
    card.className='partyTile'
    card.innerHTML='<img src="'+src+'" alt=""><div><b>'+inventoryEscape(n)+'</b>　Lv. '+s.level+(i?'':'<em>LEADER</em>')+'<button type="button" class="partyToggle" aria-expanded="false" aria-label="Details for '+inventoryEscape(n)+'"></button>'+gauge('HP',u.hp,u.max,'#c4506a')+gauge('MP',u.mp,u.capacity,'#3985bb')+'</div><div class="loadout"><span><b>Berry Pouch</b> '+fruit+'</span><span><b>Held Item</b> '+inventoryEscape(item)+'</span></div>'

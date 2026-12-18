@@ -68,7 +68,7 @@ const ocean={
  }
  `
 }
-export async function setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict}){
+export async function setupWillowbank({scene,box,prop,path,tree,forms,state,willowDistrict,coverage}){
  let seed=5118
  const r=()=>((seed=seed*16807%2147483647)/2147483647)
  const n=(a,b)=>a+(b-a)*r()
@@ -77,7 +77,7 @@ export async function setupWillowbank({scene,box,prop,path,tree,forms,state,will
  const reed=[0x596c43,0x75825a,0x8e9161,0x505f43,0x858377]
  const rock=[0x626f6a,0x758078,0x8c896f,0x69665d]
  const flowing=state==='flowing'
- const water=new Reflector(new T.PlaneGeometry(1960,1430),{textureWidth:648,textureHeight:384,clipBias:.003,multisample:0,color:0x536c69,shader:ocean})
+ const water=new Reflector(new T.PlaneGeometry(coverage?.width??2560,coverage?.depth??2016),{textureWidth:648,textureHeight:384,clipBias:.003,multisample:0,color:0x536c69,shader:ocean})
  water.rotation.x=-Math.PI/2;water.position.y=-4.4;water.material.uniforms.flow.value=flowing?1:0
  water.name='Willowbank planar river reflection';scene.add(water)
  // An actual timber walkway with gaps and piles, not a flat board textured water.

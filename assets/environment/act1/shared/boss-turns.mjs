@@ -108,7 +108,9 @@ export function anchorPull(lanes,units,canEnter,canCross){
  }
  return moves
 }
+export const dhelmiseCanAct=t=>t>=2
 export function schedule(clock,kind,t,ctx){
+ if(kind==='Dhelmise'&&!dhelmiseCanAct(t))return null
  if(clock.turn===t)return clock.warning
  clock.turn=t
  const last=clock.warning,table=moves[kind],used=clock.used??={}

@@ -202,6 +202,44 @@ function sampleCoreArt(u,t){
  }
  return null
 }
+// Same alpha-cel and sole anchor as WebGL, for the Canvas fallback.
+const fallbackShadows=new WeakMap()
+function castCanvasShadow({im,f,row,w,h,x,y,scale,sun,owner}){
+ let bank=fallbackShadows.get(im)
+ if(!bank){bank=new Map();fallbackShadows.set(im,bank)}
+ const key=[f,row,w,h].join(':')
+ if(!bank.has(key)){
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+  const c=canvas.getContext('2d',{willReadFrequently:true})
+  c.drawImage(im,f*w,row*h,w,h,0,0,w,h)
+  const data=c.getImageData(0,0,w,h).data
+  let bottom=-1,centre=0,count=0
+  for(let j=h-1;j>=0&&bottom<0;j--)for(let i=0;i<w;i++){
+   if(data[(j*w+i)*4+3]<96)continue
+   bottom=j;centre+=i+.5;count++
+  }
+  c.globalCompositeOperation='source-in';c.fillStyle='#120d22';c.fillRect(0,0,w,h)
+  bank.set(key,bottom<0?null:{canvas,sole:centre/count,heel:bottom+.86})
+ }
+ const cel=bank.get(key)
+ if(!cel)return
+ const fx=x+(cel.sole-w/2)*scale,fy=y-2+(cel.heel-h/2)*scale
+ const outdoor=outdoors[s.map]
+ const dark=!outdoor&&!s.room
+ const lightX=s.room?576:dark?coords(p,0).x:outdoor.width*.22
+ const lightY=s.room?169:dark?coords(p,0).y-23:-150
+ const dx=fx-lightX,dy=fy-lightY,d=Math.max(40,Math.hypot(dx,dy))
+ const awayX=dx/d*.74,awayY=dy/d*.48
+ let reach=1
+ for(let k=1;k<=5;k++)if(!floor(Math.floor((fx+awayX*10*k)/64),tileRow(fy+awayY*10*k))){reach=k/5;break}
+ g.save();g.translate(fx,fy)
+ // Source pixels above the support point travel away from this source.
+ g.transform(1,0,-awayX*reach,-awayY*reach,0,0)
+ g.globalAlpha=outdoor?.31+sun*.31:dark&&owner?.39:.55
+ g.imageSmoothingEnabled=false
+ g.drawImage(cel.canvas,-cel.sole*scale,-cel.heel*scale,w*scale,h*scale)
+ g.restore()
+}
 function actor(u, t, delta, collect = false) {
   let a = u.a || 'Idle',
     dt = (t - u.start) * 0.06
@@ -246,40 +284,8 @@ function actor(u, t, delta, collect = false) {
       w * scale,
       h * scale,
     )
-  // Trace the projected silhouette away from the key light until it hits terrain.
   const sun = outdoors[s.map] ? sunlightAt(x, y) : 0
-  let side = s.map === 4 ? -1 : 1
-  let length = 1
-  for (let step = 1; step <= 5; step++) {
-    if (
-      !floor(Math.floor((x - side * step * 10) / 64), tileRow(y + step * 6))
-    ) {
-      length = step / 5
-      break
-    }
-  }
-  g.save()
-  g.translate(x, y + 14)
-  g.transform(1, 0, side * 0.76 * length, -0.52 * length, 0, 0)
-  g.globalAlpha = outdoors[s.map] ? 0.23 + 0.34 * sun : 0.43
-  if (!im.shade) {
-    const mask = document.createElement('canvas')
-    mask.width = im.width
-    mask.height = im.height
-    const b = mask.getContext('2d')
-    b.drawImage(im, 0, 0)
-    b.globalCompositeOperation = 'source-in'
-    b.fillStyle = '#100b20'
-    b.fillRect(0, 0, mask.width, mask.height)
-    im.shade = mask
-  }
-  g.translate(0, -14)
-  blit(im.shade)
-  g.restore()
-  g.fillStyle = '#110e257d'
-  g.beginPath()
-  g.ellipse(x, y + 12, 19, 6, 0, 0, 7)
-  g.fill()
+  castCanvasShadow({im,f,row,w,h,x,y,scale:outdoors[s.map]?2:scale,sun,owner:u===p})
   g.save()
   g.translate(x, y - 2)
   g.imageSmoothingEnabled = false

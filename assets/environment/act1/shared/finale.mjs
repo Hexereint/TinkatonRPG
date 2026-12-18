@@ -1,6 +1,8 @@
 import * as T from '../../../../village/three.module.min.js'
 import {hammerGlow} from '../../../../village/hammer-glow.mjs'
 import {lightMap} from '../../../../village/act-light.mjs'
+import {environmentSpriteShadows} from './sprite-shadows.mjs'
+import {stageInterception} from './interception.mjs'
 import {renderer,reviewFrame} from '../../../../village/scene.js'
 const clamp=x=>Math.max(0,Math.min(1,x))
 const mix=(a,b,k)=>a+(b-a)*clamp(k)
@@ -43,10 +45,10 @@ function grounded(pose){
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.NearestFilter
  return t
 }
-export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,render,squares,distance}){
- let frame=0,token=0
- const stop=()=>{token++;cancelAnimationFrame(frame)}
- async function run(kind,models,done){
+export function makeFinale({scene,camera,player,walk,water,boss,actors,render,squares,distance}){
+ let frame=0,token=0,cleanup=null
+ const stop=()=>{token++;cancelAnimationFrame(frame);const clear=cleanup;cleanup=null;clear?.()}
+ async function run(kind,models,done,sound){
   stop()
   const own=token
   squares.clear()
@@ -58,6 +60,17 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
     if(draw(time)!==false)frame=requestAnimationFrame(tick)
    }
    tick(last)
+  }
+  if(kind==='interception'){
+   const stage=await stageInterception({scene,camera,guard:actors.get('Aegislash'),reviewFrame,sound,
+    alive:()=>own===token,onCleanup:fn=>cleanup=fn,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches})
+   if(own!==token)return
+   if(!stage){done();return}
+   animate(t=>{
+    if(t>=stage.duration){stop();render();done();return false}
+    try{stage.draw(t)}catch(error){console.error('Last Watch cutscene',error);stop();render();done();return false}
+   })
+   return
   }
   if(kind==='river'){
    const atlas=await new T.TextureLoader().loadAsync('assets/Dhelmise/sprite/Walk-Anim.png')
@@ -90,9 +103,7 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
     const focus=new T.Vector3(-165*k,0,-45)
     camera.position.setFromSphericalCoords(distance,Math.PI/2-1.26,0).add(focus)
     camera.lookAt(focus)
-    for(const {contact,actor} of scene.userData.daylight.extras||[]){
-     contact.position.set(actor.position.x,.49,actor.position.z);contact.visible=actor.visible&&!sink
-    }
+    boss.userData.noCastShadow=sink>0
     scene.userData.hammerGlow?.update(player)
     reviewFrame(scene,camera,distance)
     document.body.dataset.cut=flow?'flowing':sink?'sink':k?'retreat':cel===0?'collapsed':'recover'
@@ -138,13 +149,18 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
   const crew=[['Floatzel',actors.get('Floatzel'),-50,-22],['Tinkaton',player,43,3],...Object.entries(models).map(([n,o],i)=>[n,o,i?9:-21,i?17:-11])]
   const cam=camera.clone()
   const riders=crew.map(([name,obj,x,z])=>{
-   const rider=obj.clone();rider.visible=true;boat.add(rider)
-   const shade=shadow.clone();shade.visible=true;boat.add(shade)
-   return {rider,shade,x,z,name}
+   const rider=obj.clone();rider.material=obj.material.clone();rider.visible=true;boat.add(rider)
+   return {rider,x,z,name}
   })
   const wake=Array.from({length:85},(_,i)=>slab(river,0,0,0,4+i%10,.6,1.3,i%3?0x87c9bf:0xe0f6da))
   river.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.castShadow=o!==surface;o.receiveShadow=true}})
   rig.subject=riders[1].rider;rig.protected=riders.map(a=>a.rider)
+  const ferryCasters=riders.map(c=>c.rider)
+  const ferryCast=environmentSpriteShadows(river,renderer,sun,null,{
+   surface:'ferry deck',surfaceY:13.12,localDepth:false,
+   clipRect:out=>out.set(boat.position.x-73,-35,boat.position.x+73,35)
+  })
+  river.userData.castSpriteFrame=view=>ferryCast.step(view,riders[1].rider,ferryCasters,[],rig.quality,performance.now())
   let started=false
   document.body.dataset.crew=JSON.stringify(crew.map(a=>a[0]))
   animate(t=>{
@@ -152,10 +168,10 @@ export function makeFinale({scene,camera,player,shadow,walk,water,boss,actors,re
    boat.position.x=progress*33%1190
    const focus=new T.Vector3(boat.position.x,0,-24)
    cam.position.setFromSphericalCoords(480,Math.PI/2-.79,0).add(focus);cam.lookAt(focus)
-   riders.forEach(({rider,shade,x,z,name},i)=>{
+   riders.forEach(({rider,x,z,name},i)=>{
     const k=i?clamp((t-.25*(i-1))/2):1
     const u=mix(-93-(i-1)*25,x,k),v=mix(0,z,k)
-    rider.position.set(u,14,v);shade.position.set(u,13.4,v)
+    rider.position.set(u,14,v)
     if(name==='Tinkaton'){
      rider.quaternion.copy(cam.quaternion)
      rider.position.add(new T.Vector3(0,6,0).applyQuaternion(cam.quaternion))
