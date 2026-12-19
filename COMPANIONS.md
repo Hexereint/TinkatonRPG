@@ -28,15 +28,15 @@ Damaging skills switch to Blade before impact. Basic attacks and the two party d
 |---|---:|---:|---|---|
 | Ice Shard | Basic | 0 | First enemy within 2, ×1 | Shoot, shard |
 | Icy Wind | Recruit | 3 | Range 3, 2×2, ×0.9, push one legal tile | Charge, Shoot, curling gusts |
-| Ice Beam | Recruit | 5 | Four piercing tiles, ×1.3, 20% Freeze | Charge, Shoot, blue beam |
+| Ice Beam | Recruit | 7 | Four piercing tiles, ×2.4, 30% Freeze | Charge, Shoot, blue beam |
 | Hex | 18 | 4 | Visible enemy within 3, ×1.1 then +50% against a statused target | Twirl, Shoot, violet rings |
-| Frost Breath | 26 | 5 | Range 4, 2×3, ×1.15, 20% Freeze | Charge, Strike, ice spray |
+| Frost Breath | 26 | 7 | Range 4, 2×3, ×1.9, 30% Freeze | Charge, Strike, ice spray |
 | Ice Screen | 36 | 7 | Three open front cells for two phases. Blocks movement and straight projectiles on both sides | Twirl, cyan blocks |
 | Blizzard | 40 | 14 | Range 5, 4×4, ×0.95 per tick | Charge, Twirl, Shoot, snow over highlighted tiles |
 
 Tile range uses the greater of horizontal and vertical distance. The selected tile is the upper-left central cell for even dimensions. Blizzard spans −1 through +2 on each axis. Invalid cells are clipped consistently in preview and damage. The storm hits once on cast and again after the next committed player action before enemy resolution. It tracks enemies occupying the original cells. Each enemy gets one movement delay per storm. Its attacks continue on schedule. Tab, aim and cancel do not tick the storm.
 
-Cursed Body rolls once per enemy per damaging cast, excluding Ice Shard. A 45% success prevents new skill selection for five turns. It never extends an active Disable. Existing telegraphs, Crosscut's committed continuation and wave rows resolve. Ordinary Strike and movement remain legal. Freeze rolls independently per eligible enemy for one phase. Bosses and posted guards resist Freeze and forced pushes. Large body cells deduplicate to a single damage recipient. The Frost Breath cost, Ice Beam freeze rate and damage factors are playtest settings.
+Cursed Body rolls once per enemy per damaging cast, excluding Ice Shard. A 45% success prevents new skill selection for five turns. It never extends an active Disable. Existing telegraphs, Crosscut's committed continuation and wave rows resolve. Ordinary Strike and movement remain legal. Freeze rolls independently per eligible enemy for one phase. Bosses and posted guards resist Freeze and forced pushes. Large body cells deduplicate to a single damage recipient. The listed costs, Freeze rates and damage factors are playtest settings.
 
 ## Animation ownership
 

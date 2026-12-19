@@ -797,6 +797,7 @@ const Adventure = (() => {
   }
   draw()
  }
+ const freezeChanceByMove={'Ice Beam':.30,'Frost Breath':.30}
  const books={
  Aegislash:[
  ['Steel Slash',0,0,1,'Steel','Adjacent strike','Attack'],
@@ -809,15 +810,16 @@ const Adventure = (() => {
  Froslass:[
  ['Ice Shard',0,0,1,'Ice','First enemy in 2 tiles','Shoot'],
  ['Icy Wind',0,3,1.6,'Ice','2×2 within 3 • push 1','Charge','Shoot'],
- ['Ice Beam',0,5,2.4,'Ice','Pierce 4 • 20% freeze','Charge','Shoot'],
+ ['Ice Beam',0,7,2.4,'Ice','Pierce 4','Charge','Shoot'],
  ['Hex',18,4,2.1,'Ghost','Range 3 • +50% vs status','Twirl','Shoot'],
- ['Frost Breath',26,5,1.9,'Ice','2×3 within 4 • 20% freeze','Charge','Strike'],
+ ['Frost Breath',26,7,1.9,'Ice','2×3 within 4','Charge','Strike'],
  ['Ice Screen',36,7,0,'Ice','Wall ahead • 3 tiles for 2 turns','Twirl'],
  ['Blizzard',40,14,1.35,'Ice','4×4 within 5 • two ticks • delay movement','Charge','Twirl','Shoot']]}
  const spells={}
  for(const [who,list] of Object.entries(books))list.forEach(([name,level,mp,power,type,desc,...clips],i)=>{
   const id=(who==='Aegislash'?10:20)+i
-  spells[id]={id,who,name,level,mp,power,type,desc,clips}
+  const freezeChance=who==='Froslass'?(freezeChanceByMove[name]??0):0
+  spells[id]={id,who,name,level,mp,power,type,desc:freezeChance?desc+' • '+Math.round(freezeChance*100)+'% freeze':desc,clips,freezeChance}
  })
  const known=name=>Object.values(spells).filter(m=>m.who===name&&m.id%10&&s.level>=m.level)
  function slots(name){
@@ -905,7 +907,8 @@ const Adventure = (() => {
  function statusRoll(e,id,roll=Math.random){
   if(id<=20||!e.hp)return
   if(!disabled(e)&&roll()<.45){e.silencedUntil=turn+5;burst(31,[e.at]);Music.cue('cast','Disable')}
-  if([22,24].includes(id)&&!e.boss&&!e.post&&roll()<.2){
+  const freezeChance=spells[id]?.freezeChance
+  if(freezeChance&&!e.boss&&!e.post&&roll()<freezeChance){
    items.freeze(e);burst(32,[e.at]);Music.cue('cast','Freeze')
   }
  }
