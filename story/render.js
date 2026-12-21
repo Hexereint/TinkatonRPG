@@ -753,79 +753,35 @@ function townDepth(q, foreground) {
 
 const rooms = image('rooms.webp')
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-function morning(t) {
-  const layer = $('#morning')
-  if (!layer || still.matches) return
-  const b = layer.getContext('2d')
-  b.clearRect(0, 0, 1152, 648)
-  b.save()
-  b.scale(1152 / 680, 648 / 383)
-  b.globalCompositeOperation = 'screen'
-  const sun = b.createRadialGradient(378, 151, 2, 378, 151, 102)
-  sun.addColorStop(0, '#ffefb9ba')
-  sun.addColorStop(1, '#ffc97a00')
-  b.fillStyle = sun
-  b.globalAlpha = 0.53 + 0.23 * Math.sin(t / 1740)
-  b.fillRect(270, 45, 220, 212)
-  for (let i = 0; i < 7; i++) {
-    const dx = (i - 3) * 22 + 12 * Math.sin(t / 3900 + i)
-    const beam = b.createLinearGradient(378, 151, 378 + dx, 251)
-    beam.addColorStop(0, '#ffe6a260')
-    beam.addColorStop(1, '#ffefb000')
-    b.fillStyle = beam
-    b.beginPath()
-    b.moveTo(377, 150)
-    b.lineTo(368 + dx, 259)
-    b.lineTo(390 + dx, 259)
-    b.fill()
+const forgeHeat = [246,213,195,186,182,182,184,186,189,192,193,194,195,194,192,189,185,181,176,170,164,158,153,147,141,135,129,122,116,110,103,97,91,85,79,73,68,62,57,52,47,43,38,34,30,27,23,20,17,15,12,10,8,6,4,3,2,1,1,0]
+const forgePages = [0,1,2].map(i => image('title-forge/embers-'+i+'.webp'))
+const forgeState = new WeakMap()
+function nightForge(t) {
+  const layer = $('#titleForge')
+  if (!layer) return
+  let state = forgeState.get(layer)
+  if (!state) {
+    state = {start:null,cycle:-1,frame:-2}
+    forgeState.set(layer,state)
   }
-  // Moving reflections stay inside the river banks.
-  for (let i = 0; i < 56; i++) {
-    const y = 277 + i * 0.88
-    const x =
-      349 + Math.sin(i * 23.2) * (6 + i * 0.42) + Math.sin(t / 900 + i) * 2
-    b.globalAlpha = Math.max(0, Math.sin(t / 440 + i * 1.43)) * 0.8
-    b.fillStyle = '#fff6be'
-    b.fillRect(x, y, 1 + (i % 6), 0.8)
+  if (!forgePages.every(im => im.naturalWidth)) return
+  state.start ??= t
+  const elapsed = t-state.start, cycle = Math.floor(elapsed/4900), phase = elapsed%4900
+  const hit = 1200, after = phase-hit
+  if (after>=0 && after<115 && state.cycle!==cycle && !document.hidden) {
+    state.cycle = cycle
+    Music.cue('title-anvil')
   }
-  for (const [x, y] of [
-    [169, 208],
-    [230, 203],
-    [265, 219],
-  ]) {
-    for (let i = 0; i < 10; i++) {
-      const k = (t / 5600 + i / 10) % 1
-      b.globalAlpha = 0.19 * Math.sin(k * Math.PI)
-      b.fillStyle = '#ebecf4'
-      b.beginPath()
-      b.arc(
-        x + 14 * k + 2 * Math.sin(i + t / 820),
-        y - 31 * k,
-        1 + 5 * k,
-        0,
-        Math.PI * 2,
-      )
-      b.fill()
-    }
-  }
-  for (let i = 0; i < 41; i++) {
-    const k = (t / (9200 + i * 144) + i * 0.23) % 1
-    b.globalAlpha = 0.84 * Math.sin(k * Math.PI)
-    b.fillStyle = i % 3 ? '#fff6bf' : '#ffb4cd'
-    b.fillRect(
-      Math.floor(258 + ((i * 113) % 410) - 50 * k + 7 * Math.sin(i + t / 1700)),
-      Math.floor(388 - (100 + (i % 7) * 15) * k),
-      (i % 3) + 1,
-      1 + (i % 2),
-    )
-  }
-  // Light travels across the small gemstone beside the title.
-  b.translate(316, 60)
-  b.globalAlpha = Math.max(0, Math.cos(t / 780)) ** 14
-  b.fillStyle = '#fff'
-  b.fillRect(-8, 0, 17, 1)
-  b.fillRect(0, -8, 1, 17)
-  b.restore()
+  const frame = !still.matches && !settings.reducedMotion && after>=0 && after<3000
+    ? Math.floor(after/50) : -1
+  if (frame===state.frame) return
+  state.frame=frame
+  const b=layer.getContext('2d')
+  b.clearRect(0,0,320,180)
+  overlay.style.setProperty('--forge-glow', ((forgeHeat[frame]??0)*100/255).toFixed(1)+'%')
+  if(frame<0)return
+  const page = Math.floor(frame/20), cell = frame%20
+  b.drawImage(forgePages[page], (cell%5)*320, Math.floor(cell/5)*180, 320,180, 0,0,320,180)
 }
 function interior(t) {
   if (!rooms.naturalWidth) return
@@ -872,7 +828,7 @@ const castColors = {
 }
 function draw(t) {
   requestAnimationFrame(draw)
-  if (mode === 'title') return morning(t)
+  if (mode === 'title') return nightForge(t)
   if (mode==='act') {walkingFrame(t);Adventure.tick(t);return}
   if (!mode || (typeof Adventure!=='undefined'&&Adventure.mounted)) return
   if (!s || !maps[s.map]?.naturalWidth) return

@@ -5,7 +5,7 @@ const Music=(()=>{
  const cache=new Map(),voices=new Set(),seen=new Map()
  const skill=['Hammer','Rock Smash','Brutal Swing']
  function locationKey(){
-  if(!s||mode==='title')return 'title'
+  if(!s||mode==='title')return ''
   if(mode==='forge'||bench)return 'forge'
   const id=s.act?.area,flags=s.act?.flags||{}
   if(scene&&id)return scene
@@ -29,6 +29,11 @@ const Music=(()=>{
   if(key===wanted)return
   const ticket=++generation
   wanted=key
+  if(!key){
+   // Invalidate pending score loads and cut any gameplay track on return.
+   if(live){live.src.stop();live=null}
+   return
+  }
   try{
    // Chromium can retain an extra Vorbis packet after the authored final beat.
    scoreInfo??=fetch('score/tracks.json').then(r=>r.json()).catch(()=>({}))
@@ -116,12 +121,29 @@ const Music=(()=>{
  const sounds=new Map()
  function cue(kind,name=kind,pass=1){
   if(!ctx||!settings.sound||document.hidden||blurred||ctx.state==='closed')return
+  if(kind==='title-anvil'&&(mode!=='title'||ctx.state!=='running'))return
   const key=kind+'|'+name+'|'+pass,t=ctx.currentTime
   const doubled=t-(seen.get(key)??-1)<.036
   if((doubled&&kind!=='hit')||voices.size>=22)return
   seen.set(key,t)
   const warn=kind==='warn'
   let b=sounds.get(key)
+  if(!b&&kind==='title-anvil'){
+   // A brief contact click with independently decaying, inharmonic steel modes.
+   const rate=ctx.sampleRate
+   const modes=[[1026,.40,13],[1763,.35,7.6],[2684,.18,15],[3965,.10,22],[5873,.08,40]]
+   b=ctx.createBuffer(1,Math.ceil(.76*rate),rate)
+   const data=b.getChannelData(0)
+   let noise=319
+   for(let i=0;i<data.length;i++){
+    const t=i/rate
+    noise=(Math.imul(noise,1664525)+1013904223)>>>0
+    let contact=(noise/2147483648-1)*.085*Math.exp(-t*300)
+    for(const [hz,amp,damp] of modes)contact+=Math.sin(2*Math.PI*hz*t)*amp*Math.exp(-damp*t)
+    data[i]=contact*Math.min(1,t*900)*Math.min(1,(.76-t)*35)
+   }
+   sounds.set(key,b)
+  }
   if(!b){
    let [a,z,len,harm,ratio]=patches[name]||patches.use
    const pitch=Math.pow(2,(pass-1)/7)
@@ -153,10 +175,11 @@ const Music=(()=>{
   if(damage&&crit)cue('critical')
   if(damage&&dead)cue('ko')
  }
- document.addEventListener('click',e=>{if(e.target.closest('button'))cue('ui')},true)
+ document.addEventListener('click',e=>{if(s&&mode!=='title'&&e.target.closest('button'))cue('ui')},true)
  window.addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
   unlock()
+  if(!s||mode==='title')return
   if(e.key==='Escape')cue('back')
   else if(['i','e','f','Tab','Enter'].includes(e.key))cue('ui')
  },true)

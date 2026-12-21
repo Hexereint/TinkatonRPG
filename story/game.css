@@ -95,41 +95,70 @@ p {
   overflow: auto;
   text-align: center;
 }
+body:has(#overlay.title) { background: #000; }
 #overlay.title {
-  background: url(title.webp) center/cover;
+  --forge-glow: 0%;
+  background: #000;
   display: block;
 }
-nav {
+#titleForge {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.forge-title {
   position: absolute;
-  left: 3%;
-  bottom: 9%;
-  padding-left: 2cqw;
+  left: 5.94%;
+  top: 12.5%;
+  width: 37%;
+  pointer-events: none;
 }
-nav button {
-  background: none !important;
-  border: none;
-  box-shadow: none;
-  text-shadow:
-    0.18cqw 0.22cqw #18112b,
-    0 0 0.6cqw #11081b;
-  font-size: 3.84cqw;
-  margin: 0;
-  display: block;
-  padding: 0.15cqw 1cqw;
+.forge-title span {
+  font: 500 1.88cqw/1 sans-serif;
+  letter-spacing: .23em;
+  color: color-mix(in srgb, #b3a9a6, #ffd7a0 var(--forge-glow));
+}
+.forge-title h1 {
+  font: 9cqw/.76 Jersey10, monospace;
+  margin: 1.5cqw 0 0;
+  color: color-mix(in srgb, #d3d0d4, #fff0c4 var(--forge-glow));
+  text-shadow: .26cqw .28cqw color-mix(in srgb, #16121e, #6d2d19 var(--forge-glow));
+}
+#overlay.title nav {
+  position: absolute;
+  top: 46.95%;
+  left: 5.94%;
+  width: 29.45%;
+  padding-top: 3.1cqw;
+  border-top: 1px solid color-mix(in srgb, #50474e, #ecaa6b var(--forge-glow));
+}
+#overlay.title nav button {
   position: relative;
+  display: block;
+  width: 95%;
+  height: 4.35cqw;
+  min-height: 19px;
+  margin: 0 0 .45cqw;
+  padding: 0 1cqw 0 3.65cqw;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  font: 3.65cqw/1 Jersey10, monospace;
+  text-align: left;
+  color: color-mix(in srgb, #ada8b6, #ecc198 var(--forge-glow));
 }
-nav button.active {
-  color: #ffd06e;
-  text-shadow:
-    0 0 1cqw #eb7d31,
-    0.15cqw 0.18cqw #3c1722;
+#overlay.title nav button:is(.active,:focus-visible) {
+  color: color-mix(in srgb, #cfc4cb, #fff0be var(--forge-glow));
+  background: color-mix(in srgb, #201b27, #5d3626 var(--forge-glow));
+  border-color: color-mix(in srgb, #6c5962, #e39961 var(--forge-glow));
 }
-nav button.active:before {
-  content: '◆';
+#overlay.title nav button:is(.active,:focus-visible)::before {
+  content: '›';
   position: absolute;
-  left: -1.7cqw;
-  font-size: 3.07cqw;
-  top: 0.48cqw;
+  left: 1cqw;
+}
+#overlay.title nav button:focus-visible {
+  outline: 1px solid #ad9a9c;
+  outline-offset: 1px;
 }
 #overlay.story {
   background: none;
@@ -507,19 +536,6 @@ kbd {
   .transmission:before,
   .transmission:after {
     animation: none;
-  }
-}
-#morning {
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  nav button.active:before {
-    animation: pointerStep 1.1s steps(3) infinite alternate;
-  }
-  @keyframes pointerStep {
-    to {
-      transform: translateX(0.45cqw);
-    }
   }
 }
 #hud.inside .skills {
