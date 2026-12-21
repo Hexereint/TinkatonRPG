@@ -1406,12 +1406,25 @@ function levelUp(announce = true) {
 }
 const labels = (b) =>
   stats[b.stat] + ' +' + fragmentValue(b) + (b.stat > 3 ? '%' : '')
-const valid = (x, y) => x >= 0 && x < 5 && y >= 0 && y < 5 && (y < 2 || x === 2)
+const valid = (x, y) => x >= 0 && x < 5 && y >= 0 && y < 5 && (y < (craftLevel()>=2?3:2) || x === 2)
 const owner = (x, y) =>
   s.bag.findIndex(
     (b) =>
       b.at && b.cells.some(([a, c]) => b.at.x + a === x && b.at.y + c === y),
   )
+// The first upgrade marks an existing socket at the join of head and grip.
+// Resolve the covering fragment live, including non-origin cells of larger pieces.
+// Repair is story-driven, independent of the number of fitted fragments.
+window.hammerFile=action=>'story/forge/'+(s?.act?.hammerLevel>=2?'reforge':s?.finish?'mended':'cracked')+action+'.png'
+const craftLevel=()=>s.act?.hammerLevel??1
+const goldSocket=(x,y)=>craftLevel()>=2&&x===2&&y===1
+const goldStat=()=>goldSocket(2,1)?s.bag[owner(2,1)]?.stat:undefined
+const hammerCrit=()=>150+bonus(4)+(goldStat()===5?25:0)
+function goldHint(){
+  if(craftLevel()<2)return ''
+  const effect=goldStat()===3?'+1 MP on a normal hit':goldStat()===5?'+25% critical damage':'Fit MP or Crit Chance here'
+  return '<small style="color:#ffdf85">Gold cell • '+effect+'</small>'
+}
 function fits(b, x, y) {
   return b.cells.every(
     ([a, c]) =>
@@ -1448,7 +1461,7 @@ function forge() {
       }
       let i = owner(x, y),
         b = s.bag[i]
-      board += `<button data-index="${i}" data-x="${x}" data-y="${y}" class="${b ? 'stone' : ''}" style="--c:${colors[b?.stat]}" aria-label="${b ? labels(b) : 'Place here'}" onclick="${b ? 'lift(' + i + ')' : 'place(' + x + ',' + y + ')'}"></button>`
+      board += `<button data-index="${i}" data-x="${x}" data-y="${y}" class="${b ? 'stone' : ''}" style="--c:${colors[b?.stat]}${goldSocket(x,y)?';border-color:#ffcf42;outline:0.23cqw solid #ffdd67;outline-offset:-.55cqw;background-color:#97641f':''}" aria-label="${goldSocket(x,y)?'Gold cell • ':''}${b ? labels(b) : 'Place here'}" onclick="${b ? 'lift(' + i + ')' : 'place(' + x + ',' + y + ')'}"></button>`
     }
   const pages=Math.max(1,Math.ceil(s.bag.filter(b=>!b.at).length/6))
   hammerPage=Math.max(0,Math.min(hammerPage,pages-1))
@@ -1460,8 +1473,8 @@ function forge() {
   screen(
     'forge',
     panel(
-      'Hammercraft',
-      `<div class="work"><div><p>Hammer • 13 slots</p><div class="board">${board}</div></div><div>Fragments <button ${!hammerPage?'disabled':''} onclick="hammerPage--;forge()">‹ Prev</button> ${hammerPage+1} / ${pages} <button ${hammerPage+1>=pages?'disabled':''} onclick="hammerPage++;forge()">Next ›</button><div class="bag">${bag || '<p>No fragments on hand</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${150 + bonus(4)}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
+      'Hammercraft • Lv. '+craftLevel(),
+      `<div class="work"><div><p>Hammer • ${craftLevel()>=2?17:13} slots</p><div class="board">${board}</div>${goldHint()}</div><div>Fragments <button ${!hammerPage?'disabled':''} onclick="hammerPage--;forge()">‹ Prev</button> ${hammerPage+1} / ${pages} <button ${hammerPage+1>=pages?'disabled':''} onclick="hammerPage++;forge()">Next ›</button><div class="bag">${bag || '<p>No fragments on hand</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${hammerCrit()}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
         btn('Done', 'resume()'),
     ),
   )
@@ -1598,6 +1611,7 @@ function talk(u = nearby()) {
   }
   if (u.n === 'Torkoal' && s.doctor && !s.finish) {
     s.finish = true
+    for(const a in cast.Tinkaton)void frames["Tinkaton"+a]
     return say(
       [
         [
@@ -1852,11 +1866,12 @@ function strike(m, sweep=false) {
     let total=0,anyCrit=false
     for(const power of sweep?[0]:[...(main?Array(m===37?2:1).fill(meta?.power??1):[]),...(extra?[.8]:[])]){
       const crit = !sweep&&Math.random() * 100 < 5 + bonus(5) + (m===36?15:0)
-      const hit = sweep?e.h:Math.round(s.atk * power * (crit ? (150 + bonus(4)) / 100 : 1))
+      const hit = sweep?e.h:Math.round(s.atk * power * (crit ? hammerCrit() / 100 : 1))
       e.h -= hit
       total+=hit;anyCrit||=crit
       if(e.h<=0)break
     }
+    if(total&&!sweep&&!m&&goldStat()===3)s.mp=Math.min(s.maxMP,s.mp+1)
     if(total&&!sweep)CombatFX.emit("contact",e,[e])
     connected=true;Music.impact(total,e.h<=0,anyCrit)
     e.active = true

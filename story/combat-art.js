@@ -8,7 +8,7 @@ window.combatArt=(()=>{
   const info=index[resolved]
   if(!Array.isArray(info))return
   const [w,h,ticks,story]=info
-  const url=story?'story/'+name+resolved+'.png':'assets/'+(window.AegislashLook?.directory(name)??name)+'/sprite/'+resolved+'-Anim.png'
+  const url=name==='Tinkaton'&&story&&window.hammerFile?hammerFile(resolved):story?'story/'+name+resolved+'.png':'assets/'+(window.AegislashLook?.directory(name)??name)+'/sprite/'+resolved+'-Anim.png'
   return {w,h,ticks,url,key,resolved}
  }
  function request(name,key){

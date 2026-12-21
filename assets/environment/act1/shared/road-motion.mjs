@@ -10,7 +10,7 @@ async function atlas(loader,name){
   const {w,h,action:key}=resolveSheet(xml,action)
   const anim=[...xml.querySelectorAll('Anim')].find(a=>a.querySelector('Name').textContent.trim()===key)
   const ticks=[...anim.querySelectorAll('Duration')].map(d=>Number(d.textContent))
-  const map=await loader.loadAsync(name==='Tinkaton'?'story/Tinkaton'+key+'.png':root+key+'-Anim.png')
+  const map=await loader.loadAsync(name==='Tinkaton'?parent.hammerFile(key):root+key+'-Anim.png')
   const rows=map.image.height/h
   if(map.image.width!==ticks.length*w||![1,8].includes(rows))throw Error(name+' '+key+' atlas mismatch')
   map.magFilter=map.minFilter=T.NearestFilter
@@ -22,7 +22,7 @@ async function atlas(loader,name){
 }
 
 // Logical tiles change immediately. Only the displayed pose travels between them.
-export async function roadMotion(loader,player,foes,render,core){
+export async function roadMotion(loader,player,foes,render,core,walk){
  const facing=v=>core.spriteRow(core.facing(...v))
  const tracks=new Map()
  const members=new Set([player,...core.allies.map(([a])=>a)])
@@ -163,5 +163,15 @@ export async function roadMotion(loader,player,foes,render,core){
    render()
   }
  }
- return {companions:core.allies.map(([a])=>a),form,exchange,sync,play,face,tick,finishStep}
+ async function reforge(){
+  const t=tracks.get(player), clips=await atlas(loader,'Tinkaton')
+  const old=t.clips
+  t.clips=t.shield=clips
+  walk.image=clips.Walk.map.image
+  walk.needsUpdate=true
+  advance()
+  render()
+  for(const c of Object.values(old))c.map.dispose()
+ }
+ return {reforge,companions:core.allies.map(([a])=>a),form,exchange,sync,play,face,tick,finishStep}
 }
