@@ -4,6 +4,7 @@ const grove={Tsareena:1,Lombre:2,Tropius:6,Combee:5,Appletun:7,Sewaddle:6,Ludico
 export async function resident(actor,name,town,loader){
  const idle=actor.material.map,base=actor.userData.authoredFeet
  const dir=(town==='mill'?pier:grove)[name]
+ const lockSole=town==='mill'&&name==='Drednaw'
  if(dir===undefined)return
  const url='assets/'+name+'/sprite/'
  const xml=new DOMParser().parseFromString(await (await fetch(url+'AnimData.xml')).text(),'application/xml')
@@ -20,12 +21,16 @@ export async function resident(actor,name,town,loader){
   const canvas=document.createElement('canvas');canvas.width=tex.image.width;canvas.height=tex.image.height
   const ctx=canvas.getContext('2d');ctx.drawImage(tex.image,0,0)
   const alpha=ctx.getImageData(0,0,canvas.width,canvas.height).data
-  const feet=Array.from({length:8},(_,r)=>{
-   for(let y=h-1;y>=0;y--)for(let x=0;x<canvas.width;x++)
+  const sole=(r,left,right)=>{
+   for(let y=h-1;y>=0;y--)for(let x=left;x<right;x++)
     if(alpha[4*((y+r*h)*canvas.width+x)+3]>96)return y+1
    return h/2
-  })
-  clips[key]={tex,w,h,durations,feet,total:durations.reduce((a,b)=>a+b,0)}
+  }
+  const feet=Array.from({length:8},(_,r)=>sole(r,0,canvas.width))
+  // Drednaw's south idle extends seven pixels below the old authored foot.
+  // Use each cel's sole so breathing, turning and walking cannot clip the deck.
+  const celFeet=lockSole?feet.map((_,r)=>durations.map((_,f)=>sole(r,f*w,(f+1)*w))):null
+  clips[key]={tex,w,h,durations,feet,celFeet,total:durations.reduce((a,b)=>a+b,0)}
  }))
  if(!clips.Idle)return
  const scale=actor.scale.y/clips.Idle.h,ref=clips.Idle.feet[name==='Barboach'?2:0]
@@ -39,7 +44,7 @@ export async function resident(actor,name,town,loader){
   c.tex.offset.set(f*c.tex.repeat.x,(7-row)/8)
   actor.material.map=c.tex
   actor.scale.set(c.w*scale,c.h*scale,1)
-  const foot=base+c.feet[row]-ref
+  const foot=c.celFeet?.[row][f]??(base+c.feet[row]-ref)
   // Keep the pivot at the authored foot. Moving the pivot shifts the image
   // vertically in camera space and can put half a northbound sprite underground.
   actor.center.set(.5,1-foot/c.h)

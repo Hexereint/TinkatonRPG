@@ -687,22 +687,29 @@ const Adventure = (() => {
    ['Tier 2   /   Tier 3','Plate Fragments','New tiers of Fragments for the forge.','#89e4ee'],
    ['Hatterene','Future recruit','A quiet place to heal at the ferry landing.','#f8aee5'],
    ['Oricorio','Future recruit','At the river market, a dancer answers the signal bell.','#ffcf73'],
-   ['Hellfire Foundry','Hammer look   1 / 5','Hot seams flare with every strike.','#ff8956'],
-   ['Slime Mold','Hammer look   2 / 5','A wobble, a flick and a splash.','#bafe82'],
-   ['Mossbound Boulder','Hammer look   3 / 5','River stone, living moss and a knotted branch.','#add989'],
-   ['Seraph’s Bell','Hammer look   4 / 5','White wings scatter sparks on the downswing.','#ffe599'],
-   ['Mawile Maw','Hammer look   5 / 5','Watch the jaws when the hammer rests.','#ffbc87']
+   ['Hellfire Foundry','Hammer Transmog   1 / 5','Hot seams flare with every strike.','#ff8956'],
+   ['Slime Mold','Hammer Transmog   2 / 5','A wobble, a flick and a splash.','#bafe82'],
+   ['Mossbound Boulder','Hammer Transmog   3 / 5','River stone, living moss and a knotted branch.','#add989'],
+   ['Seraph’s Bell','Hammer Transmog   4 / 5','White wings scatter sparks on the downswing.','#ffe599'],
+   ['Mawile Maw','Hammer Transmog   5 / 5','Watch the jaws when the hammer rests.','#ffbc87']
   ]
   let index=0
   function show(){
    const [name,type,copy,color]=cards[index]
-   const last=index===cards.length-1
+   const last=index===cards.length-1,skin=index>=4
+   const swing=['fire','slime','moss-swing','bell','maw'][index-4]
+   const art=label=>`<canvas width="154" height="106" aria-label="${name} ${label}"></canvas>`
+   const animationPair=`<div class="transmog-pair"><figure>${art('idle animation')}<figcaption>Idle</figcaption></figure><figure>${art('attack animation')}<figcaption>Attack</figcaption></figure></div>`
    views.innerHTML=`<div class="mask preview" style="--accent:${color}" role="dialog" aria-label="Chapter 2 preview">
    <style>
    #journey .preview{display:grid;grid-template-rows:auto 1fr auto;box-sizing:border-box;padding:3cqw 6cqw;background:radial-gradient(ellipse at 32% 47%,#353359,#14152f 58%,#090e1e);font:2.55cqw/1 Jersey10,monospace}
    .preview header,.preview footer{display:flex;justify-content:space-between;align-items:center;color:#ffe0a1}
    .preview header{border-bottom:2px solid #96724f;padding-bottom:1.2cqw;letter-spacing:.13cqw}
    .preview article{display:grid;grid-template-columns:50% 1fr;align-items:center;gap:3cqw}
+   .preview article.with-transmog{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:2.25cqw}
+   .preview .transmog-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25cqw}
+   .preview .transmog-pair figure{margin:0;min-width:0;background:#252440;border:1px solid #4e4769}
+   .preview .transmog-pair figcaption{text-align:center;color:#e8daf3;border-top:1px solid #4e4769;padding:.65cqw}
    #journey .preview canvas{display:block;position:static;width:100%;height:auto;image-rendering:pixelated;background:transparent}
    .preview h2{font:5.1cqw/.91 Jersey10;margin:1.2cqw 0;color:white;text-shadow:0 .3cqw #090a17}
    .preview strong{color:var(--accent)!important}
@@ -712,15 +719,16 @@ const Adventure = (() => {
    .preview button:disabled{opacity:.35}
    </style>
    <header><span>CHAPTER 2　◆　THE RIVERLANDS</span><span>FUTURE UPDATE　0${index+1} / 09</span></header>
-   <article><canvas width="154" height="106" aria-label="${name} illustration"></canvas><div aria-live="polite"><strong>${type}</strong><h2>${name}</h2><p>${copy}</p></div></article>
+   <article class="${skin?'with-transmog':''}">${skin?animationPair:art('illustration')}<div aria-live="polite"><strong>${type}</strong><h2>${name}</h2><p>${copy}</p></div></article>
    <footer><button data-prev ${index?'':'disabled'}>‹ Back</button><button data-close>Close</button><button data-next>${last?'Finish':'Next ›'}</button></footer></div>`
-   const el=views.querySelector('.preview'),canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d')
+   const el=views.querySelector('.preview'),panes=[...el.querySelectorAll('canvas')].map(c=>c.getContext('2d'))
+   const ctx=panes.at(-1),idle=skin?panes[0]:null
    const prev=el.querySelector('[data-prev]'),next=el.querySelector('[data-next]')
    prev.onclick=()=>{if(index){index--;show()}}
    next.onclick=()=>{if(last)titleCard();else{index++;show()}}
    el.querySelector('[data-close]').onclick=()=>titleCard()
    next.focus({preventScroll:true})
-   ctx.imageSmoothingEnabled=false
+   for(const pane of panes)pane.imageSmoothingEnabled=false
    const still=matchMedia('(prefers-reduced-motion: reduce)').matches||settings.reducedMotion
    const images={}
    for(const key of [['court'],[],['healer'],['oricorio-preview'],['fire'],['slime'],['moss-swing'],['bell'],['maw','lick']][index]){
@@ -728,6 +736,48 @@ const Adventure = (() => {
     im.src=key==='healer'?'assets/Hatterene/portrait/Normal.png':'story/forge/'+key+'.png'
    }
    const start=performance.now()
+   let idleBody,idleFloor
+   function idleLoop(t){
+    idle.clearRect(0,0,154,106)
+    idle.fillStyle='#252440';idle.fillRect(0,0,154,106)
+    const im=images[swing]
+    if(!im?.naturalWidth)return
+    if(!idleBody){
+     // Separate the idle cel's sprite from its painted floor so the feet and
+     // stage stay put while the upper silhouette breathes.
+     const layer=()=>Object.assign(document.createElement('canvas'),{width:154,height:106})
+     idleBody=layer();idleFloor=layer()
+     const body=idleBody.getContext('2d',{willReadFrequently:true}),floor=idleFloor.getContext('2d')
+     body.drawImage(im,0,0,154,106,0,0,154,106)
+     const bodyPixels=body.getImageData(0,0,154,106),floorPixels=floor.createImageData(154,106)
+     const p=bodyPixels.data
+     for(let i=77*154*4;i<p.length;i+=4){
+      if((p[i]===45&&p[i+1]===40&&p[i+2]===70)||(p[i]===81&&p[i+1]===71&&p[i+2]===102)){
+       floorPixels.data.set(p.subarray(i,i+4),i);p[i+3]=0
+      }
+     }
+     body.putImageData(bodyPixels,0,0);floor.putImageData(floorPixels,0,0)
+    }
+    idle.drawImage(idleFloor,0,0)
+    const phase=t%6200
+    if(index===8&&phase>=4100&&phase<4820&&images.lick?.naturalWidth){
+     const f=Math.floor((phase-4100)/80)
+     idle.drawImage(images.lick,76*f,0,76,65,39,27,76,65)
+     return
+    }
+    const breath=still?0:Math.round(Math.sin(t/290)*(index===5?3:1.5))
+    idle.drawImage(idleBody,0,0,154,82,0,-breath,154,82+breath)
+    if(still||index===6||index===8)return
+    // Light from hot seams, drifting slime bubbles, or a bell glint.
+    const drift=t%1200/1200
+    idle.globalAlpha=Math.sin(Math.PI*drift)*.85
+    idle.fillStyle=color
+    const x=Math.round(index===4?55+drift*4:index===5?57-drift*4:64)
+    const y=Math.round((index===7?43:52)-drift*12)
+    idle.fillRect(x,y,2,2)
+    if(index===7)idle.fillRect(x-1,y+1,4,1)
+    idle.globalAlpha=1
+   }
    function draw(){
     if(!el.isConnected)return
     const t=still?0:performance.now()-start
@@ -759,15 +809,12 @@ const Adventure = (() => {
      box(128,55,2,5,'#e3a557');box(122,61,14,12,'#9e603f');box(124,60,10,12,color)
      box(120,72,18,2,color);box(127,74,4,3,'#e3a557')
     }
-    if(index>=4){
-     const phase=t%9000
-     if(index===8&&phase>=6850&&phase<7570)sprite('lick',9,Math.floor((phase-6850)/80),1,8)
-     else{
-      const f=phase%3000
-      const cel=still?6:f<350||f>=1480||phase>=6000?0:
-       f<830?1+Math.floor((f-350)/96):f<1000?6:7+Math.min(5,Math.floor((f-1000)/80))
-      sprite(['fire','slime','moss-swing','bell','maw'][index-4],14,cel)
-     }
+    if(skin){
+     idleLoop(t)
+     const f=t%2700
+     const cel=still?6:f<350||f>=1480?0:
+      f<830?1+Math.floor((f-350)/96):f<1000?6:7+Math.min(5,Math.floor((f-1000)/80))
+     sprite(swing,14,cel)
     }
     if(!still||Object.values(images).some(im=>!im.complete))setTimeout(draw,45)
    }
