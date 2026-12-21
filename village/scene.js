@@ -2048,7 +2048,7 @@ function renderGame(
     spray(t)
   }
   up.set(0, 1, 0).applyQuaternion(camera.quaternion)
-  actors.forEach(({ x, y, w, h, im, f, row, hurt, hostile }, i) => {
+  actors.forEach(({ x, y, w, h, im, f, row, hurt, hostile, opacity=1, tilt=0, sink=0 }, i) => {
     const { o, textures,flat,lit } = (slots[i] ??= spriteSlot())
     const villageResident=(inTown||room)&&i>0&&!hostile
     o.castShadow = false
@@ -2071,12 +2071,15 @@ function renderGame(
     map.offset.set(f * map.repeat.x, 1 - (row + 1) * map.repeat.y)
     o.material.map = map
     o.material.color.setScalar(hurt ? 2.2 : 1)
+    o.material.opacity=opacity;o.material.transparent=opacity<1;o.material.alphaTest=Math.max(.0001,.45*opacity)
+    o.userData.noCastShadow=opacity<.45
     const k = inTown ? 0.87 : room ? 0.8 : 0.96
     o.scale.set(w * k, h * k, 1)
     // Screen-parallel quads, translated along camera up from their world-space feet.
     o.quaternion.copy(camera.quaternion)
+    if(tilt)o.rotateZ(-tilt)
     o.position.copy(worldPoint(x, y))
-    o.position.addScaledVector(up, 9 * k)
+    o.position.addScaledVector(up, 9 * k - sink)
     // Keep a sprite at a doorway clear of the wall behind its feet.
     const lift = 11 / camera.position.distanceTo(o.position)
     o.position.lerp(camera.position, lift)

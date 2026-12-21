@@ -4,7 +4,7 @@ from PIL import Image
 import json
 root=Path(__file__).resolve().parents[1]
 cast=json.loads((root/'story/cast.js').read_text().split('=',1)[1].strip().strip(';'))
-names=set(cast)|set('Bisharp Pawniard Swampert Dhelmise Froslass Aegislash Skwovet Poliwhirl Mudkip Marshtomp Nuzleaf Beedrill Ariados Durant Aron Carbink Poliwag Lairon Whiscash'.split())
+names=set(cast)|set('Bisharp Pawniard Swampert Dhelmise Froslass Aegislash Skwovet Poliwhirl Mudkip Marshtomp Nuzleaf Beedrill Ariados Durant Aron Carbink Poliwag Lairon Whiscash Barboach Skrelp'.split())
 spec={}
 for n in sorted(names):
  p=root/'assets'/n/'sprite'

@@ -39,5 +39,11 @@ window.combatArt=(()=>{
  }
  const durations={Charge:225,Strike:300,Hurt:175,Faint:520,Pose:670,RearUp:315,Shoot:325,LeapForth:265,Attack:310}
  const duration=k=>durations[k]||300
- return {request,moves,sheet,frame,duration}
+ // Missing Faint sheets still get a defeat pose, not a sudden disappearance.
+ function faintPose(ms,authored=false){
+  const cap=n=>Math.max(0,Math.min(1,n))
+  const fall=cap((ms-145)/460),fade=cap((ms-570)/1430)
+  return {turn:authored?0:fall*fall*.95,sink:authored?0:fall*fall*6,opacity:1-fade,done:ms>=2000}
+ }
+ return {request,moves,sheet,frame,duration,faintPose}
 })()
