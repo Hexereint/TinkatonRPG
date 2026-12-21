@@ -16,6 +16,7 @@ const Adventure = (() => {
  #journey img{width:7cqw;height:7cqw;float:left;margin-right:1.5cqw;image-rendering:pixelated}
  #journey strong{color:#ffd17d}#journey .test{right:1%;top:19%;color:#ffbd93;font-size:1.45cqw}
  #journey .mask{position:absolute;inset:0;background:#07062464;pointer-events:auto}
+ #journey .card.ferryView{background:linear-gradient(180deg,#0b10204a,#0b1020bb);text-shadow:0 2px 6px #050815}
  #journey .card{text-align:center;background:#0b1020;inset:0;display:grid;place-content:center;font:4cqw Jersey10}
  #journey pre{font:1.15cqw/1 monospace;white-space:pre-wrap}
  `
@@ -100,7 +101,7 @@ const Adventure = (() => {
   b.onclick=()=>item.run()
   container.append(b)
  }
- let speakingResident,speakingNPC,shopControls
+ let speakingResident,speakingNPC,shopControls,ferryView=false
  function pauseResidents(paused){
   if(!field)return
   for(const actor of world.actors.values()){
@@ -161,8 +162,9 @@ const Adventure = (() => {
   box.querySelector('button')?.focus({preventScroll:true})
  }
  function film(kind,done){
-  const orchard=kind==='orchardDisperse'||kind==='sewaddleApproach'
-  if(kind!=='interception'&&!orchard)Music.scene=kind
+  const willow=kind==='willowVisit'||kind==='willowReturn'
+  const orchard=willow||kind==='orchardDisperse'||kind==='sewaddleApproach'
+  if(kind!=='interception'&&!orchard)Music.scene=kind==='ferryLoop'?'ferry':kind
   cancelAnimationFrame(drawing);drawing=0
   const current=field
   hud.hidden=true;g.clearRect(0,0,1152,648);stopWalking();modal='film';field?.setConversation?.(false)
@@ -173,25 +175,33 @@ const Adventure = (() => {
    if(complete||field!==current)return
    complete=true
    advanceScene=null
+   if(kind==='ferry'||kind==='ferryLoop')ferryView=true
    done()
   }
   if(orchard){
    let walk
    advanceScene=()=>{if(walk)walk.skip();else finish()}
-   try{walk=current.playOrchardStage?.(kind,party.map(u=>u.at),finish);if(!walk)finish()}
+   try{walk=willow?current.playWillowVisit?.(kind==='willowReturn',party.map(u=>u.at),finish):current.playOrchardStage?.(kind,party.map(u=>u.at),finish);if(!walk)finish()}
    catch(err){console.error('Orangrove scene',err);current.stopOrchardStage?.();finish()}
    return
   }
-  advanceScene=()=>{current.finale.stop();if(kind==='interception')paint();finish()}
+  advanceScene=()=>{
+   current.finale.stop()
+   if(kind==='interception')paint()
+   if(kind==='ferry')current.finale.run('ferryLoop',partyModels,finish).catch(finish)
+   else finish()
+  }
   current.finale.run(kind,partyModels,finish,(cue)=>Music.cue(cue)).catch(err=>{console.error(err);current.finale.stop();finish()})
  }
  let advanceScene
- function speak(lines,done=close){
+ function speak(lines,done=close,onPage){
   const pages=lines.flatMap(line=>typeof line==='string'?actLines[line]:[line]).filter(page=>page&&(page[2]!=='companion'||act().friends.includes(page[0])))
   warmDialogueFaces(pages)
   function nextPage(){
    if(!pages.length){advanceScene=null;return done()}
-   const [name,text,,mood]=pages.shift()
+   const page=pages.shift()
+   const [name,text,,mood]=page
+   onPage?.(page)
    advanceScene=()=>{pages.length=0;nextPage()}
    menu(name||'',[choice('Continue',nextPage)],null,'speech',text,name,mood)
   }
@@ -330,7 +340,7 @@ const Adventure = (() => {
  async function load(){
   sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
-  hover=null;aim=null;message='';field?.finale.stop();field?.stopOrchardStage?.()
+  hover=null;aim=null;message='';ferryView=false;field?.finale.stop();field?.stopOrchardStage?.()
   speakingResident=null;speakingNPC=null;shopControls=null
   cancelAnimationFrame(drawing);drawing=0
   pendingTrail=false
@@ -562,14 +572,20 @@ const Adventure = (() => {
   }else if(id==='hill'&&flags().pool&&!flags().iceAsked)recruit('Froslass',['hills','repair'])
   else if(id==='ruin'&&flags().court&&!flags().guardAsked)recruit('Aegislash',['mend','duty'])
   else if(id==='mill'&&flags().gate&&!flags().paid){
-   speak(['dock'],()=>{
+   film('willowVisit',()=>speak(actLines.dock.filter((_,i)=>i!==6),()=>film('willowReturn',()=>{
     once('paid',()=>s.coins+=200)
     checkpointAct()
     giveStone(true)
-   })
+   })))
   }else if(id==='mill'&&flags().paid&&!flags().stone)giveStone(false)
-  else if(id==='mill'&&flags().sailed)titleCard()
-  else if(bosses[id])speak([{pool:'mud',court:'steel',gate:'anchor'}[id]])
+  else if(id==='mill'&&flags().sailed){
+   if(field?.finale)film('ferryLoop',()=>titleCard())
+   else titleCard()
+  }
+  else if(id==='gate'&&!flags().dhelmiseAwake)stageDhelmise('awakening',actLines.anchor,()=>{
+   flags().dhelmiseAwake=true;checkpointAct();paint()
+  })
+  else if(bosses[id]&&id!=='gate')speak([{pool:'mud',court:'steel'}[id]])
   else{
    if(id==='dig'&&excavationOpened())once('breachCharted',()=>{
     toast('North passage cleared • Willowbank exit charted')
@@ -606,26 +622,48 @@ const Adventure = (() => {
   }
   speak(intro,()=>menu(name+' • Party restored',[choice('Travel together',()=>answer(true)),choice('Maybe later',()=>answer(false))],null,'recruit'))
  }
+ function stageDhelmise(kind,lines,done){
+  const current=field
+  stopWalking();cancelAnimationFrame(drawing);drawing=0
+  hud.hidden=true;g.clearRect(0,0,1152,648);modal='film';views.replaceChildren();refreshTest()
+  let shown=false,finished=false
+  const finish=()=>{
+   if(finished||current!==field)return
+   finished=true;advanceScene=null;current?.finale.stop()
+   close();done()
+  }
+  const show=cue=>{
+   if(shown||finished||current!==field)return
+   shown=true
+   speak(lines,finish,page=>cue?.(lines.indexOf(page)))
+  }
+  advanceScene=()=>{current.finale.stop();show()}
+  current.finale.run(kind,partyModels,show,k=>Music.cue(k)).catch(err=>{
+   console.warn('Dhelmise cinematic unavailable',err);current.finale.stop();show()
+  })
+ }
  function riverEnd(){
   paint()
-  film('river',()=>speak([['','Received three Plate Fragments and one Water Gem.'],...actLines.current.filter(([n])=>n)],()=>{
+  stageDhelmise('river',actLines.current,()=>speak([['','Received three Plate Fragments and one Water Gem.']],()=>{
    act().area='mill';act().at=null;act().from='gate';save()
    travelTo('mill','gate')
   }))
  }
+ const reforgeReminder=['Floatzel','Before we leave, Drednaw wants a word. Swing by the workshop, then come back when your hammer is ready.']
  function departure(){
+  if(craftLevel()<2&&!flags().sailed){delete flags().boarding;checkpointAct();return speak([reforgeReminder])}
   flags().boarding=true
   checkpointAct()
-  film('ferry',()=>speak(actLines.sail.slice(4).filter(([n])=>n),()=>{
+  film('ferry',()=>speak(actLines.sail.slice(4).filter((page,i)=>page[0]||i>=10),()=>{
    flags().sailed=true;delete flags().boarding;checkpointAct();titleCard(true)
   }))
  }
  function titleCard(preview=false){
-  Music.scene='ending'
-  field?.finale.stop()
+  Music.scene=ferryView?'ferry':'ending'
+  if(!ferryView)field?.finale.stop()
   modal='card'
   ui.style.zIndex='52';hud.hidden=true;g.clearRect(0,0,1152,648)
-  views.innerHTML='<div class="mask card">ACT II<br>THE RIVERLANDS</div>'
+  views.innerHTML='<div class="mask card'+(ferryView?' ferryView':'')+'">ACT II<br>THE RIVERLANDS</div>'
   button(views.firstChild,choice('Return to title',home))
   button(views.firstChild,choice('Chapter 2 preview',trailer))
   views.querySelector('button').focus()
@@ -675,7 +713,7 @@ const Adventure = (() => {
    ctx.imageSmoothingEnabled=false
    const still=matchMedia('(prefers-reduced-motion: reduce)').matches||settings.reducedMotion
    const images={}
-   for(const key of [['court'],[],['healer'],['oricorio-preview'],['fire'],['slime'],['moss'],['bell'],['maw','lick']][index]){
+   for(const key of [['court'],[],['healer'],['oricorio-preview'],['fire'],['slime'],['moss-swing'],['bell'],['maw','lick']][index]){
     const im=images[key]=new Image()
     im.src=key==='healer'?'assets/Hatterene/portrait/Normal.png':'story/forge/'+key+'.png'
    }
@@ -711,14 +749,14 @@ const Adventure = (() => {
      box(128,55,2,5,'#e3a557');box(122,61,14,12,'#9e603f');box(124,60,10,12,color)
      box(120,72,18,2,color);box(127,74,4,3,'#e3a557')
     }
-    if(index===4||index===5)sprite(index===4?'fire':'slime',24,Math.floor(t/84)%24)
-    if(index===6)sprite('moss',1,0,1,Math.round(Math.sin(t/700)*2))
-    if(index===7||index===8){
+    if(index>=4){
      const phase=t%9000
      if(index===8&&phase>=6850&&phase<7570)sprite('lick',9,Math.floor((phase-6850)/80),1,8)
      else{
       const f=phase%3000
-      sprite(index===7?'bell':'maw',14,f<900&&phase<6000?1+Math.floor(f/75):0)
+      const cel=still?6:f<350||f>=1480||phase>=6000?0:
+       f<830?1+Math.floor((f-350)/96):f<1000?6:7+Math.min(5,Math.floor((f-1000)/80))
+      sprite(['fire','slime','moss-swing','bell','maw'][index-4],14,cel)
      }
     }
     if(!still||Object.values(images).some(im=>!im.complete))setTimeout(draw,45)
@@ -744,7 +782,7 @@ const Adventure = (() => {
     const intro=f.workshop?[line]:['workshop','tools']
     return speak([...intro,
      ['Drednaw','See where the grip meets the head? I can set a gold cell there without disturbing your Fragments.'],
-     ['Drednaw','Fit an MP or Crit Chance Fragment over it for an extra effect.'],
+     ['Drednaw','Fit any Fragment over it. The extra effect depends on the stat.'],
      ['','Hammercraft upgraded to Lv. 2 • 17 slots and a gold cell unlocked.']
     ],()=>{
      f.workshop=true
@@ -759,6 +797,7 @@ const Adventure = (() => {
    }
    if(name==='Drednaw')return speak([line,'repeatTools'],()=>remold('Drednaw'))
    if(name==='Floatzel'&&f.stone){
+    if(craftLevel()<2)return speak([line,reforgeReminder])
     return speak([line],()=>menu('Ferry to the Riverlands',[choice('Depart',()=>speak(actLines.sail.slice(0,4),departure))]))
    }
    if(name==='Indeedee'){healAll();checkpointAct();return speak([line,['','Party restored.']])}
@@ -1034,7 +1073,7 @@ const Adventure = (() => {
   for(const e of hits){
    const hex=m.id===23&&(disabled(e)||stalled(e)||items.ailing(e))?1.5:1
    let critical=false
-   const amount=gear.outgoing(u,e,Math.round(memberStats(u.name).atk*m.power*hex),{element:m.type,skill:m.id%10?m.id:0,actionId:m.id,superEffective:isStrong(m.type,e),criticalChance:.05,criticalRoll,onCritical:v=>critical=v})
+   const amount=gear.outgoing(u,e,Math.round(memberStats(u.name).atk*m.power*hex),{element:m.type,skill:m.id%10?m.id:0,actionId:m.id,superEffective:isStrong(m.type,e),criticalChance:u.name==='Tinkaton'?hammerChance()/100:.05,criticalMultiplier:u.name==='Tinkaton'?hammerCrit()/100:1.5,criticalRoll,onCritical:v=>critical=v})
    const hit=damageEnemy(e,amount,{critical})
    if(!hit)continue
    const cell=cells.find(c=>owned(e).some(p=>sameCell(p,c)))
@@ -1689,7 +1728,7 @@ const Adventure = (() => {
     for(let i=0;i<powers.length&&e.hp;i++){
      const base=Math.round(memberStats(u.name).atk*powers[i])
      let confirmed=false
-     const amount=gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll:rolls[i],criticalChance:(5+bonus(5)+(skill===36?15:0))/100,criticalMultiplier:hammerCrit()/100})??base
+     const amount=gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll:rolls[i],criticalChance:((u.name==='Tinkaton'?hammerChance():5)+(skill===36?15:0))/100,criticalMultiplier:(u.name==='Tinkaton'?hammerCrit():150)/100})??base
      damage+=damageEnemy(e,amount,{critical:confirmed})
     }
     dealt+=damage
@@ -1712,7 +1751,6 @@ const Adventure = (() => {
    if(plan?.walls.length){
     for(const at of plan.walls)hammerWalls.set(String(at),{at,kind:meta.shape,until:turn+(skill===9?3:4)-1})
    }
-   if(!skill&&dealt>0&&goldStat()===3)u.mp=Math.min(u.capacity,u.mp+1)
    const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
    if(aftermath){const prior=u.hp;u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0));if(prior>u.hp)Music.impact(true,!u.hp)}
    if(reactions.length&&!await present(reactions))return
@@ -2340,6 +2378,7 @@ const Adventure = (() => {
   if(['marsh','sluice','gate','ferry'].includes(id))f.workshop=f.arrival=true
   if(id==='ferry'){
    f.gate=f.paid=f.stone=true
+   act().hammerLevel=2
    s.coins+=200
    for(let i=0;i<3;i++)s.bag.push(fragment())
    id='mill'

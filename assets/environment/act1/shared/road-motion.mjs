@@ -173,5 +173,5 @@ export async function roadMotion(loader,player,foes,render,core,walk){
   render()
   for(const c of Object.values(old))c.map.dispose()
  }
- return {reforge,companions:core.allies.map(([a])=>a),form,exchange,sync,play,face,tick,finishStep}
+ return {reforge,clips:actor=>tracks.get(actor)?.clips,companions:core.allies.map(([a])=>a),form,exchange,sync,play,face,tick,finishStep}
 }

@@ -15,7 +15,7 @@ window.combatArt=(()=>{
   const c=sheet(name,key)
   if(!c)return null
   if(!cache.has(c.url)){
-   const im=c.url.startsWith('story/')&&frames[name+c.resolved]||new Image()
+   const im=c.url.startsWith('story/')&&!c.url.startsWith('story/forge/')&&frames[name+c.resolved]||new Image()
    if(!im.src)im.src=c.url
    const ready=im.decode().then(()=>im.naturalWidth===c.w*c.ticks.length&&[1,8].includes(im.naturalHeight/c.h)).catch(()=>false)
    const entry={im,ready}

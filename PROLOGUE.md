@@ -41,7 +41,7 @@ Five acts follow the prologue. Handcrafted routes connect towns, outdoor landmar
 - **Fragments** are shaped stat pieces. Drag them between the tray and the hammer. Drops vary in rotation and orientation. Show usable cells only. Any shape can roll any one stat, including the square.
 - **Plates** occupy the single elemental socket and modify skill typing. Keep collected Plates visible beside the hammer. Spooky Plate pieces are story items.
 - The starter has a 5×2 head and a centered 1×3 grip. Upgrade 1 activates the gold perk cell. Later upgrades expand capacity to 22, 28 and 32. The last hammer has an 8×3 head and 2×4 grip. Preserve fitted Fragments as the board grows.
-- The Fragment covering the gold cell determines the perk. Examples include +1 MP on a normal hit for MP and +25 percentage points of critical damage for Crit Chance.
+- The Fragment covering the gold cell determines the perk. DEF, HP, and ATK give +10% to their matching total (rounded up); MP gives +15 max MP; Crit Damage grants +10 percentage points Crit Chance; Crit Chance grants +25 percentage points Crit Damage.
 - Level-ups expand the learned move pool. Equip four moves for battle alongside the normal attack.
 
 | Stat in descending drop frequency | Suggested weight | T1 per cell | T3 five cells |
@@ -322,3 +322,9 @@ The carried sheet follows the story. Start with Cracked. Torkoal's repair sets f
 The approved sheet edits in story/forge use the supplied archived prototype masks and PMD SpriteCollab Tinkaton animations. See assets/Tinkaton/sprite/credits.txt for original credits (CC BY-NC 4.0). Modified colors, repair details and teaser layers use the supplied hammer studies. The light follows per-cel mask centroids independent of metal color. Use the same frame grid, silhouette, foot anchors and timings when replacing the sheets.
 
 After ferry departure, players can browse or skip the Riverlands preview and replay it from the ending card. Crystal Court, the previewed fragment tiers, recruits and five cosmetic looks are future announcements. No combat, inventory or equipment state is granted by previewing them.
+
+### Willowbank and travel presentation
+
+Space or a tap during the walking-party loading screen swings at the progress bar. Hits count without a cooldown or decay; cracks, shake, and the flame counter are cosmetic and do not change actual readiness. At 30 hits clear cracks appear, at 50 red and flame feedback starts. The bar never breaks.
+
+At the sluice, narration cues Dhelmise’s rise, chain drag, swing and recovery in engine. Back at Willowbank, Drednaw and Floatzel walk to the party and return to their stations. Floatzel waits for the Lv. 2 reforge before departing. All recruited characters walk aboard; the shot eases from the dock into a continuous open-water scene under the Act II ending. Future-region loads can start the same ferry scene with its open-water entry.
