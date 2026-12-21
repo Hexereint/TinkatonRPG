@@ -224,3 +224,5 @@ Combat effects • Sprite Fusion by Hugo Duprez, MIT License
 Copyright (c) 2026 Hugo Duprez
 Slash, Holy Light, Ice, Snow, Explosion and Shield. Adapted local animation atlases.
 See story/sacred/LICENSE.txt and story/sacred/SOURCES.md for the license and exact sources.
+
+Chapter 2 teaser: Oricorio Normal portrait by Emmuffin and Top_Kec, PMD SpriteCollab (CC BY-NC 4.0), https://github.com/PMDCollab/SpriteCollab/tree/ac7f5ebdcdf3d7fb687efb8def674dc529251249/portrait/0741.

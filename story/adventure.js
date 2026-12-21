@@ -608,7 +608,7 @@ const Adventure = (() => {
  }
  function riverEnd(){
   paint()
-  film('river',()=>speak([['','Received three Plate Fragments'],...actLines.current.filter(([n])=>n)],()=>{
+  film('river',()=>speak([['','Received three Plate Fragments and one Water Gem.'],...actLines.current.filter(([n])=>n)],()=>{
    act().area='mill';act().at=null;act().from='gate';save()
    travelTo('mill','gate')
   }))
@@ -617,17 +617,117 @@ const Adventure = (() => {
   flags().boarding=true
   checkpointAct()
   film('ferry',()=>speak(actLines.sail.slice(4).filter(([n])=>n),()=>{
-   flags().sailed=true;delete flags().boarding;checkpointAct();titleCard()
+   flags().sailed=true;delete flags().boarding;checkpointAct();titleCard(true)
   }))
  }
- function titleCard(){
+ function titleCard(preview=false){
   Music.scene='ending'
   field?.finale.stop()
   modal='card'
+  ui.style.zIndex='52';hud.hidden=true;g.clearRect(0,0,1152,648)
   views.innerHTML='<div class="mask card">ACT II<br>THE RIVERLANDS</div>'
   button(views.firstChild,choice('Return to title',home))
+  button(views.firstChild,choice('Chapter 2 preview',trailer))
+  views.querySelector('button').focus()
+  if(preview)trailer()
   refreshTest()
  }
+ function trailer(){
+  modal='preview'
+  const cards=[
+   ['Crystal Court','A new hammer','Rose facets catch the light beyond the river.','#ffc0df'],
+   ['Tier 2   /   Tier 3','Plate Fragments','New tiers of Fragments for the forge.','#89e4ee'],
+   ['Hatterene','Future recruit','A quiet place to heal at the ferry landing.','#f8aee5'],
+   ['Oricorio','Future recruit','At the river market, a dancer answers the signal bell.','#ffcf73'],
+   ['Hellfire Foundry','Hammer look   1 / 5','Hot seams flare with every strike.','#ff8956'],
+   ['Slime Mold','Hammer look   2 / 5','A wobble, a flick and a splash.','#bafe82'],
+   ['Mossbound Boulder','Hammer look   3 / 5','River stone, living moss and a knotted branch.','#add989'],
+   ['Seraph’s Bell','Hammer look   4 / 5','White wings scatter sparks on the downswing.','#ffe599'],
+   ['Mawile Maw','Hammer look   5 / 5','Watch the jaws when the hammer rests.','#ffbc87']
+  ]
+  let index=0
+  function show(){
+   const [name,type,copy,color]=cards[index]
+   const last=index===cards.length-1
+   views.innerHTML=`<div class="mask preview" style="--accent:${color}" role="dialog" aria-label="Chapter 2 preview">
+   <style>
+   #journey .preview{display:grid;grid-template-rows:auto 1fr auto;box-sizing:border-box;padding:3cqw 6cqw;background:radial-gradient(ellipse at 32% 47%,#353359,#14152f 58%,#090e1e);font:2.55cqw/1 Jersey10,monospace}
+   .preview header,.preview footer{display:flex;justify-content:space-between;align-items:center;color:#ffe0a1}
+   .preview header{border-bottom:2px solid #96724f;padding-bottom:1.2cqw;letter-spacing:.13cqw}
+   .preview article{display:grid;grid-template-columns:50% 1fr;align-items:center;gap:3cqw}
+   #journey .preview canvas{display:block;position:static;width:100%;height:auto;image-rendering:pixelated;background:transparent}
+   .preview h2{font:5.1cqw/.91 Jersey10;margin:1.2cqw 0;color:white;text-shadow:0 .3cqw #090a17}
+   .preview strong{color:var(--accent)!important}
+   .preview p{margin:1.5cqw 0 0;color:#ddd9ec;line-height:1.08}
+   #journey .preview button{min-height:5cqw;min-width:15cqw;background:#272542;border:2px solid #84749d;color:#fff0d1;touch-action:manipulation}
+   #journey .preview button:focus,#journey .preview button:hover{background:#513653;border-color:var(--accent)}
+   .preview button:disabled{opacity:.35}
+   </style>
+   <header><span>CHAPTER 2　◆　THE RIVERLANDS</span><span>FUTURE UPDATE　0${index+1} / 09</span></header>
+   <article><canvas width="154" height="106" aria-label="${name} illustration"></canvas><div aria-live="polite"><strong>${type}</strong><h2>${name}</h2><p>${copy}</p></div></article>
+   <footer><button data-prev ${index?'':'disabled'}>‹ Back</button><button data-close>Close</button><button data-next>${last?'Finish':'Next ›'}</button></footer></div>`
+   const el=views.querySelector('.preview'),canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d')
+   const prev=el.querySelector('[data-prev]'),next=el.querySelector('[data-next]')
+   prev.onclick=()=>{if(index){index--;show()}}
+   next.onclick=()=>{if(last)titleCard();else{index++;show()}}
+   el.querySelector('[data-close]').onclick=()=>titleCard()
+   next.focus({preventScroll:true})
+   ctx.imageSmoothingEnabled=false
+   const still=matchMedia('(prefers-reduced-motion: reduce)').matches||settings.reducedMotion
+   const images={}
+   for(const key of [['court'],[],['healer'],['oricorio-preview'],['fire'],['slime'],['moss'],['bell'],['maw','lick']][index]){
+    const im=images[key]=new Image()
+    im.src=key==='healer'?'assets/Hatterene/portrait/Normal.png':'story/forge/'+key+'.png'
+   }
+   const start=performance.now()
+   function draw(){
+    if(!el.isConnected)return
+    const t=still?0:performance.now()-start
+    function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+    function sprite(key,count=1,f=0,scale=1,y=0){
+     const im=images[key]
+     if(!im?.naturalWidth)return
+     const w=im.width/count,h=im.height
+     ctx.drawImage(im,w*f,0,w,h,Math.round(77-w*scale/2),Math.round(53-h*scale/2)+y,w*scale,h*scale)
+    }
+    ctx.clearRect(0,0,154,106)
+    box(0,0,154,106,'#252440')
+    for(let i=0;i<34;i++)box(6+i*31%143,7+i*17%90,1,1,i%3?'#484465':color)
+    if(index===0)sprite('court',1,0,2)
+    if(index===1){
+     for(let n=0;n<2;n++){
+      const x=28+59*n,y=32+Math.sin(t/550+n)*2
+      for(const [u,v] of (n?[[0,0],[1,0],[1,1],[2,1]]:[[0,1],[1,1],[1,0]])){
+       const a=x+u*14,b=y+v*14
+       box(a-1,b-1,15,15,'#100f22');box(a,b,13,13,n?'#a572db':'#398aaa');box(a+1,b+1,11,8,n?'#ffc5ff':color);box(a+2,b+2,6,2,'white')
+      }
+      for(let j=0;j<n+2;j++)box(x+9+j*5,69,3,7,'#ffce89')
+     }
+    }
+    if(index===2)sprite('healer',1,0,2)
+    if(index===3){
+     sprite('oricorio-preview',1,0,2,-3)
+     // Market-bell motif beside the dancer. The portrait is teaser art, not a fixed form choice.
+     box(128,55,2,5,'#e3a557');box(122,61,14,12,'#9e603f');box(124,60,10,12,color)
+     box(120,72,18,2,color);box(127,74,4,3,'#e3a557')
+    }
+    if(index===4||index===5)sprite(index===4?'fire':'slime',24,Math.floor(t/84)%24)
+    if(index===6)sprite('moss',1,0,1,Math.round(Math.sin(t/700)*2))
+    if(index===7||index===8){
+     const phase=t%9000
+     if(index===8&&phase>=6850&&phase<7570)sprite('lick',9,Math.floor((phase-6850)/80),1,8)
+     else{
+      const f=phase%3000
+      sprite(index===7?'bell':'maw',14,f<900&&phase<6000?1+Math.floor(f/75):0)
+     }
+    }
+    if(!still||Object.values(images).some(im=>!im.complete))setTimeout(draw,45)
+   }
+   draw()
+  }
+  show()
+ }
+
  function talkTo(name){
   speakingNPC=name
   const npc=world.actors.get(name)
@@ -640,6 +740,20 @@ const Adventure = (() => {
   const f=flags(),id=areaId()
   if(id==='mill'){
    const line=[name,actLines[f.gate?'after':'before'][name]]
+   if(name==='Drednaw'&&f.gate&&craftLevel()<2){
+    const intro=f.workshop?[line]:['workshop','tools']
+    return speak([...intro,
+     ['Drednaw','See where the grip meets the head? I can set a gold cell there without disturbing your Fragments.'],
+     ['Drednaw','Fit an MP or Crit Chance Fragment over it for an extra effect.'],
+     ['','Hammercraft upgraded to Lv. 2 • 17 slots and a gold cell unlocked.']
+    ],()=>{
+     f.workshop=true
+     act().hammerLevel=2
+     field?.motion?.reforge().catch(err=>console.warn('Hammer refresh on next travel',err))
+     checkpointAct()
+     remold('Drednaw')
+    })
+   }
    if(name==='Drednaw'&&!f.workshop){
     return speak(['workshop','tools'],()=>{flags().workshop=true;checkpointAct();remold('Drednaw')})
    }
@@ -1575,7 +1689,7 @@ const Adventure = (() => {
     for(let i=0;i<powers.length&&e.hp;i++){
      const base=Math.round(memberStats(u.name).atk*powers[i])
      let confirmed=false
-     const amount=gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll:rolls[i],criticalChance:(5+bonus(5)+(skill===36?15:0))/100,criticalMultiplier:(150+bonus(4))/100})??base
+     const amount=gear?.outgoing(u,e,base,{skill,actionId,onCritical:value=>{confirmed=value},element,superEffective:isStrong(element,e),criticalRoll:rolls[i],criticalChance:(5+bonus(5)+(skill===36?15:0))/100,criticalMultiplier:hammerCrit()/100})??base
      damage+=damageEnemy(e,amount,{critical:confirmed})
     }
     dealt+=damage
@@ -1598,6 +1712,7 @@ const Adventure = (() => {
    if(plan?.walls.length){
     for(const at of plan.walls)hammerWalls.set(String(at),{at,kind:meta.shape,until:turn+(skill===9?3:4)-1})
    }
+   if(!skill&&dealt>0&&goldStat()===3)u.mp=Math.min(u.capacity,u.mp+1)
    const aftermath=gear?.afterAction(u,dealt,{skill,actionId,connected:dealt>0,killed,turn})
    if(aftermath){const prior=u.hp;u.hp=Math.max(0,Math.min(u.max,u.hp+(aftermath.heal||0))-(aftermath.recoil||0));if(prior>u.hp)Music.impact(true,!u.hp)}
    if(reactions.length&&!await present(reactions))return
@@ -1751,7 +1866,7 @@ const Adventure = (() => {
     for(let i=0;i<3;i++)s.bag.push(fragment())
     message='Received three Plate Fragments'
     if(id==='gate'){
-     act().waterGem=(act().waterGem||0)+1
+     act().waterGem=Math.max(1,act().waterGem||0)
      message+=' and a Water Gem'
      logEvent('Dhelmise dropped a Water Gem')
      toast('Water Gem obtained')
@@ -2294,6 +2409,17 @@ const Adventure = (() => {
  const code=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','a','b']
  window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase()
+  if(modal==='preview'){
+   if(k==='tab')return
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(e.repeat)return
+   if(k==='escape')titleCard()
+   else if(k==='arrowleft')views.querySelector('[data-prev]').click()
+   else if(k==='arrowright')views.querySelector('[data-next]').click()
+   else if(['enter',' ','f'].includes(k))(views.contains(document.activeElement)?document.activeElement:views.querySelector('[data-next]')).click()
+   return
+  }
   if(modal==='shop'){sequence=0;e.stopImmediatePropagation();if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing)shopControls?.key(e);return}
   if(modal==='remold'){e.stopImmediatePropagation();Remolding.key(views.querySelector('.rem-screen'),e);return}
   const editable=e.target.isContentEditable||e.target.matches?.('input,textarea,select')

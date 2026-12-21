@@ -314,3 +314,11 @@ Diancie speaks through the pink crystal in the hammer. Her lines use a pink name
 **Tinkaton**  Oh.
 
 **Tinkaton**  Carbink! Get me a rope. A really long one.
+
+### Released repair sequence and future preview
+
+The carried sheet follows the story. Start with Cracked. Torkoal's repair sets finish and changes the metal to Mended. Drednaw's first completed workshop conversation after Dhelmise sets act.hammerLevel to 2. This restores the purple finish with a riveted silver band. The upgrade adds four sockets at zero-based (0,2), (1,2), (3,2), (4,2), giving 17 usable cells with the existing centerline and gold cell at (2,1). Later capacity milestones remain future work. Dhelmise's one Water Gem is a separate victory reward. Drednaw does not consume it.
+
+The approved sheet edits in story/forge use the supplied archived prototype masks and PMD SpriteCollab Tinkaton animations. See assets/Tinkaton/sprite/credits.txt for original credits (CC BY-NC 4.0). Modified colors, repair details and teaser layers use the supplied hammer studies. The light follows per-cel mask centroids independent of metal color. Use the same frame grid, silhouette, foot anchors and timings when replacing the sheets.
+
+After ferry departure, players can browse or skip the Riverlands preview and replay it from the ending card. Crystal Court, the previewed fragment tiers, recruits and five cosmetic looks are future announcements. No combat, inventory or equipment state is granted by previewing them.

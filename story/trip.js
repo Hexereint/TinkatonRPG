@@ -57,7 +57,7 @@ window.Trip=(()=>{
      for(const line of ['','sorry','welcome','what','ready','!'])batch.add(image(expression(n,line)))
     }else if(n==='Aegislash/Blade')batch.add(image('assets/Aegislash/Blade/portrait/Normal.png'))
     else if(cast[n]||n==='Diancie')batch.add(image('story/'+n+'face.png'))
-    for(const a of Object.keys(cast[n]||{}))batch.add(image('story/'+n+a+'.png',frames[n+a]))
+    for(const a of Object.keys(cast[n]||{}))batch.add(image(n==='Tinkaton'?hammerFile(a):'story/'+n+a+'.png',frames[n+a]))
    }
    for(const n of new Set(actors))for(const key of Object.keys(combatSheets[n]||{})){
     const clip=combatArt.request(n,key)

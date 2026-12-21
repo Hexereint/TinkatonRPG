@@ -21,6 +21,15 @@ const image = (file) => {
 }
 const maps=[],frames={}
 function localImage(bank,key,file){
+  if(bank===frames&&key.startsWith('Tinkaton')){
+    const looks=new Map()
+    Object.defineProperty(bank,key,{get(){
+      const path=hammerFile(key.slice(8))
+      if(!looks.has(path))looks.set(path,image(path.slice(6)))
+      return looks.get(path)
+    }})
+    return
+  }
   let cached
   Object.defineProperty(bank,key,{get:()=>cached??=image(file)})
 }

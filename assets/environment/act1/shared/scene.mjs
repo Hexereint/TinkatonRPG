@@ -96,7 +96,7 @@ scene.fog=new T.FogExp2(scene.background,.00047)
 const camera=new T.PerspectiveCamera(29,16/9,5,2100)
 const focus=new T.Vector3()
 const loader=new T.TextureLoader()
-const [walk,road,under,back]=await Promise.all(['TinkatonWalk.png',...(cold?['Frostwood315.png','Frostwood497.png','Frostwood0.png']:['Orchard315.png','Orchard497.png','Orchard0.png'])].map(url=>loader.loadAsync(url === 'TinkatonWalk.png' ? 'story/'+url : asset(url).href)))
+const [walk,road,under,back]=await Promise.all(['TinkatonWalk.png',...(cold?['Frostwood315.png','Frostwood497.png','Frostwood0.png']:['Orchard315.png','Orchard497.png','Orchard0.png'])].map(url=>loader.loadAsync(url === 'TinkatonWalk.png' ? (new URLSearchParams(location.search).get('campaign')==='1'&&parent!==window?parent.hammerFile('Walk'):'story/'+url) : asset(url).href)))
 for(const t of [walk,road,under,back])t.colorSpace=T.SRGBColorSpace
 const sun=new T.DirectionalLight(cold?0xd5e7ff:0xffdfab,2.72)
 sun.position.set(cold?360:-360,510,-240)
@@ -2013,7 +2013,7 @@ if(storyMode){
   return stage
  }
  window.addEventListener('pagehide',()=>orchardStage?.cancel())
- window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,setConversation(open){conversationOpen=open;needsFrame=true},async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core)},id,finale,drawState,groundActor,standee,occupied,blocked,config,player,
+ window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,setConversation(open){conversationOpen=open;needsFrame=true},async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core,walk)},id,finale,drawState,groundActor,standee,occupied,blocked,config,player,
   bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,playOrchardStage,stopOrchardStage:()=>orchardStage?.cancel(),encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   crossingCells:(at,index,radius)=>crossingCells(at,index,(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b),radius),
   floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b)}
