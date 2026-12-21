@@ -1370,11 +1370,13 @@ function memberBaseHP(name, level) {
 }
 function memberStats(name){
   const step=s.level-1,t=name==='Tinkaton',blade=name==='Aegislash'
+  const perk=t?goldStat():undefined
+  const boosted=(value,stat)=>perk===stat?Math.ceil(value*11/10):value
   return {
-    max:memberBaseHP(name,s.level)+(t?bonus(1):0),
-    capacity:20+(t?bonus(3)+(s.kit?.held===2?5:0):0),
-    atk:t?22+2*step+bonus(2)+(s.kit?.held===1?3:0):blade?16+step:8+Math.floor(step/2),
-    def:4+(t?bonus(0):2)
+    max:boosted(memberBaseHP(name,s.level)+(t?bonus(1):0),1),
+    capacity:20+(t?bonus(3)+(s.kit?.held===2?5:0)+(perk===3?15:0):0),
+    atk:t?boosted(22+2*step+bonus(2)+(s.kit?.held===1?3:0),2):blade?16+step:8+Math.floor(step/2),
+    def:boosted(4+(t?bonus(0):2),0)
   }
 }
 function totals() {
@@ -1420,9 +1422,11 @@ const craftLevel=()=>s.act?.hammerLevel??1
 const goldSocket=(x,y)=>craftLevel()>=2&&x===2&&y===1
 const goldStat=()=>goldSocket(2,1)?s.bag[owner(2,1)]?.stat:undefined
 const hammerCrit=()=>150+bonus(4)+(goldStat()===5?25:0)
+const hammerChance=()=>5+bonus(5)+(goldStat()===4?10:0)
+const goldPerks=['+10% DEF','+10% max HP','+10% ATK','+15 max MP','+10 percentage points Crit Chance','+25 percentage points Crit Damage']
 function goldHint(){
   if(craftLevel()<2)return ''
-  const effect=goldStat()===3?'+1 MP on a normal hit':goldStat()===5?'+25% critical damage':'Fit MP or Crit Chance here'
+  const effect=goldPerks[goldStat()]||'Fit any Fragment for a bonus'
   return '<small style="color:#ffdf85">Gold cell • '+effect+'</small>'
 }
 function fits(b, x, y) {
@@ -1474,7 +1478,7 @@ function forge() {
     'forge',
     panel(
       'Hammercraft • Lv. '+craftLevel(),
-      `<div class="work"><div><p>Hammer • ${craftLevel()>=2?17:13} slots</p><div class="board">${board}</div>${goldHint()}</div><div>Fragments <button ${!hammerPage?'disabled':''} onclick="hammerPage--;forge()">‹ Prev</button> ${hammerPage+1} / ${pages} <button ${hammerPage+1>=pages?'disabled':''} onclick="hammerPage++;forge()">Next ›</button><div class="bag">${bag || '<p>No fragments on hand</p>'}</div><p>ATK ${s.atk}　DEF ${bonus(0)}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${5 + bonus(5)}%　Crit damage ${hammerCrit()}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
+      `<div class="work"><div><p>Hammer • ${craftLevel()>=2?17:13} slots</p><div class="board">${board}</div>${goldHint()}</div><div>Fragments <button ${!hammerPage?'disabled':''} onclick="hammerPage--;forge()">‹ Prev</button> ${hammerPage+1} / ${pages} <button ${hammerPage+1>=pages?'disabled':''} onclick="hammerPage++;forge()">Next ›</button><div class="bag">${bag || '<p>No fragments on hand</p>'}</div><p>ATK ${s.atk}　DEF ${memberStats('Tinkaton').def}　HP ${p.max}　MP ${s.maxMP}<br>Crit ${hammerChance()}%　Crit damage ${hammerCrit()}%</p></div></div><small>Drag or select a piece and click its top-left position. Click fitted stone to lift.</small><br>` +
         btn('Done', 'resume()'),
     ),
   )
@@ -1865,13 +1869,12 @@ function strike(m, sweep=false) {
     if (!main&&!extra)continue
     let total=0,anyCrit=false
     for(const power of sweep?[0]:[...(main?Array(m===37?2:1).fill(meta?.power??1):[]),...(extra?[.8]:[])]){
-      const crit = !sweep&&Math.random() * 100 < 5 + bonus(5) + (m===36?15:0)
+      const crit = !sweep&&Math.random() * 100 < hammerChance() + (m===36?15:0)
       const hit = sweep?e.h:Math.round(s.atk * power * (crit ? hammerCrit() / 100 : 1))
       e.h -= hit
       total+=hit;anyCrit||=crit
       if(e.h<=0)break
     }
-    if(total&&!sweep&&!m&&goldStat()===3)s.mp=Math.min(s.maxMP,s.mp+1)
     if(total&&!sweep)CombatFX.emit("contact",e,[e])
     connected=true;Music.impact(total,e.h<=0,anyCrit)
     e.active = true

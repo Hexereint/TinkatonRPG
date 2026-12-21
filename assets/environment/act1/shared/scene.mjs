@@ -3,7 +3,7 @@ import {lightMap} from '../../../../village/act-light.mjs'
 import {resident} from './resident.mjs'
 import {forestLink} from './forest-link.mjs'
 import {frostMaterial,frostUV,frostExitClear,FROST_PERIOD} from './frost-surface.mjs'
-import {orchardWalk} from './orchard-walk.mjs'
+import {orchardWalk,orchardPath,orchardWalkPose} from './orchard-walk.mjs'
 import {orchardRoadFloor,orchardRoadScenery,roadCameraMouths} from './road-mouths.mjs'
 import {plant} from '../greenware/trees.mjs'
 import {plantTrailFirs} from './trail-fir.mjs'
@@ -1754,7 +1754,7 @@ function dimKeepActors(){
 const ownedTrail=storyMode&&['market','king','orchard','pine','bramble','keep','walls','dig','marsh','willow','sluice','gate'].includes(id)
 let needsFrame=true,lastAmbient=0,lastFlush=-Infinity,conversationOpen=false
 function render(){
- if(document.body.dataset.cut?.startsWith('lastWatch-'))return
+ if(/^(lastWatch-|dhelmise-|ferry-)/.test(document.body.dataset.cut||''))return
  if(ownedTrail&&window.field?.motion&&(!drizzle||performance.now()-lastFlush<150)){needsFrame=true;return}
  drawScene()
 }
@@ -1949,7 +1949,7 @@ if(storyMode){
   }
   render()
  }
- const finale=makeFinale({scene,camera,player,walk,water,boss:window.probe?.proxy,actors,render,squares,distance})
+ const finale=makeFinale({scene,camera,player,walk,water,boss:window.probe?.proxy,actors,render,squares,distance,motion:()=>window.field?.motion})
  let quality=qualityLevel()
  const daylight=scene.userData.daylight
  if(daylight){
@@ -1977,7 +1977,7 @@ if(storyMode){
   if(!ownedTrail)setTimeout(refresh,200)
  }
  function flush(t,conversation=false){
-  if(document.hidden||(!ownedTrail&&!conversation))return
+  if(document.hidden||/^(dhelmise-|ferry-)/.test(document.body.dataset.cut||'')||(!ownedTrail&&!conversation))return
   lastFlush=performance.now()
   const ambient=(conversation&&t-lastAmbient>=95)||(drizzle&&!drizzle.reduced.matches?t-lastAmbient>=45:!reduced&&(village||quality&&daylight?.shade)&&t-lastAmbient>=180)
   if(!needsFrame&&!ambient)return
@@ -2012,9 +2012,70 @@ if(storyMode){
   orchardStage=stage
   return stage
  }
+ // The same residents walk out of their usual stations, then take their exact
+ // routes home. The dialogue runs between the two halves of the scene.
+ let willowVisits=[]
+ function playWillowVisit(back,party,done){
+  if(id!=='mill')return null
+  orchardStage?.cancel()
+  const names=['Drednaw','Floatzel'],key=at=>at.join(','),lead=party[0]||[0,1]
+  const face=(from,to)=>(Math.round(Math.atan2(to[0]-from[0],to[1]-from[1])*4/Math.PI)+8)%8
+  if(!back){
+   const taken=new Set(party.map(key))
+   for(const [tile,actor] of occupied)if(!names.some(n=>actors.get(n)===actor))taken.add(tile)
+   const open=(a,b)=>walkFloor(a,b)&&!taken.has(a+','+b)
+   willowVisits=[]
+   for(const name of names){
+    const actor=actors.get(name),m=actor?.userData.resident
+    if(!m)continue
+    const home=[...m.tile],options=[]
+    for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++)if(open(lead[0]+x,lead[1]+z))options.push([lead[0]+x,lead[1]+z])
+    const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])
+    options.sort((a,b)=>dist(a,lead)-dist(b,lead)||(dist(a,home)-dist(b,home)))
+    let route
+    for(const to of options){route=orchardPath(home,to,open);if(route.length)break}
+    if(!route?.length)continue
+    taken.add(key(route.at(-1)));willowVisits.push({actor,m,home,homeDir:m.dir,route})
+   }
+  }
+  const routes=willowVisits.map((visit,i)=>({...visit,path:back?[...visit.route].reverse():visit.route,delay:i*250}))
+  const step=135
+  const duration=Math.max(0,...routes.map(v=>v.delay+step*(v.path.length-1)))
+  let start,raf,stopped=false
+  function commit(notify){
+   if(stopped)return
+   stopped=true;cancelAnimationFrame(raf)
+   for(const {actor} of routes)for(const [at,obj] of occupied)if(obj===actor)occupied.delete(at)
+   for(const {actor,m,path,homeDir} of routes){
+    const tile=path.at(-1),now=performance.now()
+    Object.assign(m,{tile:[...tile],dir:back?homeDir:face(tile,lead),talk:null,walk:-Infinity})
+    delete m.pausedAt
+    actor.position.set(tile[0]*24,2,tile[1]*24);actor.advanceResident?.(now)
+    occupied.set(key(tile),actor)
+   }
+   if(back)willowVisits=[]
+   orchardStage=null;delete document.body.dataset.cut;drawScene()
+   if(notify)done()
+  }
+  function tick(now){
+   start??=now
+   if(now-start>=duration+180)return commit(true)
+   document.body.dataset.cut=back?'willow-return':'willow-approach'
+   for(const {actor,m,path,delay} of routes){
+    const {from,to,progress,walking,row}=orchardWalkPose(path,now-start-delay,step)
+    delete m.pausedAt
+    Object.assign(m,{tile:walking?to:from,dir:walking?row:face(from,lead),walk:walking?now-progress*480:-Infinity,
+     dx:to[0]-from[0],dz:to[1]-from[1],talk:null})
+    actor.advanceResident?.(now)
+   }
+   drawScene();raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+  return orchardStage={skip:()=>commit(true),cancel:()=>commit(false)}
+ }
  window.addEventListener('pagehide',()=>orchardStage?.cancel())
  window.field={mine,dungeon,dungeonDark,crossingAnchors:id==='mill'?{west:[WILLOW_WEST_EXIT,1],north:[0,WILLOW_NORTH_EXIT]}:null,setCrossingLights(routes){if(crossingLights?.update(routes)){viewKey='';updateSight(viewTile,hammerTile);render()}},mapBounds:[-mapWidth,-mapDepth,mapWidth,mapDepth],visibleTile,canSeeThrough:(from,to)=>lineOfSight(from,to,walkFloor),isAmbush:(at,post)=>isAmbush(at,post,walkFloor),makeCache:treasure?.chest,bossTurns,perform,crosscut,travel,flush,setConversation(open){conversationOpen=open;needsFrame=true},async prepareMotion(foes,core){const {roadMotion}=await import("./road-motion.mjs");this.motion=await roadMotion(loader,player,foes,render,core,walk)},id,finale,drawState,groundActor,standee,occupied,blocked,config,player,
-  bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,playOrchardStage,stopOrchardStage:()=>orchardStage?.cancel(),encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
+  bossActor:arena?window.probe.proxy:bisharp,setBisharpEntry,playOrchardStage,playWillowVisit,stopOrchardStage:()=>orchardStage?.cancel(),encounter:()=>[...main.querySelectorAll('button')].find(b=>b.textContent==='End first encounter')?.click(),
   crossingCells:(at,index,radius)=>crossingCells(at,index,(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b),radius),
   floor:(a,b)=>Math.abs(a)<=mapWidth&&Math.abs(b)<=mapDepth&&walkFloor(a,b)}
 }

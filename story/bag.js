@@ -260,8 +260,8 @@ function wireBag(box,team,open,leave){
   detail.className='memberDetail';card.after(detail)
   const stat=memberStats(n),held=a?.equipment?.[n]
   const def=Math.ceil(stat.def*(held==='Hard Stone'?1.1:held==='Assault Vest'?1.2:1))
-  const crit=5+(n==='Tinkaton'?bonus(5):0)+(held==='Scope Lens'?10:0)
-  const mult=150+(n==='Tinkaton'?bonus(4):0)+(held==='Razor Claw'?25:0)
+  const crit=(n==='Tinkaton'?hammerChance():5)+(held==='Scope Lens'?10:0)
+  const mult=(n==='Tinkaton'?hammerCrit():150)+(held==='Razor Claw'?25:0)
   const stats=[['HP',u.hp+' / '+u.max],['MP',u.mp+' / '+u.capacity],['ATK',stat.atk],['DEF',def],['Crit Chance',Math.min(100,crit)+'%'],['Crit Damage',mult+'%']]
   const passive=bagPassives[n]
   const locked=!allowed()
