@@ -44,6 +44,7 @@ const Adventure = (() => {
  const choice=(name,run)=>({name,run})
  const copy=structuredClone
  let bracedLeader=null
+ let skrelpRules,arenaSkrelp=[]
  let camps=[],camp=-1,run=null,runRules=null,runCount=0,enemyTotal=0,enemyDirty=false,caches=[]
  let catalog,gearModule,gear,toolsModule,items,itemAim=null,itemTile=null
  const kitBag=()=>act().consumables??={}
@@ -356,7 +357,7 @@ const Adventure = (() => {
   screen('act')
   Minimap.reset()
   field=null
-  camps=[];camp=-1;run=null;runCount=0;enemyTotal=0;enemyDirty=false;caches=[];itemAim=null;itemTile=null
+  camps=[];arenaSkrelp=[];camp=-1;run=null;runCount=0;enemyTotal=0;enemyDirty=false;caches=[];itemAim=null;itemTile=null
   foes=[]
   party=[]
   partyModels={}
@@ -378,6 +379,7 @@ const Adventure = (() => {
   const query=new URLSearchParams({review:'act1',campaign:'1',map:id,npc:flags().market?'settled':'first',shop:'greenware'})
   try{
    if(!catalog||!gearModule||!toolsModule)[catalog,gearModule,toolsModule]=await Promise.all([import('./item-catalog.mjs'),import('./held-effects.mjs'),import('./consumable-effects.mjs')])
+   if(['sluice','gate'].includes(id))skrelpRules??=await import('./skrelp.mjs')
    if(my!==serial)return
    gearModule.normalizeEquipment(act())
    if(flags().gate&&!testing&&act().waterGem===undefined)act().waterGem=1
@@ -458,6 +460,9 @@ const Adventure = (() => {
     if(id==='court')field.setBisharpEntry(true)
     enemy(bosses[id],field.bossActor,id==='court'?[0,-3]:[0,-4],true)
     for(const g of world.bisharpParty)enemy('Pawniard',g.actor,posOf(g.actor),false,g.id)
+    if(id==='gate')for(let i=0;i<2;i++){
+     const actor=await field.standee('Skrelp',0,0);actor.visible=false;arenaSkrelp.push(actor)
+    }
    }else if(field.dungeon&&run){
     const d=field.dungeon
     const placements=runRules.campsFor(id,d,run,act().spawns?.[id])
@@ -496,12 +501,17 @@ const Adventure = (() => {
     const name=act().spawns[id]??=candidates[Math.floor(Math.random()*candidates.length)]
     const at=nearest([0,0],v=>passable(v)&&party.every(u=>delta(u.at,v)>1))
     enemy(name,await field.standee(name,0,0),at)
+    if(id==='sluice')for(const [i,start] of [[0,[-5,0]],[1,[5,0]]]){
+     const spot=nearest(start,v=>vacant(v)&&party.every(u=>delta(u.at,v)>2))
+     enemy('Skrelp',await field.standee('Skrelp',0,0),spot,false,'sluice-skrelp-'+i)
+    }
    }
    if(my!==serial)return
    {
     const current=field
     trip.mark(58)
     const combatants=party.concat(foes,camps.flatMap(c=>c.units)).map(u=>u.name)
+    if(arenaSkrelp.length)combatants.push('Skrelp')
     if(combatants.includes('Aegislash'))combatants.push('Aegislash/Blade')
     const warm=trip.warm([...world.actors.keys(),...combatants,...({hill:['Froslass'],dig:['Froslass'],pool:['Froslass'],gate:['Floatzel'],mill:['Floatzel','Diancie'],ruin:['Aegislash']}[id]||[])],combatants,[],58,86)
     const allies=Object.entries(partyModels).map(([name,a])=>[a,name])
@@ -1309,7 +1319,7 @@ const Adventure = (() => {
   if(!actor)throw Error('Missing '+name)
   actor.userData.fieldEnemy=true
   const large=boss&&name!=='Bisharp'
-  const max=boss?({Swampert:2000,Bisharp:1500,Dhelmise:3000})[name]:name==='Pawniard'?50:65
+  const max=boss?({Swampert:2000,Bisharp:1500,Dhelmise:3000})[name]:name==='Skrelp'?50:name==='Pawniard'?50:65
   for(const [k,obj] of field.occupied)if(obj===actor||obj?.name===name&&large)field.occupied.delete(k)
   const post=areaId()==='court'&&!boss?[...at]:null
   if(post)actor.userData.facePost(post)
@@ -1340,6 +1350,52 @@ const Adventure = (() => {
   for(const {unit,to} of moves){items?.noteMove(unit.u,to);unit.u.at=to}
   return moves.length
  }
+ function skrelpSight(from,to){
+  if(!field.canSeeThrough(from,to))return false
+  const gap=delta(from,to)
+  for(let i=1;i<=gap;i++){
+   const cell=from.map((v,j)=>Math.round(v+(to[j]-v)*i/gap))
+   if(!anchorOpen(cell))return false
+  }
+  return true
+ }
+ function skrelpEnter(from,to){
+  return vacant(to)&&field.canSeeThrough(from,to)&&
+   (from[0]===to[0]||from[1]===to[1]||anchorOpen([from[0],to[1]])&&anchorOpen([to[0],from[1]]))
+ }
+ function skrelpPlan(e){
+  const targets=dhelmiseTargets(e),canStep=skrelpRules.skrelpMovesOn(turn,e.joinedTurn??0)&&
+   !stalled(e)&&(!items||items.enemyCanMove(e))
+  const {shot,step}=skrelpRules.skrelpChoice(e.at,targets,{clear:skrelpSight,enter:skrelpEnter,canStep})
+  e.kiteTo=step
+  return shot?[{name:'Water Gun',cells:[shot],damage:10,due:turn,ranged:true,forward:shot.map((x,i)=>Math.sign(x-e.at[i]))}]:[]
+ }
+ async function reinforceDhelmise(){
+  const boss=foes.find(e=>e.name==='Dhelmise')
+  if(!boss||!arenaSkrelp.length||!skrelpRules.skrelpReinforcements(boss.hp,boss.max,boss.clock.skrelpArrived))return true
+  const slots=skrelpRules.skrelpEntrances(vacant)
+  if(slots.length<2)return true // Do not consume the one-off event while a side is completely blocked.
+  boss.clock.skrelpArrived=true
+  const newcomers=slots.map(({at},i)=>{
+   const actor=arenaSkrelp[i],e=enemy('Skrelp',actor,at,false,'gate-skrelp-'+i)
+   e.joinedTurn=turn;e.spawnedTurn=turn;actor.visible=true;return e
+  })
+  arenaSkrelp=[]
+  logEvent('Two Skrelp slip in from the edges of the sluice!','cast')
+  toast('Skrelp reinforcements!')
+  const here=field
+  paint()
+  stopWalking();cancelAnimationFrame(drawing);drawing=0;pendingTrail=false;modal='art';hud.inert=true
+  try{
+   await Promise.all(newcomers.map((e,i)=>here.travel(e.actor,e.name,e.at,[slots[i].inside],slots[i].dir,'Walk',overlayField)))
+   if(field!==here||modal!=='art'||mode!=='act')return false
+   newcomers.forEach((e,i)=>{e.at=slots[i].inside})
+   return true
+  }finally{
+   hud.inert=false
+   if(field===here&&modal==='art')modal=''
+  }
+ }
  const announced=new WeakMap()
  function plan(){
   for(const e of foes){
@@ -1347,6 +1403,7 @@ const Adventure = (() => {
    if(items&&!items.enemyCanAct(e)){e.warnings=e.warnings.filter(w=>w.due>=turn);continue}
    if(e.warnings.some(w=>w.due>=turn&&w.itemDelayed))continue
    if(!e.boss){
+    if(e.name==='Skrelp'){e.warnings=skrelpPlan(e);continue}
     if(e.cornerOpening){
      const post=e.cornerOpening
      e.warnings=[{name:'Strike',cells:[post.warned],damage:6,due:turn,forward:post.dir,move:0,ambush:true}]
@@ -1384,8 +1441,13 @@ const Adventure = (() => {
  function job(u,dir,...actions){
   return {actor:u.actor||partyModels[u.name]||field.player,name:u.blade?"Aegislash/Blade":u.name,actions,dir,dead:!u.hp}
  }
- function reaction(u,v){return job(u,v.map(n=>-n),u.hp?'Hurt':'KO')}
+ function reaction(u,v){
+  const j=job(u,v.map(n=>-n),u.hp?'Hurt':'KO')
+  if(!u.hp&&u.actor){j.enemyKO=u; j.storyExit=u.name==='Dhelmise'}
+  return j
+ }
  async function present(jobs){
+  jobs=jobs.filter(j=>!j.enemyKO?.faintPlayed)
   if(!jobs.length)return true
   const here=field,prev=modal
   stopWalking()
@@ -1395,6 +1457,7 @@ const Adventure = (() => {
    await here.motion?.finishStep()
    if(field!==here||modal!=='art')return false
    await here.perform(jobs,overlayField)
+   for(const j of jobs)if(j.enemyKO)j.enemyKO.faintPlayed=true
    return field===here&&mode==='act'&&modal==='art'
   }finally{
    hud.inert=false
@@ -1402,6 +1465,7 @@ const Adventure = (() => {
   }
  }
  function castKeys(e,w){
+  if(w.ranged)return ['Shoot']
   if(!e.boss||w.basic)return ['Attack']
   if(e.name==='Swampert'&&w.name==='Reckless Charge')return ['Charge']
   if(e.name!=='Bisharp')return ['Move']
@@ -1457,10 +1521,10 @@ const Adventure = (() => {
    const half=e.large?.5:0
    damageLabels.push({amount:hit,critical:!!info.critical,x:e.at[0]+half,z:e.at[1]+half,raise:e.large?72:50})
   }
-  if(hit){items?.notifyEnemyHit?.(e,info);if(!e.hp)recordDungeonDefeat(e)}
+  if(hit){items?.notifyEnemyHit?.(e,info);if(!e.hp){e.needsFaint=true;recordDungeonDefeat(e)}}
   return hit
  }
- const creatureTypes={Tinkaton:['Fairy','Steel'],Froslass:['Ice','Ghost'],Aegislash:['Steel','Ghost'],Swampert:['Water','Ground'],Dhelmise:['Ghost','Grass'],Bisharp:['Dark','Steel'],Pawniard:['Dark','Steel'],Aron:['Steel','Rock'],Lairon:['Steel','Rock'],Carbink:['Rock','Fairy'],Durant:['Bug','Steel'],Beedrill:['Bug','Poison'],Ariados:['Bug','Poison'],Nuzleaf:['Grass','Dark'],Mudkip:['Water'],Marshtomp:['Water','Ground'],Wooper:['Water','Ground'],Poliwag:['Water'],Poliwhirl:['Water'],Barboach:['Water','Ground'],Whiscash:['Water','Ground']}
+ const creatureTypes={Tinkaton:['Fairy','Steel'],Froslass:['Ice','Ghost'],Aegislash:['Steel','Ghost'],Swampert:['Water','Ground'],Dhelmise:['Ghost','Grass'],Bisharp:['Dark','Steel'],Pawniard:['Dark','Steel'],Aron:['Steel','Rock'],Lairon:['Steel','Rock'],Carbink:['Rock','Fairy'],Durant:['Bug','Steel'],Beedrill:['Bug','Poison'],Ariados:['Bug','Poison'],Nuzleaf:['Grass','Dark'],Mudkip:['Water'],Marshtomp:['Water','Ground'],Wooper:['Water','Ground'],Poliwag:['Water'],Poliwhirl:['Water'],Barboach:['Water','Ground'],Whiscash:['Water','Ground'],Skrelp:['Poison','Water']}
  const strong={Ground:['Electric','Fire','Poison','Rock','Steel'],Grass:['Water','Ground','Rock'],Water:['Fire','Ground','Rock'],Fighting:['Normal','Ice','Rock','Dark','Steel'],Dragon:['Dragon'],Steel:['Ice','Rock','Fairy'],Fairy:['Dark','Fighting','Dragon'],Ice:['Flying','Ground','Grass','Dragon'],Ghost:['Ghost','Psychic'],Dark:['Ghost','Psychic'],Fire:['Grass','Ice','Bug','Steel'],Electric:['Water','Flying'],Flying:['Grass','Bug','Fighting'],Rock:['Fire','Ice','Flying','Bug']}
  const resisted={Steel:['Fire','Water','Electric','Steel'],Fairy:['Fire','Poison','Steel'],Ice:['Fire','Water','Ice','Steel'],Ghost:['Dark'],Dark:['Fighting','Dark','Fairy'],Fire:['Fire','Water','Rock','Dragon'],Electric:['Electric','Grass','Dragon'],Flying:['Rock','Steel','Electric'],Rock:['Fighting','Ground','Steel']}
  const immuneType={Ground:['Flying'],Dragon:['Fairy'],Fighting:['Ghost'],Normal:['Ghost'],Electric:['Ground'],Ghost:['Normal']}
@@ -1468,7 +1532,7 @@ const Adventure = (() => {
   const types=e.types||creatureTypes[e.name]||[]
   return !types.some(type=>immuneType[element]?.includes(type))&&types.filter(type=>strong[element]?.includes(type)).length>types.filter(type=>resisted[element]?.includes(type)).length
  }
- const moveElement=name=>({ 'Muddy Water':'Water','Mud Bomb':'Ground','Iron Head':'Steel','Power Whip':'Grass','Psycho Cut':'Psychic','Anchor Shot':'Steel','Rock Slide':'Rock',Rupture:'Water' })[name]
+ const moveElement=name=>({ 'Muddy Water':'Water','Mud Bomb':'Ground','Iron Head':'Steel','Power Whip':'Grass','Psycho Cut':'Psychic','Anchor Shot':'Steel','Rock Slide':'Rock',Rupture:'Water','Water Gun':'Water' })[name]
  function hurt(u,amount,info={}){
   info={...info,terrain:!!(info.terrain||info.hazard),attacker:info.attacker||info.source}
   if(immune||!u?.hp||gear?.immune(u,info)){if(u?.hp)Music.cue('blocked');return false}
@@ -1548,9 +1612,13 @@ const Adventure = (() => {
  }
  async function resolve(){
   if(modal||mode!=='act')return
+  const fallen=foes.filter(e=>e.needsFaint&&!e.faintPlayed).map(e=>reaction(e,dirs[act().dir]))
+  if(fallen.length&&!await present(fallen))return
   if(!active()||foes.some(e=>e.boss&&!e.hp)){
    if(foes.some(e=>e.boss)){
+    const dismissed=foes.filter(e=>!e.boss&&e.hp)
     for(const e of foes)e.hp=0
+    if(dismissed.length&&!await present(dismissed.map(e=>reaction(e,dirs[act().dir]))))return
     paint()
    }
    return victory()
@@ -1564,14 +1632,17 @@ const Adventure = (() => {
   mud=mud.filter(m=>m.expire>turn)
   items?.onTurn()
   if(!active()||foes.some(e=>e.boss&&!e.hp))return resolve()
+  if(arenaSkrelp.length&&!await reinforceDhelmise())return
   for(const e of foes.filter(e=>e.hp)){
+   if(e.spawnedTurn===turn)continue
    if(!e.hp||e.hammerStun===turn||items&&!items.enemyCanAct(e))continue
    for(const w of e.warnings.filter(w=>w.due===turn)){
     if(!e.hp)break
     if(w.name==='Anchor Shot'){
      const shot=field.bossTurns.anchorCoverage(w.pullLanes,anchorOpen)
      w.cells=shot.cells;w.pullLanes=shot.lanes
-    }else if(['Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
+    }else if(w.ranged)w.cells=w.cells.filter(p=>skrelpRules.skrelpInRange(e.at,p,skrelpSight))
+    else if(['Power Whip','Psycho Cut'].includes(w.name))w.cells=w.cells.filter(p=>!screened(e,p,w.forward))
     if(w.ambush){e.cornerOpening=null;e.actor.userData.ambushHidden=false}
     if(w.lanes?.length&&!guards().length)continue
     paint()
@@ -1580,7 +1651,7 @@ const Adventure = (() => {
     const origin=w.origin??(e.large?plus(e.at,[.5,.5]):e.at)
     if(!w.continuation){
      const action=job(e,w.forward,...castKeys(e,w))
-     if(e.boss&&!w.lanes?.length)action.effect=k=>{
+     if((e.boss||w.ranged)&&!w.lanes?.length)action.effect=k=>{
       if(k>=.24&&!action.sent){action.sent=true;CombatFX.emit(cue,origin,w.cells,w.pass)}
      }
      if(!await present([action]))return
@@ -1596,7 +1667,7 @@ const Adventure = (() => {
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
-     const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:w.name!=='Rupture'&&!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
+     const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.ranged&&w.name!=='Rupture'&&!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
      if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
      if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
      if(['Muddy Water','Reckless Charge'].includes(w.name)&&!items?.mitigatePush(u)){
@@ -1638,9 +1709,15 @@ const Adventure = (() => {
     }
    }
    if(e.hp&&!stalled(e)&&(!items||items.enemyCanMove(e))&&!e.boss&&!e.post&&!e.warnings.length){
-    e.at=pursue(e)
+    if(e.name==='Skrelp'){
+     const at=e.kiteTo
+     if(at&&skrelpRules.skrelpMovesOn(turn,e.joinedTurn??0)&&skrelpEnter(e.at,at)&&
+      !await moveBoss(e,[at],at.map((n,i)=>n-e.at[i]),'Walk'))return
+    }else e.at=pursue(e)
    }
   }
+  const counters=foes.filter(e=>e.needsFaint&&!e.faintPlayed).map(e=>reaction(e,dirs[act().dir]))
+  if(counters.length&&!await present(counters))return
   for(const u of party)if(u.wetUntil<turn)u.wet=false
   if(!party.some(u=>u.hp))return menu('Party fainted',[choice('Retry encounter',restart)],null,'defeat')
   if(!party[0].hp){

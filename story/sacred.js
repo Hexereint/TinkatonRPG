@@ -334,6 +334,12 @@ const CombatFX=(()=>{
     ray(at(tail,0,-13),at(head,0,-13),pass===1?'#ff8767':'#ffcad2',3)
     streak('steel',from,to,t,.66);break
    }
+   case 'Water Gun':{
+    const target=at(B,0,-16),end=mix(z,target,front)
+    if(front<1){ray(mix(z,end,.56),end,'#2960aa',7);ray(mix(z,end,.68),end,'#8ee9ff',4)}
+    else{ring(B,6+13*t,'#78d9fa');sprite('crest',target,.38,frame)}
+    break
+   }
    case 'Muddy Water':
     points.forEach((p,i)=>{
      sprite('crest',at(p,0,-19+7*front),1.12,1+frame*.85+i%2)

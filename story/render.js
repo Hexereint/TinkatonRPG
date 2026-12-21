@@ -194,14 +194,17 @@ function spriteFrame(d,a,dt,t,x,continuous){
   return f
 }
 // Rendering-only state. Dead units leave the turn and collision lists at once.
-let coreTracks=new WeakMap()
+let coreTracks=new WeakMap(),coreDeaths=new WeakMap()
 const departing=new Set()
-function clearCoreArt(){coreTracks=new WeakMap();departing.clear()}
+function clearCoreArt(){coreTracks=new WeakMap();coreDeaths=new WeakMap();departing.clear()}
 function queueCoreArt(u,key){
  const clips=combatArt.moves(u.n,key).map(k=>combatArt.request(u.n,k)).filter(Boolean)
+ if(key==='KO'&&u!==p){
+  departing.add(u);coreDeaths.set(u,{start:performance.now(),authored:clips.some(c=>c.key==='Faint'),hold:null})
+ }
  if(!clips.length)return
  const q=coreTracks.get(u)||[]
- if(key==='KO'){q.length=0;if(u!==p)departing.add(u)}
+ if(key==='KO'){q.length=0}
  else if(q.some(c=>c.ko))return
  const steps=clips.map(c=>({c,ko:key==='KO',dir:u.d,age:0,last:null}))
  if(key==='Hurt')q.unshift(...steps)
@@ -267,11 +270,12 @@ function actor(u, t, delta, collect = false) {
     a = 'Idle'
   if (u === p && walk) a = 'Walk'
   if(u.follower)a=walk?.from&&u.origin?'Walk':'Idle'
-  const native=sampleCoreArt(u,t)
-  if(!native&&departing.has(u)){
-   if(!coreTracks.get(u)?.length)departing.delete(u)
-   return
-  }
+  let native=sampleCoreArt(u,t)
+  const death=coreDeaths.get(u),pose=death&&combatArt.faintPose(Math.max(0,t-death.start),death.authored)
+  if(pose?.done){departing.delete(u);coreDeaths.delete(u);return}
+  if(death){if(native)death.hold=native;else native=death.hold}
+  const quiet=pose&&matchMedia('(prefers-reduced-motion: reduce)').matches
+  const opacity=pose?.opacity??1,tilt=quiet?0:(pose?.turn??0)*((u.d===2||u.d===3)?-1:1),sink=quiet?0:pose?.sink??0
   const identity=u===p?NativeParty.look():u.n
   const name=identity==='Aegislash'&&s.act?.blade?'Aegislash/Blade':identity
   const baked=cast[name]?.[a]
@@ -288,7 +292,7 @@ function actor(u, t, delta, collect = false) {
   const f=native?native.col:spriteFrame(d,a,dt,t,u.x,(u===p||u.follower)&&walk)
   let q = coords(u, delta), x=Math.round(q.x), y=Math.round(q.y)
   const row=im.height>=8*h?spriteRow(native?.dir??u.d):0
-  if (collect) return { u, species:name, x, y, w, h, im, f, row, hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
+  if (collect) return { u, species:name, x, y, w, h, im, f, row, opacity,tilt,sink,hurt: a === 'Hurt', hostile:s.foes.includes(u)||departing.has(u) }
   if (y < cam.y - 100 || y > cam.y + 768) return
   if (x < cam.x - 100 || x > cam.x + 1252) return
   const scale=h>=80?1.25:h<=36?1.9:1.6
@@ -305,9 +309,10 @@ function actor(u, t, delta, collect = false) {
       h * scale,
     )
   const sun = outdoors[s.map] ? sunlightAt(x, y) : 0
-  castCanvasShadow({im,f,row,w,h,x,y,scale:outdoors[s.map]?2:scale,sun,owner:u===p})
+  if(opacity>.45)castCanvasShadow({im,f,row,w,h,x,y,scale:outdoors[s.map]?2:scale,sun,owner:u===p})
   g.save()
-  g.translate(x, y - 2)
+  g.translate(x, y - 2 + sink)
+  g.rotate(tilt);g.globalAlpha*=opacity
   g.imageSmoothingEnabled = false
   // Reuse lit frames across walks through similar pools of sunlight.
   if (outdoors[s.map]) {
@@ -347,7 +352,7 @@ function actor(u, t, delta, collect = false) {
     blit()
   }
   g.restore()
-  actorLabel(u, x, y)
+  if(!death)actorLabel(u, x, y)
 }
 function actorLabel(u, x, y, heading=s.dir) {
   if(u.follower)return // The party HUD already names companions.

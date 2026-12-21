@@ -40,14 +40,14 @@ export function combatStage(draw){
   const c=art.request(name,key)
   return c&&await c.ready?c:null
  }
- async function animate(ms,paint,overlay){
+ async function animate(ms,paint,overlay,real=false){
   let time=0,last=performance.now()
   for(;;){
    const k=Math.min(1,time/ms)
    paint(k);draw();overlay()
    if(k===1){await next();break}
    const now=await next()
-   time+=Math.min(ms*(ms===670?.30:.48),Math.max(0,now-last));last=now
+   time+=real?Math.max(0,now-last):Math.min(ms*(ms===670?.30:.48),Math.max(0,now-last));last=now
   }
  }
  async function perform(jobs,overlay){
@@ -55,11 +55,35 @@ export function combatStage(draw){
    if(j.assets)await j.assets
    const keys=j.actions.flatMap(a=>art.moves(j.name,a))
    const clips=(await Promise.all(keys.map(k=>clip(j.name,k)))).filter(Boolean)
-   return {...j,clips,slot:snapshot(j.actor),tint:j.actor.material.color.clone(),alpha:j.actor.material.opacity}
+   return {...j,clips,slot:snapshot(j.actor),tint:j.actor.material.color.clone(),alpha:j.actor.material.opacity,transparent:j.actor.material.transparent,cutoff:j.actor.material.alphaTest,rotation:j.actor.material.rotation,position:j.actor.position.clone(),shadow:j.actor.userData.noCastShadow}
   }))
+  const fading=tracks.filter(j=>j.enemyKO&&!j.storyExit)
+  const straight=tracks.filter(j=>!fading.includes(j))
   try{
-   for(let i=0;tracks.some(j=>j.clips[i]);i++){
-    const current=tracks.filter(j=>j.clips[i])
+   for(const j of fading){
+    j.actor.visible=true;j.actor.material.transparent=true
+   }
+   if(fading.length){
+    await animate(2000,k=>{
+     const age=k*2000
+     for(const j of fading){
+      const faint=j.clips.find(c=>c.key==='Faint'),hurt=j.clips.find(c=>c.key==='Hurt'),m=j.actor.material
+      const artCel=age>=175?(faint||hurt):hurt||faint
+      if(artCel){
+       const t=artCel===faint?Math.max(0,age-175)/art.duration('Faint'):age/art.duration('Hurt')
+       j.slot.set(artCel,j.dir,Math.min(.999,t))
+      }
+      const state=art.faintPose(age,!!faint)
+      m.opacity=j.alpha*state.opacity
+      m.alphaTest=Math.max(.0001,j.cutoff*state.opacity)
+      m.rotation=j.rotation+(low?0:state.turn)*(j.dir[0]<0?-1:1)
+      j.actor.position.y=j.position.y-(low?0:state.sink)
+      j.actor.userData.noCastShadow=!!j.shadow||state.opacity<.45
+     }
+    },overlay,true)
+   }
+   for(let i=0;straight.some(j=>j.clips[i]);i++){
+    const current=straight.filter(j=>j.clips[i])
     await animate(Math.max(...current.map(j=>art.duration(j.clips[i].key))),k=>{
      for(const j of current)j.phase?.(i,k)
      for(const j of current){if(j.sneak){
@@ -76,6 +100,13 @@ export function combatStage(draw){
     if(j.sneak){
      delete j.actor.userData.sneakTile
      j.actor.material.color.copy(j.tint);j.actor.material.opacity=j.alpha
+    }
+    if(fading.includes(j)){
+     const m=j.actor.material
+     m.opacity=j.alpha;m.rotation=j.rotation;m.transparent=j.transparent;m.alphaTest=j.cutoff
+     j.actor.position.copy(j.position)
+     if(j.shadow===undefined)delete j.actor.userData.noCastShadow
+     else j.actor.userData.noCastShadow=j.shadow
     }
     j.slot.restore()
     if(j.dead)j.actor.visible=false

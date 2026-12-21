@@ -328,3 +328,9 @@ After ferry departure, players can browse or skip the Riverlands preview and rep
 Space or a tap during the walking-party loading screen swings at the progress bar. Hits count without a cooldown or decay; cracks, shake, and the flame counter are cosmetic and do not change actual readiness. At 30 hits clear cracks appear, at 50 red and flame feedback starts. The bar never breaks.
 
 At the sluice, narration cues Dhelmise’s rise, chain drag, swing and recovery in engine. Back at Willowbank, Drednaw and Floatzel walk to the party and return to their stations. Floatzel waits for the Lv. 2 reforge before departing. All recruited characters walk aboard; the shot eases from the dock into a continuous open-water scene under the Act II ending. Future-region loads can start the same ferry scene with its open-water entry.
+
+### Ancient Sluice: first ranged field enemy
+
+Two Skrelp join the existing Poliwhirl on the approach to Dhelmise. Their Water Gun targets one tile up to three tiles away with line of sight. They can reposition by one tile on alternate turns, backing off if crowded or finding a route back to firing range. Dhelmise's arena calls two more Skrelp from opposite edges on the first live turn at or below half HP; they don't attack on their arrival turn.
+
+Defeated enemies use their authored faint cels where available. If a sprite has no faint sheet, its hurt pose tips over and sinks a little. The sprite is gone after roughly two seconds. Dhelmise's scripted collapse and recovery remain part of the sluice cinematic.
