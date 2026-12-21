@@ -481,10 +481,13 @@ function home() {
   s = p = null
   fx = []
   aim = null
+  const hasSave = slots.some((file) => Boolean(file?.s))
   screen(
     'title',
-    '<canvas id="morning" width="1152" height="648" aria-hidden="true"></canvas><nav>' +
-      btn('Continue', 'files(false)') +
+    '<canvas id="titleForge" width="320" height="180" aria-hidden="true"></canvas>' +
+      '<header class="forge-title"><span>A TINKATON RPG</span><h1>Fragments<br>of Memory</h1></header>' +
+      '<nav aria-label="Main menu">' +
+      (hasSave ? btn('Continue', 'files(false)') : '') +
       btn('New Game', 'files(true)') +
       btn('Settings', 'prefs()') +
       btn('Credits', 'credits()') +
@@ -492,10 +495,11 @@ function home() {
     'title',
   )
   const buttons = [...overlay.querySelectorAll('button')]
-  buttons[slots.some(Boolean) ? 0 : 1].className = 'active'
-  for (let b of buttons)
-    b.onmouseenter = () =>
-      buttons.forEach((v) => (v.className = v === b ? 'active' : ''))
+  buttons[0].className = 'active'
+  for (const b of buttons) {
+    b.onmouseenter = b.onfocus = () =>
+      buttons.forEach((v) => v.classList.toggle('active', v === b))
+  }
 }
 function credits() {
   screen(
@@ -887,7 +891,7 @@ function files(fresh) {
                   ? 'restore(' + i + ')'
                   : "toast(\'Empty slot\')",
             ) +
-            (!fresh && !v ? btn('Import', 'importFile(' + i + ')') : '') +
+            (!v ? btn('Import', 'importFile(' + i + ')') : '') +
             '</p>'
           )
         })
@@ -2233,12 +2237,12 @@ window.onkeydown = (e) => {
   if (e.repeat) return
   if (mode === 'title') {
     let buttons = [...overlay.querySelectorAll('button')],
-      b = $('nav .active')
-    if (ok) b.click()
+      b = overlay.querySelector('nav .active') || buttons[0]
+    if (ok) b?.click()
     if (['arrowup', 'arrowdown', 'w', 's'].includes(k))
       buttons[
-        (buttons.indexOf(b) + (['arrowup', 'w'].includes(k) ? 3 : 1)) % 4
-      ].onmouseenter()
+        (buttons.indexOf(b) + (['arrowup', 'w'].includes(k) ? -1 : 1) + buttons.length) % buttons.length
+      ].focus({preventScroll:true})
     return
   }
   if (mode === 'dialog') {
