@@ -70,7 +70,7 @@ const Adventure = (() => {
  const damageLabels=[]
  let sword=null,dashes=[],swordLast=null,swordAge=0
  function leave(){
-  sword=null;dashes=[];CombatFX.reset()
+  Music.quiet=false;sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
   Music.bench=false;Music.scene=''
   field?.finale.stop()
@@ -139,7 +139,7 @@ const Adventure = (() => {
   if(mask){box.replaceChildren();box.className='choices'}
   if(kind==='speech'){
    pauseResidents(true)
-   Music.cue('ui')
+   if(speaker)Music.cue('page')
    box.className='choices speech panel dialog'
    if(!speaker)box.classList.add('narration')
    box.onclick=e=>{e.stopPropagation();items[0].run()}
@@ -181,8 +181,9 @@ const Adventure = (() => {
   }
   if(orchard){
    let walk
+   const foot=()=>Music.cue('step',willow?'wood':'leaf')
    advanceScene=()=>{if(walk)walk.skip();else finish()}
-   try{walk=willow?current.playWillowVisit?.(kind==='willowReturn',party.map(u=>u.at),finish):current.playOrchardStage?.(kind,party.map(u=>u.at),finish);if(!walk)finish()}
+   try{walk=willow?current.playWillowVisit?.(kind==='willowReturn',party.map(u=>u.at),finish,foot):current.playOrchardStage?.(kind,party.map(u=>u.at),finish,foot);if(!walk)finish()}
    catch(err){console.error('Orangrove scene',err);current.stopOrchardStage?.();finish()}
    return
   }
@@ -195,6 +196,13 @@ const Adventure = (() => {
   current.finale.run(kind,partyModels,finish,(cue)=>Music.cue(cue)).catch(err=>{console.error(err);current.finale.stop();finish()})
  }
  let advanceScene
+ // Key by the original page objects so filtered dialogue and skipped scenes stay aligned.
+ const storySounds=new Map()
+ for(const [script,beats] of Object.entries({
+  arrival:{0:'door',4:'board',10:'lift',28:'signal'},workshop:{0:'drag',6:'pull',8:'lift',15:'board',36:'signal'},
+  dock:{1:'board',20:'trade',26:'board',27:'win'},stone:{0:'fragment'},sail:{17:'signal'},
+  repair:{8:'shatter'},release:{7:'impact',11:'board'},mend:{18:'reforge'},stolen:{6:'swap'}
+ }))for(const [i,cue] of Object.entries(beats))storySounds.set(actLines[script][i],cue)
  function speak(lines,done=close,onPage){
   const pages=lines.flatMap(line=>typeof line==='string'?actLines[line]:[line]).filter(page=>page&&(page[2]!=='companion'||act().friends.includes(page[0])))
   warmDialogueFaces(pages)
@@ -203,6 +211,9 @@ const Adventure = (() => {
    const page=pages.shift()
    const [name,text,,mood]=page
    onPage?.(page)
+   const sound=storySounds.get(page)
+   if(sound)Music.cue(sound)
+   else if(!name&&/^(Received |100 gold|The Last Watch|Held Item equipment unlocked|Party restored)/.test(text))Music.cue('reward')
    advanceScene=()=>{pages.length=0;nextPage()}
    menu(name||'',[choice('Continue',nextPage)],null,'speech',text,name,mood)
   }
@@ -279,6 +290,7 @@ const Adventure = (() => {
   save()
  }
  function travelTo(id,from,at){
+  if(id!==from)Music.cue('exit')
   const finished=from!==id&&act().runs?.[from]
   if(runRules?.canReset(finished))finished.departed=true
   if(id==='home')return returnTown()
@@ -339,7 +351,7 @@ const Adventure = (() => {
   throw Error('No clear landing')
  }
  async function load(){
-  sword=null;dashes=[];CombatFX.reset()
+  Music.quiet=false;sword=null;dashes=[];CombatFX.reset()
   damageLabels.length=0
   hover=null;aim=null;message='';ferryView=false;field?.finale.stop();field?.stopOrchardStage?.()
   speakingResident=null;speakingNPC=null;shopControls=null
@@ -542,6 +554,7 @@ const Adventure = (() => {
    if(id==='court'&&active()&&!act().courtPoseSeen){
     const boss=foes.find(e=>e.boss)
     paint()
+    Music.cue('cast','Sword draw')
     await present([job(boss,[0,1],'Pose')])
     if(my!==serial)return
     act().courtPoseSeen=true
@@ -617,7 +630,7 @@ const Adventure = (() => {
   function answer(yes){
    flags()[ice?'iceAsked':'guardAsked']=true
    if(yes&&!act().friends.includes(name)){
-    act().friends.push(name)
+    Music.cue('recruit');act().friends.push(name)
     if(ice&&flags().pool&&!flags().harvest)flags().orchardReturn=true
    }
    checkpointAct()
@@ -639,13 +652,18 @@ const Adventure = (() => {
   let shown=false,finished=false
   const finish=()=>{
    if(finished||current!==field)return
-   finished=true;advanceScene=null;current?.finale.stop()
+   Music.quiet=false;finished=true;advanceScene=null;current?.finale.stop()
    close();done()
   }
   const show=cue=>{
    if(shown||finished||current!==field)return
    shown=true
-   speak(lines,finish,page=>cue?.(lines.indexOf(page)))
+   speak(lines,finish,page=>{
+    const i=lines.indexOf(page)
+    Music.quiet=kind==='river'&&i>=1&&i<4
+    if(kind==='river'&&i===12)Music.scene='river'
+    cue?.(i)
+   })
   }
   advanceScene=()=>{current.finale.stop();show()}
   current.finale.run(kind,partyModels,show,k=>Music.cue(k)).catch(err=>{
@@ -697,6 +715,7 @@ const Adventure = (() => {
   function show(){
    const [name,type,copy,color]=cards[index]
    const last=index===cards.length-1,skin=index>=4
+   if(!skin)Music.cue(['signal','fragment','use','bell'][index])
    const swing=['fire','slime','moss-swing','bell','maw'][index-4]
    const art=label=>`<canvas width="154" height="106" aria-label="${name} ${label}"></canvas>`
    const animationPair=`<div class="transmog-pair"><figure>${art('idle animation')}<figcaption>Idle</figcaption></figure><figure>${art('attack animation')}<figcaption>Attack</figcaption></figure></div>`
@@ -736,7 +755,7 @@ const Adventure = (() => {
     im.src=key==='healer'?'assets/Hatterene/portrait/Normal.png':'story/forge/'+key+'.png'
    }
    const start=performance.now()
-   let idleBody,idleFloor
+   let idleBody,idleFloor,sounded=false
    function idleLoop(t){
     idle.clearRect(0,0,154,106)
     idle.fillStyle='#252440';idle.fillRect(0,0,154,106)
@@ -814,6 +833,9 @@ const Adventure = (() => {
      const f=t%2700
      const cel=still?6:f<350||f>=1480?0:
       f<830?1+Math.floor((f-350)/96):f<1000?6:7+Math.min(5,Math.floor((f-1000)/80))
+     if(!sounded&&!still&&cel===6&&images[swing]?.naturalWidth){
+      sounded=true;Music.cue(swing)
+     }
      sprite(swing,14,cel)
     }
     if(!still||Object.values(images).some(im=>!im.complete))setTimeout(draw,45)
@@ -843,7 +865,7 @@ const Adventure = (() => {
      ['','Hammercraft upgraded to Lv. 2 • 17 slots and a gold cell unlocked.']
     ],()=>{
      f.workshop=true
-     act().hammerLevel=2
+     Music.cue('reforge');act().hammerLevel=2
      field?.motion?.reforge().catch(err=>console.warn('Hammer refresh on next travel',err))
      checkpointAct()
      remold('Drednaw')
@@ -932,7 +954,7 @@ const Adventure = (() => {
    s.coins-=cost
    const berries=a.berries??={}
    berries[n]=(berries[n]||0)+quantity
-   checkpointAct();Music.cue('ui')
+   checkpointAct();Music.cue('trade')
    return true
   },close})
   refreshTest()
@@ -991,7 +1013,7 @@ const Adventure = (() => {
     s.bag=s.bag.filter(b=>!selected.includes(b)).concat(results)
     selected=[]
     checkpointAct()
-    tone(180,.13,.065);tone(490,.21,.02)
+    Music.cue('remold')
    }else if(key.startsWith('batch')){
     count=Number(key.slice(5))
     selected=selected.slice(0,count)
@@ -1000,9 +1022,9 @@ const Adventure = (() => {
     if(next!==tier){tier=next;selected=[]}
    }else if(key.startsWith('choose')){
     const b=available()[Number(key.slice(6))]
-    if(selected.includes(b))selected=selected.filter(x=>x!==b)
-    else if(b&&selected.length<count)selected.push(b)
-   }else if(key.startsWith('take'))selected.splice(Number(key.slice(4)),1)
+    if(selected.includes(b)){Music.cue('lift');selected=selected.filter(x=>x!==b)}
+    else if(b&&selected.length<count){Music.cue('fit');selected.push(b)}
+   }else if(key.startsWith('take')){Music.cue('lift');selected.splice(Number(key.slice(4)),1)}
    draw()
   }
   draw()
@@ -1066,7 +1088,7 @@ const Adventure = (() => {
   if(wall.kind==='screen')ice=ice.map(z=>({...z,cells:z.cells.filter(v=>!sameCell(v,at))})).filter(z=>z.cells.length)
   else if(wall.kind==='block')items?.removeWall?.(at)
   else hammerWalls.delete(String(at))
-  Music.cue('break')
+  Music.cue(['ice','screen'].includes(wall.kind)?'shatter':'break')
  }
  function hammerPlan(id){
   const dormant=at=>camps.some(c=>c.units.some(e=>sameCell(e.at,at)))
@@ -1143,7 +1165,7 @@ const Adventure = (() => {
    if(e.hp){
     if(m.id===21&&!e.post&&!e.large){
      const p=plus(e.at,dir)
-     if(vacant(p)&&(!dir[0]||!dir[1]||passable([p[0],e.at[1]])&&passable([e.at[0],p[1]])))e.at=p
+     if(vacant(p)&&(!dir[0]||!dir[1]||passable([p[0],e.at[1]])&&passable([e.at[0],p[1]]))){e.at=p;Music.cue('push')}
     }
     const first=!storm||!storm.delayed.has(e)
     if(storm&&first){
@@ -1241,7 +1263,7 @@ const Adventure = (() => {
   const front=current.at
   current.at=u.at
   u.at=front
-  party[slot]=current
+  Music.cue('swap');party[slot]=current
   party[0]=u
   field.motion.exchange(partyModels[current.name]||field.player,partyModels[u.name]||field.player)
   paint();field.motion.face(act().dir)
@@ -1276,6 +1298,7 @@ const Adventure = (() => {
   menu(u.name+' • Held item',active()?[]:choices,partyMenu,'menu',active()?'Equipment can only change outside battle.':worn||'One held item per Pokémon.')
  }
  function packMenu(tab=inventoryCategory,fromTab=false){
+  if(modal!=='inventory')Music.cue('pack')
   inventoryCategory=Object.hasOwn(inventoryTabs,tab)?tab:'fragments'
   const choices=[]
   let content='',note=''
@@ -1285,7 +1308,7 @@ const Adventure = (() => {
    case 'consumables':
     note='Choose an item, then click a tile or press Space. Esc cancels. Using an item spends one turn.'
     for(const [name,n,desc] of inventoryStock(kitBag(),n=>n,n=>catalog.consumableCatalog[n]?.description))if(desc){
-     choices.push(choice(name+' ×'+n+' · '+desc,()=>{close();itemAim=name;itemTile=[...entry()];aim=null;stopWalking();hudAct()}))
+     choices.push(choice(name+' ×'+n+' · '+desc,()=>{close();Music.cue('aim');itemAim=name;itemTile=[...entry()];aim=null;stopWalking();hudAct()}))
     }
     if(!choices.length)content=inventoryItemList([],'No consumables yet.')
     break
@@ -1434,6 +1457,7 @@ const Adventure = (() => {
   paint()
   stopWalking();cancelAnimationFrame(drawing);drawing=0;pendingTrail=false;modal='art';hud.inert=true
   try{
+   Music.cue('splash')
    await Promise.all(newcomers.map((e,i)=>here.travel(e.actor,e.name,e.at,[slots[i].inside],slots[i].dir,'Walk',overlayField)))
    if(field!==here||modal!=='art'||mode!=='act')return false
    newcomers.forEach((e,i)=>{e.at=slots[i].inside})
@@ -1482,7 +1506,7 @@ const Adventure = (() => {
   for(const e of foes)if(e.hp)for(const w of e.warnings){
    if(!w.cells.length||announced.get(w)===turn)continue
    announced.set(w,turn)
-   Music.cue('warn',w.name,w.pass||1)
+   Music.cue('warn',w.name,w.pass||1,e.at[0]-entry()[0])
   }
  }
  function job(u,dir,...actions){
@@ -1563,7 +1587,7 @@ const Adventure = (() => {
   }
   const hit=Math.min(e.hp,Math.max(0,Math.round(damage)))
   e.hp-=hit
-  Music.impact(hit,!e.hp,info.critical)
+  Music.impact(hit,!e.hp,info.critical,e.at[0]-entry()[0])
   if(hit&&field.visibleTile(...e.at)){
    const half=e.large?.5:0
    damageLabels.push({amount:hit,critical:!!info.critical,x:e.at[0]+half,z:e.at[1]+half,raise:e.large?72:50})
@@ -1592,13 +1616,15 @@ const Adventure = (() => {
   const floor=info.basic&&amount>0&&iron<turn&&defense===base?1:0
   const hit=braceDamage(Math.max(floor,Math.round(Math.max(0,amount-defense)*(u===party[0]?1:.6))),u===bracedLeader)
   const reduced=Math.round(hit*(guard===turn?.6:1)*(parry?.5:1))
+  const tileBefore=u.at
   const mitigated=items?.modifyIncoming(u,reduced,info)??reduced
   if(parry&&info.attacker.hp&&owned(info.attacker).some(t=>delta(t,u.at)<=1)){
    burst(30,[info.attacker.at]);Music.cue('cast','Counter')
    damageEnemy(info.attacker,memberStats(u.name).atk,{reflected:true})
   }
   u.hp=Math.max(0,u.hp-(gear?.incoming(u,mitigated,info)??mitigated))
-  Music.impact(before>u.hp,!u.hp)
+  if(tileBefore!==u.at&&before===u.hp)Music.cue('evade')
+  else Music.impact(before>u.hp,!u.hp,false,u.at[0]-entry()[0])
   if(before>u.hp){
    const reflected=gear?.afterHit(u,before-u.hp,{...info,leader:u===party[0],turn})||0
    if(reflected&&info.source?.hp)damageEnemy(info.source,reflected,{reflected:true})
@@ -1638,9 +1664,12 @@ const Adventure = (() => {
   try{
    await here.motion?.finishStep()
    if(field!==here||modal!=='art'||mode!=='act')return false
+   if(animation!=='Walk')Music.cue('leap')
    await here.travel(e.actor,e.name,e.at,path,dir,animation,overlayField)
    if(field!==here||modal!=='art'||mode!=='act')return false
    e.at=path.at(-1)
+   if(animation!=='Walk')Music.cue('land')
+   else if(e.boss)Music.cue(e.name==='Dhelmise'?'pull':'wet')
    return true
   }finally{
    hud.inert=false
@@ -1693,16 +1722,25 @@ const Adventure = (() => {
     if(w.ambush){e.cornerOpening=null;e.actor.userData.ambushHidden=false}
     if(w.lanes?.length&&!guards().length)continue
     paint()
-    Music.cue('cast',w.name,w.pass||1)
     const cue=e.name==='Dhelmise'&&w.name==='Brutal Swing'?'Undertow':w.name
     const origin=w.origin??(e.large?plus(e.at,[.5,.5]):e.at)
     if(!w.continuation){
      const action=job(e,w.forward,...castKeys(e,w))
-     if((e.boss||w.ranged)&&!w.lanes?.length)action.effect=k=>{
-      if(k>=.24&&!action.sent){action.sent=true;CombatFX.emit(cue,origin,w.cells,w.pass)}
+     if(action.actions.length>1)action.phase=(i,k)=>{
+      if(i===0&&!action.charging){action.charging=true;Music.cue('windup')}
+     }
+     action.effect=k=>{
+      if(k<.24||action.sent)return
+      action.sent=true
+      Music.cue('cast',cue,w.pass||1,origin[0]-entry()[0])
+      if((e.boss||w.ranged)&&!w.lanes?.length)CombatFX.emit(cue,origin,w.cells,w.pass)
      }
      if(!await present([action]))return
-    }else CombatFX.emit(cue,origin,w.cells,w.pass)
+     if(!action.sent)Music.cue('cast',cue,w.pass||1,origin[0]-entry()[0])
+    }else{
+     Music.cue('cast',cue,w.pass||1,origin[0]-entry()[0])
+     CombatFX.emit(cue,origin,w.cells,w.pass)
+    }
     if(w.lanes?.length){
      const here=field
      await crosscut(w)
@@ -1710,22 +1748,22 @@ const Adventure = (() => {
      continue
     }
     const reactions=[]
-    if(w.damage&&!party.some(u=>u.hp&&w.cells.some(p=>sameCell(p,u.at))))Music.cue('miss')
+    const missed=w.damage&&!party.some(u=>u.hp&&w.cells.some(p=>sameCell(p,u.at)))
     if(w.name==='Mud Bomb')mud.push(...w.cells.map(at=>({at,expire:turn+3})))
     for(const u of party){
      if(!u.hp||!w.damage||!w.cells.some(v=>sameCell(v,u.at)))continue
      const hit=hurt(u,w.damage,{source:e,basic:w.basic||!e.boss&&w.name==='Strike',element:moveElement(w.name),cells:w.cells,melee:!w.ranged&&w.name!=='Rupture'&&!w.continuation&&(owned(e).some(t=>delta(t,u.at)<=1)||['Slash','Hammer Arm','Reckless Charge','Iron Head','Brutal Swing','Guillotine'].includes(w.name))})
      if(hit){CombatFX.emit('contact',u.at,[u.at]);reactions.push(reaction(u,w.forward))}
-     if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){u.wet=true;u.wetUntil=turn+3}
+     if(hit&&w.name==='Muddy Water'&&!items?.protectsStatus(u)){Music.cue('wet');u.wet=true;u.wetUntil=turn+3}
      if(['Muddy Water','Reckless Charge'].includes(w.name)&&!items?.mitigatePush(u)){
       const next=plus(u.at,w.forward)
-      if(vacant(next))u.at=next
+      if(vacant(next)){Music.cue('push');u.at=next}
      }
     }
     if(w.name==='Anchor Shot'&&applyAnchorPull(w)){
-     logEvent('Anchor Shot pulled the party along its tether','cast')
+     Music.cue('pull');logEvent('Anchor Shot pulled the party along its tether','cast')
      paint()
-    }
+    }else if(missed)Music.cue('miss')
     if(!e.hp)reactions.push(reaction(e,w.forward))
     if(reactions.length&&!await present(reactions))return
     if(e.hp&&w.move&&(!items||items.enemyCanMove(e))){
@@ -1825,7 +1863,6 @@ const Adventure = (() => {
    message=meta?.name??''
    const reactions=[]
    const fxName=meta?.fx??'Hammer'
-   Music.cue('cast',meta?.name||fxName)
    u.mp-=cost
    const actor=partyModels[u.name]||field.player
    if(plan?.landing){
@@ -1835,8 +1872,9 @@ const Adventure = (() => {
     paint()
    }
    const hammer=job(u,v,skill?'Move':'Attack')
-   hammer.effect=k=>{if(!hammer.sent&&k>=.2){hammer.sent=true;CombatFX.emit(fxName,origin,cells)}}
+   hammer.effect=k=>{if(!hammer.sent&&k>=.2){hammer.sent=true;Music.cue('cast',meta?.name||fxName);CombatFX.emit(fxName,origin,cells)}}
    if(!await present([hammer]))return
+   if(!hammer.sent)Music.cue('cast',meta?.name||fxName)
    for(const c of breaks)breakFieldWall(c)
    for(const cache of struckChests)breakCache(cache)
    if(splash.length)CombatFX.emit('Shatter',origin,splash)
@@ -1866,7 +1904,7 @@ const Adventure = (() => {
     message=(meta?.name?meta.name+' • ':'')+e.name+' −'+damage
    }
    for(const {foe,to,stun} of pushes)if(foe?.hp){
-    foe.at=to
+    Music.cue(stun?'wall':'push');foe.at=to
     if(stun&&!foe.boss&&!foe.post){
      foe.hammerStun=turn;foe.warnings=[]
      logEvent(foe.name+' hit a wall · Stunned','cast')
@@ -1976,7 +2014,7 @@ const Adventure = (() => {
  function breakCache(cache){
   if(cache.chest.state!=='closed')return
   run.broken.push(cache.index)
-  Music.cue("break");cache.chest.breakOpen()
+  Music.cue("chest");cache.chest.breakOpen()
   const title=cache.tier[0].toUpperCase()+cache.tier.slice(1)+' Chest'
   logEvent(title+' shattered • pick up the loot')
   toast('Chest shattered • step onto the loot')
@@ -2154,6 +2192,7 @@ const Adventure = (() => {
    party.forEach((u,i)=>{items?.noteMove(u,targets[i]);u.at=targets[i]})
   }
   act().step=(act().step||0)+1
+  Music.cue('step',mud.some(m=>sameCell(m.at,next))?'wet':'step')
   collectCache()
   if(camps.length&&engage()){plan();paint();hudAct();return true}
   if(!active()&&walkingTo!==serial){
@@ -2681,11 +2720,11 @@ const Adventure = (() => {
   },
   point,face,click(){if(itemAim)return useKit();if(aim)return attack(aim);if(hover)interact(destinations().find(d=>d.name===hover))},
   confirm(){if(itemAim)return useKit();if(aim)return attack(aim);stopWalking();return interact()},
-  cancelAim(){if(!field||modal)return;aim=null;itemAim=null;itemTile=null;hudAct()},
+  cancelAim(){if(!field||modal)return;if(aim||itemAim)Music.cue('back');aim=null;itemAim=null;itemTile=null;hudAct()},
   interact(){stopWalking();interact()},
   party(){resume();packMenu()},inventory(tab=inventoryCategory){if(mode!=='act')resume();if(!modal){itemAim=null;packMenu(tab)}},
   openDebug(){if(field)resume();debug()},
-  team(){if(party.length>1){team=!team;hudAct()}},
+  team(){if(party.length>1){team=!team;Music.cue('swap');hudAct()}},
   hotkeys(){return books[party[0]?.name]?slots(party[0].name):moves()},
   refresh:hudAct,target(m){if(armed()&&this.hotkeys().includes(m)){cursor=null;aim=aim===m?null:m;Music.cue(aim?"aim":"back");hudAct()}},
   brace,strike:attack,

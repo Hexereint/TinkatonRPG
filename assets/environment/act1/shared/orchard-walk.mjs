@@ -24,7 +24,7 @@ export function orchardWalkPose(path,ms,step=136){
  const from=path[j],to=path[Math.min(j+1,end)]
  return {from,to,progress:j<end?k-j:1,walking:ms>=0&&j<end,row:face(j<end?from:path[Math.max(0,j-1)],to)}
 }
-export function orchardWalk({kind,actors,occupied,party,walkable,townSpot,settle,camera,draw,done}){
+export function orchardWalk({foot,kind,actors,occupied,party,walkable,townSpot,settle,camera,draw,done}){
  const jobs=[],reserved=new Set(party.map(key))
  const crowd=kind==='orchardDisperse'
  const lead=party[0]??[0,0]
@@ -61,7 +61,7 @@ export function orchardWalk({kind,actors,occupied,party,walkable,townSpot,settle
   jobs.push({a,path,delay,step,name,to})
   taken.add(key(to))
  }
- let frame,started,closed=false
+ let frame,started,closed=false,lastFoot=-1
  function commit(callDone){
   if(closed)return
   closed=true;cancelAnimationFrame(frame)
@@ -94,6 +94,7 @@ export function orchardWalk({kind,actors,occupied,party,walkable,townSpot,settle
   if(elapsed>=duration*pace+180)return commit(true)
   for(const {a,path,step,delay} of jobs){
    const snap=orchardWalkPose(path,elapsed/pace-delay,step),{from,to,progress,walking,row}=snap
+   if(walking&&Math.floor(elapsed/280)!==lastFoot){lastFoot=Math.floor(elapsed/280);foot?.()}
    const m=a.userData.resident
    if(m){
     const time=m.now()

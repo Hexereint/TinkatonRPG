@@ -70,6 +70,8 @@ window.Trip=(()=>{
   ticket.hit=()=>{
    if(!wantsAttack)return
    ticket.combo++;ticket.impact=performance.now()
+   Music.cue('combo','combo',ticket.combo)
+   if([5,11,20,30,50].includes(ticket.combo))Music.cue('streak')
    ticket.scar=Math.round(ticket.value*5.76)
    combo.textContent=ticket.combo+' COMBO'
    combo.style.color=comboColor(ticket.combo)

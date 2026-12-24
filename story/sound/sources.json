@@ -1,0 +1,329 @@
+{
+  "source": "OpenAI Sound. All newly generated for this project. Times in seconds before sample-rate conversion. Effects trimmed, levelled and edge-faded. Environments rotated around a 1.4 s equal-power seam. 24 kHz mono PCM16.",
+  "recordings": {
+    "forge": {
+      "sha256": "e0e3ea5743216fe542de1366a1758e86901eb5e9ef4679133d34b84d41475010",
+      "seconds": 8.0,
+      "contents": {
+        "ring": [
+          0.08,
+          1.025
+        ],
+        "slam": [
+          4.0,
+          4.865
+        ]
+      }
+    },
+    "air": {
+      "sha256": "e461410de1db38cd2b3ddc4fa7ec5d5e112f346a5b7e30d61224fca112a4afed",
+      "seconds": 12.0,
+      "contents": {
+        "zip": [
+          0.205,
+          0.705
+        ],
+        "sweep": [
+          2.545,
+          3.565
+        ],
+        "charge": [
+          6.815,
+          7.95
+        ],
+        "whip": [
+          7.95,
+          8.37
+        ],
+        "gust": [
+          10.44,
+          11.57
+        ]
+      }
+    },
+    "steel": {
+      "sha256": "d3264bfd6be57b0d6edfbb03edd190911acf49c669529571c021d17fc14e44c2",
+      "seconds": 12.0,
+      "contents": {
+        "draw": [
+          0.145,
+          0.6
+        ],
+        "parry": [
+          2.1,
+          2.46
+        ],
+        "chain": [
+          6.185,
+          7.755
+        ],
+        "chop": [
+          7.945,
+          8.765
+        ]
+      }
+    },
+    "earth": {
+      "sha256": "006dcca576d1042f6c484c2140292f0f91ece2420151978042fd9ee0343e8ede",
+      "seconds": 12.0,
+      "contents": {
+        "fist": [
+          0.0,
+          0.4
+        ],
+        "thud": [
+          2.015,
+          2.495
+        ],
+        "rock": [
+          5.995,
+          6.385
+        ],
+        "quake": [
+          7.985,
+          9.93
+        ]
+      }
+    },
+    "ice": {
+      "sha256": "6ae20e33cdc7a3a4f62df87c846da5a512662bc78a533c4444c9d908ac0198a9",
+      "seconds": 12.0,
+      "contents": {
+        "frost": [
+          0.0,
+          1.35
+        ],
+        "crack": [
+          1.985,
+          2.425
+        ],
+        "glass": [
+          3.99,
+          5.42
+        ],
+        "beam": [
+          8.045,
+          10.12
+        ],
+        "ghost": [
+          10.12,
+          11.485
+        ]
+      }
+    },
+    "water": {
+      "sha256": "f9710d45c28a970fc3738a74e096e47af34ad5b9498fae3770ac02e8637743df",
+      "seconds": 12.0,
+      "contents": {
+        "drip": [
+          0.0,
+          0.3
+        ],
+        "sludge": [
+          1.99,
+          2.89
+        ],
+        "wave": [
+          5.99,
+          7.305
+        ],
+        "rise": [
+          10.295,
+          12.0
+        ]
+      }
+    },
+    "ui": {
+      "sha256": "bf90066231f1a7fa702ed8afc123a9f5828f007d55c736e8493a462bb83cbdd9",
+      "seconds": 12.0,
+      "contents": {
+        "click": [
+          0.005,
+          0.33
+        ],
+        "bell": [
+          1.98,
+          2.965
+        ],
+        "pouch": [
+          4.005,
+          4.795
+        ],
+        "coins": [
+          5.985,
+          6.96
+        ],
+        "pop": [
+          8.01,
+          8.275
+        ],
+        "magic": [
+          10.06,
+          11.795
+        ]
+      }
+    },
+    "feet": {
+      "sha256": "09e12d5d04c261c59e518d38cef45d81bf721c2888e418c2c130f356575afe21",
+      "seconds": 12.0,
+      "contents": {
+        "soft": [
+          0.0,
+          0.4
+        ],
+        "soft2": [
+          0.455,
+          1.4
+        ],
+        "leaf": [
+          2.035,
+          2.67
+        ],
+        "leaf2": [
+          2.675,
+          3.7
+        ],
+        "wet": [
+          6.005,
+          6.49
+        ],
+        "wet2": [
+          7.005,
+          7.345
+        ],
+        "snow": [
+          10.0,
+          10.665
+        ],
+        "snow2": [
+          10.84,
+          11.98
+        ]
+      }
+    },
+    "field": {
+      "sha256": "fdbafc5510bfc3f6b8cfe4929a6c17c54f23fefd3212700b0255b74fed0f8da3",
+      "seconds": 12.0,
+      "contents": {
+        "latch": [
+          0.04,
+          0.725
+        ],
+        "door": [
+          0.765,
+          1.95
+        ],
+        "horn": [
+          4.12,
+          5.45
+        ],
+        "spark": [
+          7.99,
+          10.0
+        ]
+      }
+    },
+    "ting": {
+      "sha256": "878790c9d5f96659525377047f58a2b463aae2935b20fa02b7087b3759ecd250",
+      "seconds": 2.4,
+      "contents": {
+        "ting": [
+          0.12,
+          0.89
+        ]
+      }
+    },
+    "roar": {
+      "sha256": "2aa87a000db84681eb26462460ea557ea6fe12bd4f6ead7703cf0c8a626ad6ee",
+      "seconds": 2.3,
+      "contents": {
+        "roar": [
+          0.08,
+          1.92
+        ]
+      }
+    },
+    "stride": {
+      "sha256": "c97f8e62e7b16f7decb3475f70da635ebf5174af604b82f7bf64c6a45e77005e",
+      "seconds": 4.0,
+      "contents": {
+        "stone": [
+          0.195,
+          0.665
+        ],
+        "stone2": [
+          1.005,
+          1.485
+        ],
+        "wood": [
+          1.915,
+          2.39
+        ],
+        "wood2": [
+          2.835,
+          3.29
+        ]
+      }
+    },
+    "fire": {
+      "sha256": "657946ee9aaf7543750756d5fcdd58147e411be87a7ce190197bb5675aca208f",
+      "seconds": 1.7,
+      "contents": {
+        "fire": [
+          0.06,
+          0.87
+        ]
+      }
+    },
+    "rain": {
+      "sha256": "83c8d165ed5c92a484bc569b7fe647cf4194747c7eee769352ff9d4951ea0fd0",
+      "seconds": 14.0,
+      "contents": {
+        "rain": [
+          0.2,
+          13.8
+        ]
+      }
+    },
+    "forest": {
+      "sha256": "20d51c37305d5ebaf29227e456f5bb39149424b16d0a915e3db2ab9dfaf1a676",
+      "seconds": 14.0,
+      "contents": {
+        "forest": [
+          0.2,
+          13.8
+        ]
+      }
+    },
+    "river": {
+      "sha256": "7e6068099667947e0e2bcb4f8b8b8176dfac33517cff4e880c8ede79edba70f7",
+      "seconds": 14.0,
+      "contents": {
+        "river": [
+          0.2,
+          13.8
+        ]
+      }
+    },
+    "cave": {
+      "sha256": "39bcda62d03df786f09fb8d8c9d97626ef564e228911c783d9cc1f746b26a83a",
+      "seconds": 14.0,
+      "contents": {
+        "cave": [
+          0.2,
+          13.8
+        ]
+      }
+    },
+    "town": {
+      "sha256": "5d4a11314740339e1beb9795b09cf5206d7aefa5a03503d471a535aac79596f8",
+      "seconds": 14.0,
+      "contents": {
+        "town": [
+          0.2,
+          13.8
+        ]
+      }
+    }
+  }
+}
