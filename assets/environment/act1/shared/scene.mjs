@@ -1995,11 +1995,11 @@ if(storyMode){
  const mapWidth=id==='mill'?WILLOW_HALF_WIDTH:palace?19:extent
  const mapDepth=village?27:id==='mill'?WILLOW_HALF_DEPTH:palace?14:arena?11:edgeZ
  let orchardStage
- function playOrchardStage(kind,party,done){
+ function playOrchardStage(kind,party,done,foot){
   if(!village)return null
   orchardStage?.cancel()
   const v=new T.Vector3()
-  const stage=orchardWalk({kind,actors,occupied,party,walkable:walkFloor,townSpot,settle:markTownSettled,
+  const stage=orchardWalk({foot,kind,actors,occupied,party,walkable:walkFloor,townSpot,settle:markTownSettled,
    camera:([x,z])=>{
     v.set(x*24,27,z*24).project(camera)
     return Math.abs(v.x)>1.17||Math.abs(v.y)>1.24
@@ -2015,7 +2015,7 @@ if(storyMode){
  // The same residents walk out of their usual stations, then take their exact
  // routes home. The dialogue runs between the two halves of the scene.
  let willowVisits=[]
- function playWillowVisit(back,party,done){
+ function playWillowVisit(back,party,done,foot){
   if(id!=='mill')return null
   orchardStage?.cancel()
   const names=['Drednaw','Floatzel'],key=at=>at.join(','),lead=party[0]||[0,1]
@@ -2041,7 +2041,7 @@ if(storyMode){
   const routes=willowVisits.map((visit,i)=>({...visit,path:back?[...visit.route].reverse():visit.route,delay:i*250}))
   const step=135
   const duration=Math.max(0,...routes.map(v=>v.delay+step*(v.path.length-1)))
-  let start,raf,stopped=false
+  let start,raf,stopped=false,lastFoot=-1
   function commit(notify){
    if(stopped)return
    stopped=true;cancelAnimationFrame(raf)
@@ -2063,6 +2063,9 @@ if(storyMode){
    document.body.dataset.cut=back?'willow-return':'willow-approach'
    for(const {actor,m,path,delay} of routes){
     const {from,to,progress,walking,row}=orchardWalkPose(path,now-start-delay,step)
+    if(walking&&Math.floor((now-start)/(step*2))!==lastFoot){
+     lastFoot=Math.floor((now-start)/(step*2));foot?.()
+    }
     delete m.pausedAt
     Object.assign(m,{tile:walking?to:from,dir:walking?row:face(from,lead),walk:walking?now-progress*480:-Infinity,
      dx:to[0]-from[0],dz:to[1]-from[1],talk:null})

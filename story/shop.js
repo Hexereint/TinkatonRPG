@@ -57,7 +57,12 @@ const MerchantShop=(()=>{
    draw()
    if(focus)rows[picked].focus({preventScroll:true})
   }
-  function adjust(amount){quantity=Math.min(99,Math.max(1,quantity+amount));notice='';draw()}
+  function adjust(amount){
+   const prior=quantity
+   quantity=Math.min(99,Math.max(1,quantity+amount))
+   if(prior!==quantity)Music.cue('select')
+   notice='';draw()
+  }
   function checkout(){
    const item=stock[picked]
    if(!item||!buy(item.name,quantity))return draw()

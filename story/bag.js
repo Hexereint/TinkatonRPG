@@ -84,7 +84,7 @@ function applyBerry(u,name,heal=10){
 }
 function berryNotice(u,name,auto){
  logEvent(u.name+(auto?' automatically ate ':' ate ')+name+' Berry','pickup')
- Music.cue('pickup')
+ Music.cue('use')
 }
 function autoPackedBerry(u,heal=10,training=false){
  const packed=s.act?.packed?.[u.name]
@@ -155,6 +155,7 @@ function wireBag(box,team,open,leave){
  if(battle()){const note=document.createElement('small');note.className='bagOrderNote';note.textContent='Berry pouch: automatic use only · locked in battle.';panel.prepend(note)}
  const rows=[...box.querySelectorAll('.bagBody .inv-item')]
  function update(name){
+  Music.cue('equip')
   if(field)Adventure.capture()
   if(!battle())save()
   box.remove();open(category)

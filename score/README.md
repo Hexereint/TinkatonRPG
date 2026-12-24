@@ -1,10 +1,10 @@
 # Fragments of Memory • score book
 
-All themes, instrument synthesis, patterns and effects are original. The campaign window owns playback. A browser gesture starts audio. The Settings screen provides a master switch and independent Music and SFX sliders. Their values are local browser preferences, outside game saves. The mixer fades between loop sources, ignores superseded loads and suspends on blur or hide.
+The campaign retains its original instrumental score. The audio review uses new OpenAI Sound recordings for effects and ambience. The campaign window owns playback. A browser gesture starts audio. The Settings screen provides a master switch and independent Music and SFX sliders. Their values are local browser preferences, outside game saves. The mixer fades between loop sources, ignores superseded loads and suspends on blur or hide.
 
 | Scene or map | Loop file | Cue | BPM | Lead | Seconds |
 |---|---|---|---:|---|---:|
-| Title and file selection | [title.ogg](title.ogg) | An Empty Setting | 104 | bell | 36.92 |
+| Night Forge and file selection | No music | Impact on the title only | — | steel | — |
 | 0 – Collapsed Mine | [mine.ogg](mine.ogg) | Three Knocks Below | 92 | reed | 41.74 |
 | 4 – Carbink rescue chamber | [rescue.ogg](rescue.ogg) | The Cart in the Dark | 123 | pick | 31.22 |
 | 1 – Mine Mouth / Onix | [mouth.ogg](mouth.ogg) | Fault Line | 150 | fractured pulse | 38.40 |
@@ -38,7 +38,7 @@ All themes, instrument synthesis, patterns and effects are original. The campaig
 
 ## Arrangement
 
-The title's ascending crystal figure returns when the ferry sets out. The storm bells give way to a major progression when the river starts flowing. The castle approach and ruins share a watch call at different tempi. Both versions of the village themes preserve their first hook while changing meter accents, lead and harmony. Ordinary fights retain the location music. Dedicated boss rooms change the score.
+The archived title track stays unused. Its crystal figure also appears on the ferry. The storm bells give way to a major progression when the river starts flowing. The castle approach and ruins share a watch call at different tempi. Both versions of the village themes preserve their first hook while changing meter accents, lead and harmony. Ordinary fights retain the location music. Dedicated boss rooms change the score.
 
 ## Boss production
 
@@ -46,11 +46,11 @@ The four boss rooms use original melodic EDM. Onix uses a fractured pulse, Swamp
 
 ## Rebuild
 
-Run `python3 score/compose.py` at the game root with NumPy and FFmpeg including libvorbis installed. The script contains the hand-entered melodies, chords, articulation, percussion, stereo effects and synth patches. It rebuilds the 16-bar exploration and 24-bar boss loops at 32 kHz stereo and tracks.json. All note tails and taps wrap into the beginning of the same loop. Runtime SFX are synthesized in [story/music.js](../story/music.js) with a separate deterministic noise source. No game RNG is consumed by audio.
+Run `python3 score/compose.py` at the game root with NumPy and FFmpeg including libvorbis installed. The script contains the hand-entered melodies, chords, articulation, percussion, stereo effects and synth patches. It rebuilds the 16-bar exploration and 24-bar boss loops at 32 kHz stereo and tracks.json. All note tails and taps wrap into the beginning of the same loop. Runtime effects use [Sound samples](../story/sound/sources.json) and [event mappings](../AUDIO-REVIEW.md). No game RNG is consumed by audio.
 
 ## Events
 
 - Root combat covers Hammer, Rock Smash, Brutal Swing, enemy melee, Shadow Sneak, Rock Slide and Slam fallback. Each resolved hit drives impact, blocking and KO feedback. The calculated crit adds a metallic accent.
-- Campaign combat covers Strike, all boss warnings and casts, wave rows, individual paired Crosscut passes, damage to each recipient, reflections, hazard hits, recoil, Brace, misses, chest breaking, loot collection and victory. Multi-hit cues use a quieter second layer. Skill aim, menu clicks, talk, back and invalid use have feedback.
-- Offensive item patches cover Gravelerock, Iron Thorn, Sticky Gooey Ball, Blast Seed, Sleep Seed, Ember Flask, Frost Bomb, Spark Orb, Gust Capsule and Stun Spike. Swap Wand has a separate sound. Other successful support items share a use cue.
+- Campaign combat covers Strike, all boss warnings and casts, wave rows, individual paired Crosscut passes, damage to each recipient, reflections, hazard hits, recoil, Brace, misses, chest breaking, loot collection and victory. Double Iron Bash uses a second contact layer. Simultaneous damage events are coalesced. Skill aim, menu clicks, talk, back and invalid use have feedback.
+- Offensive item patches cover Gravelerock, Iron Thorn, Sticky Gooey Ball, Blast Seed, Sleep Seed, Ember Flask, Frost Bomb, Spark Orb, Gust Capsule and Stun Spike. Swap Wand has a separate sound. Every successful support item has a named mix.
 - Both combat paths draw a hand-authored four-point glint to the left of the upright damage number on confirmed damaging criticals. The glint is white for its first displayed frame, then gold with a pale center. The label keeps its own position through a finishing blow. Hurt and Faint stay unchanged. The held-item calculation reports its actual critical result to audio without rerolling or changing damage.

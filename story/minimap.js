@@ -148,7 +148,7 @@ const Minimap = (() => {
  }
  function closeMap(){
   if(expanded.hidden)return
-  expanded.hidden=true;finishDrag();opener.setAttribute('aria-expanded','false')
+  Music.cue('back');expanded.hidden=true;finishDrag();opener.setAttribute('aria-expanded','false')
   if(!hud.hidden&&restore instanceof HTMLElement)restore.focus({preventScroll:true})
   restore=null
  }
@@ -158,7 +158,7 @@ const Minimap = (() => {
   restore=document.activeElement
   stopWalking()
   delete positions.world;delete positions.local
-  atlas.reset();expanded.hidden=false
+  Music.cue('map');atlas.reset();expanded.hidden=false
   opener.setAttribute('aria-expanded','true');switchTab(tabName,true)
   tabs.find(b=>b.dataset.mapTab===tab)?.focus({preventScroll:true})
  }

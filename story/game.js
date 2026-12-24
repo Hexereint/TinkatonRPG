@@ -203,7 +203,7 @@ function crossDoor() {
   NativeParty.reset()
   lastMap = -1
   Trip.native()
-  tone(leaving ? 280 : 370, 0.16)
+  Music.cue('door')
   refresh()
 }
 let cloverSpeaker
@@ -304,7 +304,7 @@ const NativeParty=(()=>{
   dolls.set(leader,former);dolls.delete(name)
   motion.delete(next);motion.delete(p)
   p.a='Idle'
-  slots[0]=name;slots[index]=leader
+  Music.cue('swap');slots[0]=name;slots[index]=leader
   s.act.order=slots
   refresh();save()
   return true
@@ -417,20 +417,6 @@ try {
 } catch {}
 const floorModes=['Nearby','Always On','Off']
 if(!floorModes.includes(settings.grid))settings.grid=settings.grid===true?'Always On':'Nearby'
-function tone(f = 440, d = 0.12, v = 0.045) {
-  if (!settings.sound || !audio) return
-  const o = audio.createOscillator(),
-    g = audio.createGain(),
-    t = audio.currentTime
-  o.type = 'triangle'
-  o.frequency.value = f
-  o.connect(g)
-  g.connect(Music.fx)
-  g.gain.setValueAtTime(v, t)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d)
-  o.start()
-  o.stop(t + d)
-}
 function unlock(){Music.unlock()}
 function toast(t) {
   let el = $('#toast')
@@ -463,6 +449,11 @@ function screen(m, html = '', cl = '') {
   canvas.style.zIndex=m==='act'?'41':''
   if(m==='act')canvas.getContext('2d').clearRect(0,0,1152,648)
   if(m==='play')cloverSpeaker=null
+  if(m!==mode){
+    if(mode==='dialog'||m==='title')Music.quiet=false
+    if(m==='inventory')Music.cue('pack')
+    if(['pause','journal','forge'].includes(m))Music.cue('ui')
+  }
   mode = m
   Music.change()
   overlay.className = cl
@@ -476,6 +467,7 @@ const btn = (label, action, cls = '') =>
   `<button class="${cls}" onclick="${action}">${label}</button>`
 const panel = (name, html) => `<div class="panel"><h2>${name}</h2>${html}</div>`
 function home() {
+  Music.quiet=false
   window.Trip?.cancel()
   Adventure.leave()
   s = p = null
@@ -1199,9 +1191,15 @@ function next() {
     `<div class="panel dialog${portrait ? '' : ' narration'}">${portrait}<div>${speaker}${t}</div></div>`,
     'story',
   )
-  tone(520, 0.07)
+  Music.quiet=t.includes('every crystal falls silent')
+  if(n)Music.cue(n==='Diancie'?'signal':'page')
+  else if(t.includes('metal dragging'))Music.cue('drag')
+  else if(t.includes('rail three times'))Music.cue('knocks')
+  else if(t.includes('green Fragment')||t.includes('Fragments come loose'))Music.cue('fragment')
+  else if(t.includes('HP and MP restored'))Music.cue('use')
 }
 function enter(m) {
+  if(s.map!==m)Music.cue('exit')
   CombatFX.reset()
   clearCoreArt()
   NativeParty.reset()
@@ -1224,31 +1222,7 @@ function enter(m) {
   stopWalking()
   Trip.native()
 }
-function onixRoar() {
-  if (!settings.sound || !audio) return
-  const start = audio.currentTime
-  const envelope = audio.createGain(),
-    filter = audio.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.frequency.setValueAtTime(240, start)
-  filter.frequency.linearRampToValueAtTime(940, start + 0.26)
-  filter.frequency.exponentialRampToValueAtTime(95, start + 1.4)
-  filter.connect(envelope)
-  envelope.connect(Music.fx)
-  envelope.gain.setValueAtTime(0.001, start)
-  envelope.gain.linearRampToValueAtTime(0.074, start + 0.07)
-  envelope.gain.exponentialRampToValueAtTime(0.001, start + 1.45)
-  for (const freq of [46, 63, 95, 141]) {
-    const voice = audio.createOscillator()
-    voice.type = 'sawtooth'
-    voice.frequency.setValueAtTime(freq, start)
-    voice.frequency.exponentialRampToValueAtTime(freq * 1.58, start + 0.24)
-    voice.frequency.exponentialRampToValueAtTime(freq * 0.45, start + 1.4)
-    voice.connect(filter)
-    voice.start(start)
-    voice.stop(start + 1.46)
-  }
-}
+function onixRoar(){Music.cue('roar')}
 function returnToRoad() {
   const trail = s.trail
   enter(2)
@@ -1406,7 +1380,7 @@ function levelUp(announce = true) {
         ' • Party stats increased' +
         (s.level === 5 ? ' • Learned Brutal Swing' : ''),
     )
-    tone(880, 0.6)
+    Music.cue('level')
   }
   totals()
 }
@@ -1446,11 +1420,11 @@ function place(x, y) {
   if (!fits(b, x, y)) return toast('Choose a space that fits the Fragment')
   b.at = pos(x, y)
   selected = -1
-  tone(680)
+  Music.cue('fit')
   forge()
 }
 function lift(i) {
-  delete s.bag[i].at
+  Music.cue('lift');delete s.bag[i].at
   selected = i
   forge()
 }
@@ -1618,7 +1592,7 @@ function talk(u = nearby()) {
     }
   }
   if (u.n === 'Torkoal' && s.doctor && !s.finish) {
-    s.finish = true
+    s.finish = true;Music.cue('reforge')
     for(const a in cast.Tinkaton)void frames["Tinkaton"+a]
     return say(
       [
@@ -1766,7 +1740,7 @@ function move(d) {
   Object.assign(p, z)
   p.swap=false
   if(!NativeParty.follow(prior)){Object.assign(p,prior);return refresh()}
-  animate(p, 'Walk')
+  animate(p, 'Walk');Music.cue('step')
   if (s.map === 2 && x > 9) s.sent = true
   collect()
   endTurn()
@@ -1783,7 +1757,7 @@ function collect() {
     }
     s.bag.push(v.b)
     logEvent('Found Fragment · ' + labels(v.b))
-    Music.cue("pickup")
+    Music.cue("fragment")
     return false
   })
 }
@@ -1857,7 +1831,7 @@ function strike(m, sweep=false) {
   aim = nativeMoveCursor = null
   if(plan?.landing){
     const [x,y]=plan.landing
-    p.x=x;p.y=y;motion.set(p,pos(X(p),Y(p)));collect()
+    Music.cue('land');p.x=x;p.y=y;motion.set(p,pos(X(p),Y(p)));collect()
   }
   if(plan)s.dir=p.d=facing(...plan.dir)
   animate(p, m?'Move':'Attack')
@@ -1866,7 +1840,7 @@ function strike(m, sweep=false) {
   let connected=false
   if(!sweep)CombatFX.emit(fxName,origin,cells)
   const breaks=plan?.breaks??(!m?cells.filter(z=>nativeWall(z.x,z.y)?.kind==='wood').map(z=>[z.x,z.y]):[])
-  for(const c of breaks){const wall=arts.walls.get(String(c));if(wall){arts.walls.delete(String(c));connected=true;Music.cue('break')}}
+  for(const c of breaks){const wall=arts.walls.get(String(c));if(wall){arts.walls.delete(String(c));connected=true;Music.cue(wall.kind==='ice'?'shatter':'break')}}
   if(splash.length)CombatFX.emit('Shatter',origin,splash)
   for (let e of s.foes) {
     const main=sweep?e.active:cells.some(z=>same(z,e)),extra=splash.some(([x,y])=>e.x===x&&e.y===y)
@@ -1880,7 +1854,7 @@ function strike(m, sweep=false) {
       if(e.h<=0)break
     }
     if(total&&!sweep)CombatFX.emit("contact",e,[e])
-    connected=true;Music.impact(total,e.h<=0,anyCrit)
+    connected=true;Music.impact(total,e.h<=0,anyCrit,e.x-p.x)
     e.active = true
     animate(e, e.h<=0?'KO':'Hurt')
     if(total>0)fx.push({...pos(e.x,e.y),amount:total,t:String(total),critical:anyCrit,time:performance.now()})
@@ -1907,7 +1881,7 @@ function strike(m, sweep=false) {
       }
   }
   for(const {foe,to,stun} of pushes)if(foe?.h>0){
-    ;[foe.x,foe.y]=to
+    ;[foe.x,foe.y]=to;Music.cue(stun?'wall':'push')
     if(stun){arts.stuns.set(foe,s.turn+1);logEvent(foe.n+' hit a wall · Stunned','cast')}
   }
   if(plan?.walls.length){
@@ -2011,7 +1985,7 @@ function enemyTurn(e) {
   if (e.warn) {
     if (--e.remaining > 0) return 0
     animate(e, e.melee?'Attack':'Move')
-    Music.cue('cast',e.melee?'Strike':attacks.name)
+    Music.cue('cast',e.melee?'Strike':attacks.name,1,e.x-p.x)
     const hit = e.warn.some((z) => same(z, p)) && (e.melee || clear(e,p))
     const damage = e.melee ? attacks.normal : attacks.skill
     if(e.n==='Onix')CombatFX.emit(e.melee?'Boulder':'Quake',e,e.warn)
@@ -2102,6 +2076,7 @@ canvas.oncontextmenu = (e) => {
   e.preventDefault()
   if(mode==='act'&&Adventure.ready)return Adventure.cancelAim()
   if (mode === 'play') {
+    if(aim)Music.cue('back')
     aim = null
     refresh()
   }

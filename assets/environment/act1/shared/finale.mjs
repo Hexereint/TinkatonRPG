@@ -103,10 +103,13 @@ export function makeFinale({scene,camera,player,water,boss,actors,render,squares
    const foam=Array.from({length:42},(_,i)=>slab(fx,0,0,0,2+i%4,.6,2,0xaadfdc))
    const pebble=slab(fx,0,0,0,2.2,2.2,2,0x9a8a72)
    const glimmer=new T.PointLight(0xa7cef7,0,80);fx.add(glimmer)
+   const beats=post?
+    {0:'land',4:'drag',5:'lift',6:'pull',8:'signal',9:'sink',10:'pebble',11:'pebble',12:'drag',16:'wake',22:'pull'}:
+    {3:'step',5:'lift',10:'windup',14:'signal',16:'drag',17:'step',18:'rising',19:'pull',24:'attack',25:'evade',29:'drag',30:'warn'}
    let beat=0,since=performance.now()
    const cue=(index)=>{
     beat=index;since=performance.now()
-    if(!post&&[16,19,24].includes(beat))sound?.(beat===16?'break':beat===19?'impact':'attack')
+    if(beats[beat])sound?.(beats[beat])
     document.body.dataset.cut=(post?'dhelmise-recovery-':'dhelmise-awakening-')+index
    }
    cleanup=()=>{
@@ -158,6 +161,7 @@ export function makeFinale({scene,camera,player,water,boss,actors,render,squares
     if(!post&&beat===5)player.position.y-=5*Math.sin(eased(.7)*Math.PI)
     if(!post&&beat===10)player.position.x+=Math.sin(dt*26)*Math.max(0,1-dt)*1.4
     if(!post&&beat>=25&&beat<29)player.position.x+=32*(beat===25?eased(.66):1)
+    // The first stone vanishes without disturbing the water. Only recovery has ripples.
     pebble.visible=!post&&beat===6&&dt<.52
     if(pebble.visible){
      const k=clamp(dt/.52)
@@ -248,6 +252,7 @@ export function makeFinale({scene,camera,player,water,boss,actors,render,squares
   river.userData.castSpriteFrame=view=>ferryCast.step(view,riders[1].rider,ferryCasters,[],rig.quality,performance.now())
   let started=false
   const loopEntry=kind==='ferryLoop'
+  let lastBoard=-1,underway=false,departed=false
   cleanup=()=>{
    delete document.body.dataset.cut;delete document.body.dataset.crew;delete document.body.dataset.boardWalk
    riders.forEach(({rider,clips})=>{rider.material.dispose();Object.values(clips).forEach(c=>c.map.dispose())})
@@ -292,6 +297,11 @@ export function makeFinale({scene,camera,player,water,boss,actors,render,squares
      rider.position.add(new T.Vector3(0,6,0).applyQuaternion(cam.quaternion))
     }
    })
+   if(!loopEntry){
+    if(boarding.length&&Math.floor(t/.33)!==lastBoard){lastBoard=Math.floor(t/.33);sound?.('board')}
+    if(progress>0&&!underway){underway=true;sound?.('wake')}
+    if(t>=3.18&&!departed){departed=true;sound?.('departure')}
+   }
    document.body.dataset.boardWalk=boarding.join(',')
    wake.forEach((m,i)=>{
     const r=(i*9+t*60)%134
